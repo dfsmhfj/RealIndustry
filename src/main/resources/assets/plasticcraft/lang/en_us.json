@@ -2,6 +2,11 @@
   "block.plasticcraft.plastic_block_green": "Green Plastic Block",
   "block.plasticcraft.plastic_block_white": "White Plastic Block",
   "block.plasticcraft.plastic_block_red": "Red Plastic Block",
-  "block.plasticcraft.plastic_ore": "Plastic Ore",
+  "block.plasticcraft.crude_oil_bedrock": "Crude Oil Bedrock",
+  "block.plasticcraft.oil_pump": "Oil Pump",
+  "gui.plasticcraft.oil_pump.stored": "Oil field in this chunk",
+  "gui.plasticcraft.oil_pump.empty": "No oil field in this chunk",
+  "gui.plasticcraft.oil_pump.pumping": "Pumping %s units/s",
+  "gui.plasticcraft.oil_pump.depleted": "Oil field depleted",
   "itemGroup.plasticcraft.plastic_tab": "Plastic Craft"
 }

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#plasticcraft:oil_rich",
+  "features": "plasticcraft:crude_oil_bedrock_desert",
+  "step": "underground_ores"
+}
