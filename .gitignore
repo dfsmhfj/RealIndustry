@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Eclipse / VSCode
+.classpath
+.project
+.settings/
+bin/
+.vscode/
+
+# 游戏运行目录（存档、日志、配置、缓存）
+run/
+run-data/
+
+# 系统文件
+.DS_Store
+Thumbs.db

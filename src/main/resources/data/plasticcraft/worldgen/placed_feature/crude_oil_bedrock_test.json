@@ -1,0 +1,17 @@
+{
+  "feature": "plasticcraft:crude_oil_bedrock",
+  "placement": [
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": -64
+        },
+        "max_inclusive": {
+          "absolute": -64
+        }
+      }
+    }
+  ]
+}
