@@ -13,7 +13,7 @@ public class CrudeOilBedrockEntity extends BlockEntity {
     }
 
     public CrudeOilBedrockEntity(BlockPos pos, BlockState state) {
-        super(plasticcraft.CRUDE_OIL_BE.get(), pos, state);
+        super(RealIndustry.CRUDE_OIL_BE.get(), pos, state);
     }
 
     public int extractOil(int amount) {

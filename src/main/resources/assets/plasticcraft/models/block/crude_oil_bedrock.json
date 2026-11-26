@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "plasticcraft:block/crude_oil_bedrock"
-  }
-}

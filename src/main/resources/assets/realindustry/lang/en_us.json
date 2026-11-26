@@ -1,0 +1,13 @@
+{
+  "block.realindustry.plastic_block_green": "Green Plastic Block",
+  "block.realindustry.plastic_block_white": "White Plastic Block",
+  "block.realindustry.plastic_block_red": "Red Plastic Block",
+  "block.realindustry.crude_oil_bedrock": "Crude Oil Bedrock",
+  "block.realindustry.oil_pump": "Oil Pump",
+  "gui.realindustry.oil_pump.stored": "Oil field in this chunk",
+  "gui.realindustry.oil_pump.chunk": "Chunk %s, %s",
+  "gui.realindustry.oil_pump.empty": "No oil field in this chunk",
+  "gui.realindustry.oil_pump.pumping": "Pumping %s units/s",
+  "gui.realindustry.oil_pump.depleted": "Oil field depleted",
+  "itemGroup.realindustry.real_industry_tab": "Real Industry"
+}

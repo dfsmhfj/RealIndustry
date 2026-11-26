@@ -15,11 +15,16 @@ import net.minecraft.world.phys.Vec3;
  */
 public class OilPumpMenu extends AbstractContainerMenu {
 
-    public static final int DATA_REMAINING = 0;
-    public static final int DATA_CAPACITY = 1;
-    public static final int DATA_CHUNK_X = 2;
-    public static final int DATA_CHUNK_Z = 3;
-    public static final int DATA_COUNT = 4;
+    // ContainerData 每个槽位仅同步 16-bit short，将每个 32-bit int 拆分为高/低 16 位避免溢出
+    public static final int DATA_REMAINING_HI = 0;
+    public static final int DATA_REMAINING_LO = 1;
+    public static final int DATA_CAPACITY_HI = 2;
+    public static final int DATA_CAPACITY_LO = 3;
+    public static final int DATA_CHUNK_X_HI = 4;
+    public static final int DATA_CHUNK_X_LO = 5;
+    public static final int DATA_CHUNK_Z_HI = 6;
+    public static final int DATA_CHUNK_Z_LO = 7;
+    public static final int DATA_COUNT = 8;
 
     private final OilPumpBlockEntity blockEntity;
     private final ContainerData data;
@@ -27,7 +32,7 @@ public class OilPumpMenu extends AbstractContainerMenu {
 
     /** 服务端构造：直接读取方块实体。 */
     public OilPumpMenu(int containerId, Inventory inventory, OilPumpBlockEntity blockEntity) {
-        super(plasticcraft.OIL_PUMP_MENU.get(), containerId);
+        super(RealIndustry.OIL_PUMP_MENU.get(), containerId);
         this.blockEntity = blockEntity;
         this.chunkPos = blockEntity.chunkPos();
         this.data = new ContainerData() {
@@ -35,10 +40,14 @@ public class OilPumpMenu extends AbstractContainerMenu {
             public int get(int index) {
                 OilField field = blockEntity.oilField();
                 return switch (index) {
-                    case DATA_REMAINING -> field.remaining();
-                    case DATA_CAPACITY -> field.capacity();
-                    case DATA_CHUNK_X -> chunkPos.x;
-                    default -> chunkPos.z;
+                    case DATA_REMAINING_HI -> (field.remaining() >>> 16) & 0xFFFF;
+                    case DATA_REMAINING_LO -> field.remaining() & 0xFFFF;
+                    case DATA_CAPACITY_HI -> (field.capacity() >>> 16) & 0xFFFF;
+                    case DATA_CAPACITY_LO -> field.capacity() & 0xFFFF;
+                    case DATA_CHUNK_X_HI -> (chunkPos.x >>> 16) & 0xFFFF;
+                    case DATA_CHUNK_X_LO -> chunkPos.x & 0xFFFF;
+                    case DATA_CHUNK_Z_HI -> (chunkPos.z >>> 16) & 0xFFFF;
+                    default -> chunkPos.z & 0xFFFF;
                 };
             }
 
@@ -56,7 +65,7 @@ public class OilPumpMenu extends AbstractContainerMenu {
 
     /** 客户端构造：数值由服务端同步过来。 */
     public OilPumpMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
-        super(plasticcraft.OIL_PUMP_MENU.get(), containerId);
+        super(RealIndustry.OIL_PUMP_MENU.get(), containerId);
         this.blockEntity = null;
         this.chunkPos = ChunkPos.ZERO;
         this.data = new SimpleContainerData(DATA_COUNT);
@@ -81,19 +90,23 @@ public class OilPumpMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
+    private int readInt32(int hiIndex, int loIndex) {
+        return ((this.data.get(hiIndex) & 0xFFFF) << 16) | (this.data.get(loIndex) & 0xFFFF);
+    }
+
     public int remaining() {
-        return this.data.get(DATA_REMAINING);
+        return readInt32(DATA_REMAINING_HI, DATA_REMAINING_LO);
     }
 
     public int capacity() {
-        return this.data.get(DATA_CAPACITY);
+        return readInt32(DATA_CAPACITY_HI, DATA_CAPACITY_LO);
     }
 
     public int chunkX() {
-        return this.data.get(DATA_CHUNK_X);
+        return readInt32(DATA_CHUNK_X_HI, DATA_CHUNK_X_LO);
     }
 
     public int chunkZ() {
-        return this.data.get(DATA_CHUNK_Z);
+        return readInt32(DATA_CHUNK_Z_HI, DATA_CHUNK_Z_LO);
     }
 }

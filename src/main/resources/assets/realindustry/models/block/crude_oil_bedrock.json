@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "realindustry:block/crude_oil_bedrock"
+  }
+}

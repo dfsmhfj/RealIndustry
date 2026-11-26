@@ -22,7 +22,7 @@ public class OilPumpBlockEntity extends BlockEntity implements MenuProvider {
     private int ticks;
 
     public OilPumpBlockEntity(BlockPos pos, BlockState state) {
-        super(plasticcraft.OIL_PUMP_BE.get(), pos, state);
+        super(RealIndustry.OIL_PUMP_BE.get(), pos, state);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, OilPumpBlockEntity be) {
@@ -39,17 +39,17 @@ public class OilPumpBlockEntity extends BlockEntity implements MenuProvider {
         }
 
         LevelChunk chunk = serverLevel.getChunk(chunkPos.x, chunkPos.z);
-        OilField field = chunk.getData(plasticcraft.OIL_FIELD);
+        OilField field = chunk.getData(RealIndustry.OIL_FIELD);
 
         // 未扫描过，或缓存显示没有油（可能刚被放上油块），都重新统计一次
         if (!field.scanned() || field.capacity() == 0) {
             field = OilField.scan(chunk);
-            chunk.setData(plasticcraft.OIL_FIELD.get(), field);
+            chunk.setData(RealIndustry.OIL_FIELD.get(), field);
         }
 
         if (field.hasOil()) {
             int next = field.remaining() - OilField.PUMP_PER_SECOND / 2;
-            chunk.setData(plasticcraft.OIL_FIELD.get(), field.withRemaining(next));
+            chunk.setData(RealIndustry.OIL_FIELD.get(), field.withRemaining(next));
             if (next <= 0) {
                 OilField.deplete(serverLevel, chunk);
             }
@@ -65,7 +65,7 @@ public class OilPumpBlockEntity extends BlockEntity implements MenuProvider {
         if (!this.level.hasChunk(chunkPos.x, chunkPos.z)) {
             return OilField.EMPTY;
         }
-        return this.level.getChunk(chunkPos.x, chunkPos.z).getData(plasticcraft.OIL_FIELD);
+        return this.level.getChunk(chunkPos.x, chunkPos.z).getData(RealIndustry.OIL_FIELD);
     }
 
     public ChunkPos chunkPos() {
@@ -74,7 +74,7 @@ public class OilPumpBlockEntity extends BlockEntity implements MenuProvider {
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.plasticcraft.oil_pump");
+        return Component.translatable("block.realindustry.oil_pump");
     }
 
     @Override

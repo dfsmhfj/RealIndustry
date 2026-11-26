@@ -53,13 +53,13 @@ public class OilPumpScreen extends AbstractContainerScreen<OilPumpMenu> {
 
         graphics.drawString(this.font, this.title, 10, 9, COL_TEXT, false);
 
-        String coord = "区块 " + this.menu.chunkX() + ", " + this.menu.chunkZ();
+        Component coord = Component.translatable("gui.realindustry.oil_pump.chunk", this.menu.chunkX(), this.menu.chunkZ());
         graphics.drawString(this.font, coord, this.imageWidth - 10 - this.font.width(coord), 9, COL_DIM, false);
 
-        graphics.drawString(this.font, Component.translatable("gui.plasticcraft.oil_pump.stored"), 10, 32, COL_DIM, false);
+        graphics.drawString(this.font, Component.translatable("gui.realindustry.oil_pump.stored"), 10, 32, COL_DIM, false);
 
         if (capacity <= 0) {
-            String empty = Component.translatable("gui.plasticcraft.oil_pump.empty").getString();
+            String empty = Component.translatable("gui.realindustry.oil_pump.empty").getString();
             graphics.drawString(this.font, empty, (this.imageWidth - this.font.width(empty)) / 2, 52, COL_WARN, false);
             return;
         }
@@ -84,8 +84,8 @@ public class OilPumpScreen extends AbstractContainerScreen<OilPumpMenu> {
         graphics.drawString(this.font, percent, this.imageWidth - 10 - this.font.width(percent), 63, COL_ACCENT, false);
 
         Component status = remaining > 0
-                ? Component.translatable("gui.plasticcraft.oil_pump.pumping", String.format(Locale.ROOT, "%,d", df.OilField.PUMP_PER_SECOND))
-                : Component.translatable("gui.plasticcraft.oil_pump.depleted");
+                ? Component.translatable("gui.realindustry.oil_pump.pumping", String.format(Locale.ROOT, "%,d", df.OilField.PUMP_PER_SECOND))
+                : Component.translatable("gui.realindustry.oil_pump.depleted");
         graphics.drawString(this.font, status, 10, 92, remaining > 0 ? COL_DIM : COL_WARN, false);
     }
 }

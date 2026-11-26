@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#realindustry:oil_rich",
+  "features": "realindustry:crude_oil_bedrock_desert",
+  "step": "underground_ores"
+}

@@ -1,56 +1,83 @@
-# 🌟 PlasticCraft Mod
+# 🏭 Real Industry（真实工业）
 
-## What does this Mod add?
-
-This Mod introduces a wide variety of content centered around a new material: **Plastic**.
-
-The additions include:
-* Many **plastic-related items, blocks, and equipment**.
-* **Rubber Trees** and **tools for obtaining rubber**, as plastic is crafted from rubber.
-
-Come and enjoy the contrast between the **hardness of plastic** and the **softness of rubber!**
+> Recreating real-world modern foundational industry inside Minecraft — from metallurgy and concrete to petrochemicals, ore multiplication, and byproduct-driven industrial chemistry.
 
 ---
 
-## 🛠️ Version and Porting Plan
+## 🌟 Vision & Core Pillars
 
-This Mod is developed using the Neoforge Mod Loader.
+**Real Industry** aims to bring the interconnected logic of modern industrial systems into Minecraft, where every production line feeds into the next and industrial byproducts become essential chemical raw materials:
 
-* **Supported Version:** This Mod will support **Neoforge 1.21.1+** versions.
-* **Porting Status:** We will not be considering porting to lower versions or **Fabric** for the time being.
-
----
-
-## 📥 Downloads
-
-The latest Mod files (.jar) can be found on the **[Releases page](https://github.com/dfsmhfj/PlasticCraft/releases)**.
-
-
-————————————
-
-# 🌟 PlasticCraft 模组
-
-## 这个模组添加了什么？
-
-本模组围绕一种新材料——**塑料**，引入了大量游戏内容。
-
-添加的内容包括：
-* 许多**与塑料相关的物品、方块和装备**。
-* **橡胶树**和**获取橡胶的工具**，因为塑料将由橡胶制成。
-
-一起来享受**塑料的坚硬**与**橡胶的柔软**吧！
+1. **🔥 Metallurgy & Smelting（现代冶炼）**
+   - Multi-stage smelting, refining, and alloy production inspired by real-world metallurgical workflows.
+2. **🧱 Concrete & Construction Materials（砼与现代建材）**
+   - Calcination, cement production, aggregates, mixing, and industrial-scale structural concrete（砼）.
+3. **🛢️ Petrochemicals（石油化工）**
+   - Chunk-level oil fields, crude oil extraction, fractional distillation, cracking, polymers, and plastic manufacturing.
+4. **⛏️ Ore Multiplication（矿物增产）**
+   - Industrial ore processing designed specifically as a rewarding core progression driver for Minecraft players.
+5. **⚗️ Byproduct-Driven Chemistry（副产物基础化工）**
+   - Turning smelting and petrochemical byproducts (e.g., smelter off-gas → **Sulfuric Acid / 硫酸**) into vital industrial reagents that in turn boost ore processing and chemical synthesis.
 
 ---
 
-## 🛠️ 版本和移植计划
+## ✅ Current Progress (Early Alpha)
 
-本模组使用 Neoforge Mod 加载器进行开发。
+- **Chunk-Level Oil Fields (`OilField`)**: Persistent NeoForge chunk data attachment scanning bedrock-level `Crude Oil Bedrock` veins (`y = -64`, enriched in `#realindustry:oil_rich` biomes such as deserts and badlands).
+- **Oil Pump (`oil_pump`)**: Automated chunk oil extraction with a custom code-rendered dark UI displaying chunk coordinates, remaining/total reserves, and live pumping rate; automatically converts depleted veins back into vanilla bedrock.
+- **Plastic Blocks**: Colored plastic building blocks (Green / White / Red) and dedicated creative tab.
 
-* **支持版本：** 这个模组将支持 **Neoforge 1.21.1+** 的版本。
-* **移植状态：** 暂时不会考虑移植到低版本或 **Fabric**。
+## 🗺️ Roadmap
+
+- [ ] **Phase 1 — Petrochemical Foundation**: Crude oil fluid, pump `FluidTank` & capability I/O, oil prospecting tools, fractional distillation & plastic production chain.
+- [ ] **Phase 2 — Metallurgy & Byproduct Acid**: Multi-stage ore smelting, ore multiplication chain, off-gas capture & Sulfuric Acid (`H₂SO₄`) synthesis.
+- [ ] **Phase 3 — Concrete (砼) & Infrastructure**: Limestone/cement kiln, industrial concrete mixing, reinforced structural materials.
+- [ ] **Phase 4 — Cross-Chain Integration**: Chemical reagents powering high-tier ore multiplication, advanced polymers, and full factory automation.
+
+## 🛠️ Platform & Requirements
+
+- **Mod Loader**: NeoForge
+- **Minecraft Version**: **1.21.1+**
 
 ---
 
-## 📥 下载
+# 🏭 真实工业（Real Industry）
 
-最新的模组文件（.jar）可以在 **[Releases 页面](https://github.com/dfsmhfj/PlasticCraft/releases)** 找到。
+> 在 Minecraft 中复刻大部分现代基础工业体系——涵盖现代冶炼、砼（混凝土）、石油化工、矿物增产，以及由工业副产物驱动的基础化工闭环。
+
+---
+
+## 🌟 核心畅想与五大工业支柱
+
+**真实工业（Real Industry）** 希望在 Minecraft 里还原真实世界现代工业“环环相扣、副产变原料”的工业美感：
+
+1. **🔥 现代冶炼（冶金工业）**
+   - 复刻贴近现实的金属冶炼、精炼与合金工艺，告别单一熔炉直烧。
+2. **🧱 砼与现代建材工业**
+   - 围绕水泥煅烧、骨料配比、混凝土搅拌与现代基建结构材料，还原真实工程中的“砼”体系。
+3. **🛢️ 石油化工**
+   - 从地下区块油田勘探与开采出发，走向原油分馏、裂解、聚合与塑料/高分子材料制造。
+4. **⛏️ 矿物增产（MC 玩家核心驱动力）**
+   - 专为 Minecraft 生存与自动化玩家设计的工业级矿物处理与增产路线，让建设大型产线拥有实打实的回报。
+5. **⚗️ 副产物基础化工（如硫酸等）**
+   - 冶炼与石化过程产生的废气、废渣不再是无用垃圾，而是基础化工的起点——例如利用冶炼烟气制取**硫酸**，再反哺矿物酸浸增产与高分子化工，形成真正的工业大闭环。
+
+---
+
+## ✅ 当前已实现内容（早期 Alpha）
+
+- **区块级油田系统（`OilField`）**：基于 NeoForge `AttachmentType` 持久化存储；在主世界 `y = -64` 层生成基岩原油（沙漠、恶地等 `#realindustry:oil_rich` 群系富集）。
+- **抽油机（`oil_pump`）**：自动统计并抽取所在区块油田储量，配备纯代码绘制的深色工业风监控界面，抽干后自动将区块内原油基岩还原为普通基岩。
+- **基础塑料方块**：绿/白/红三色塑料方块及独立创造模式标签页 **“真实工业”**。
+
+## 🗺️ 规划路线图
+
+- [ ] **第一阶段 · 石油化工闭环**：原油流体与储罐能力接入、地质勘探工具、分馏与基础塑料合成链。
+- [ ] **第二阶段 · 现代冶炼与副产物制酸**：多级冶炼与矿物增产产线、冶炼烟气回收与硫酸（`H₂SO₄`）制备。
+- [ ] **第三阶段 · 砼（混凝土）与基建建材**：石灰石煅烧、水泥与工业混凝土产线、高强度现代建筑材料。
+- [ ] **第四阶段 · 全产业链耦合**：基础化工试剂反哺高倍率矿物增产、特种高分子材料与大规模工业自动化。
+
+## 🛠️ 版本与平台
+
+- **模组加载器**：NeoForge
+- **支持版本**：Minecraft **1.21.1+**（暂不考虑低版本及 Fabric）

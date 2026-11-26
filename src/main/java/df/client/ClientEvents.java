@@ -1,12 +1,12 @@
 package df.client;
 
-import df.plasticcraft;
+import df.RealIndustry;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-@EventBusSubscriber(modid = plasticcraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = RealIndustry.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
 
     private ClientEvents() {
@@ -14,6 +14,6 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(plasticcraft.OIL_PUMP_MENU.get(), OilPumpScreen::new);
+        event.register(RealIndustry.OIL_PUMP_MENU.get(), OilPumpScreen::new);
     }
 }

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "realindustry:crude_oil_bedrock",
+  "step": "underground_ores"
+}

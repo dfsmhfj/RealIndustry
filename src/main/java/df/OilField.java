@@ -33,13 +33,31 @@ public record OilField(int capacity, int remaining, boolean scanned) {
 
     /** 首次访问时统计区块内所有原油基岩方块。 */
     public static OilField scan(LevelChunk chunk) {
+        int total = countTotalOil(chunk);
+        return new OilField(total, total, true);
+    }
+
+    /**
+     * 油块增减时按容量差值增量更新油田储量，避免重置已抽取进度导致回满。
+     */
+    public static OilField syncWithChunk(LevelChunk chunk, OilField previous) {
+        int newCapacity = countTotalOil(chunk);
+        if (!previous.scanned()) {
+            return new OilField(newCapacity, newCapacity, true);
+        }
+        int delta = newCapacity - previous.capacity();
+        int newRemaining = Math.max(0, Math.min(newCapacity, previous.remaining() + delta));
+        return new OilField(newCapacity, newRemaining, true);
+    }
+
+    private static int countTotalOil(LevelChunk chunk) {
         int total = 0;
         for (BlockEntity be : chunk.getBlockEntities().values()) {
             if (be instanceof CrudeOilBedrockEntity oil) {
                 total += oil.getOilAmount();
             }
         }
-        return new OilField(total, total, true);
+        return total;
     }
 
     public OilField withRemaining(int value) {
