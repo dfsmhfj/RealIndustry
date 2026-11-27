@@ -1,0 +1,11 @@
+{
+  "textures": { "rail": "realindustry:block/heavy_engineering_block", "roll": "realindustry:block/steel_pipe", "particle": "realindustry:block/steel_sheetmetal" },
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 9, 2], "faces": { "north":{"texture":"#rail"},"south":{"texture":"#rail"},"west":{"texture":"#rail"},"east":{"texture":"#rail"},"up":{"texture":"#rail"},"down":{"texture":"#rail"} } },
+    { "from": [0, 0, 14], "to": [16, 9, 16], "faces": { "north":{"texture":"#rail"},"south":{"texture":"#rail"},"west":{"texture":"#rail"},"east":{"texture":"#rail"},"up":{"texture":"#rail"},"down":{"texture":"#rail"} } },
+    { "from": [1, 4, 2], "to": [4, 10, 14], "faces": { "west":{"texture":"#roll"},"east":{"texture":"#roll"},"up":{"texture":"#roll"},"down":{"texture":"#roll"} } },
+    { "from": [5, 4, 2], "to": [8, 10, 14], "faces": { "west":{"texture":"#roll"},"east":{"texture":"#roll"},"up":{"texture":"#roll"},"down":{"texture":"#roll"} } },
+    { "from": [9, 4, 2], "to": [12, 10, 14], "faces": { "west":{"texture":"#roll"},"east":{"texture":"#roll"},"up":{"texture":"#roll"},"down":{"texture":"#roll"} } },
+    { "from": [13, 4, 2], "to": [15, 10, 14], "faces": { "west":{"texture":"#roll"},"east":{"texture":"#roll"},"up":{"texture":"#roll"},"down":{"texture":"#roll"} } }
+  ]
+}

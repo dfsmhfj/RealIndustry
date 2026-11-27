@@ -1,0 +1,13 @@
+{
+  "textures": { "flange": "realindustry:block/bronze_pipe_flange", "particle": "realindustry:block/bronze_pipe_flange" },
+  "elements": [
+    {
+      "from": [4, 4, 4], "to": [12, 12, 12],
+      "faces": {
+        "north": { "texture": "#flange" }, "south": { "texture": "#flange" },
+        "west":  { "texture": "#flange" }, "east":  { "texture": "#flange" },
+        "up":    { "texture": "#flange" }, "down":  { "texture": "#flange" }
+      }
+    }
+  ]
+}

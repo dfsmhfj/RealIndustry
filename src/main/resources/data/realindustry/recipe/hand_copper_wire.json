@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ { "item": "realindustry:copper_plate" }, { "item": "realindustry:metal_shears" } ],
+  "result": { "id": "realindustry:copper_wire", "count": 1 }
+}

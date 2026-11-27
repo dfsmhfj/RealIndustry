@@ -1,0 +1,290 @@
+package df.multiblock;
+
+import df.RealIndustry;
+import df.registry.ModBlocks;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * 第一阶段 5 台真实比例沉浸多方块工业机器的“单一真相源”定义：
+ * 统一驱动结构校验、4 向旋转组装、定制 3D 外观映射、无损解体还原、以及《真实工业工程指南》交互蓝图。
+ *
+ * 字符图例：
+ *  '.' = 任意方块（不参与结构与替换）
+ *  ' ' = 必须为空气（内部反应腔 / 冲压空腔）
+ *  'S' = 工业钢架 (steel_scaffolding)
+ *  'M' = 工业钢板壳 (steel_sheetmetal)
+ *  'L' = 轻型工程块 (light_engineering_block)
+ *  'H' = 重型工程块 (heavy_engineering_block)
+ *  'F' = 耐火砖块 (firebrick_block)
+ */
+public enum MultiblockType {
+
+    JAW_CRUSHER(
+            "jaw_crusher",
+            3, 3, 3,
+            1, 0, 0,
+            true, false, false,
+            () -> ModBlocks.JAW_CRUSHER_CONTROLLER.get(),
+            new String[][]{
+                    // y = 0 (rz = 0..2, 左侧 rx=0 到右侧 rx=2)
+                    {"SLS", "LLL", "SLS"},
+                    // y = 1
+                    {"MMM", "L L", "MMM"},
+                    // y = 2
+                    {"MMM", "M M", "MMM"}
+            }
+    ),
+
+    ORE_WASHER(
+            "ore_washer",
+            4, 3, 3,
+            1, 0, 0,
+            true, true, false,
+            () -> ModBlocks.ORE_WASHER_CONTROLLER.get(),
+            new String[][]{
+                    // y = 0
+                    {"SLLS", "SSSS", "SLLS"},
+                    // y = 1
+                    {"LMMM", "LMMM", "LMMM"},
+                    // y = 2
+                    {".MM.", ".MM.", ".MM."}
+            }
+    ),
+
+    BOF_CONVERTER(
+            "bof_converter",
+            3, 4, 3,
+            1, 0, 0,
+            false, false, false,
+            () -> ModBlocks.BOF_CONVERTER_CONTROLLER.get(),
+            new String[][]{
+                    // y = 0
+                    {"SHS", "HSH", "SHS"},
+                    // y = 1
+                    {"MFM", "H H", "MFM"},
+                    // y = 2
+                    {"MMM", "M M", "MMM"},
+                    // y = 3
+                    {"...", ".M.", "..."}
+            }
+    ),
+
+    ROLLING_MILL(
+            "rolling_mill",
+            5, 3, 3,
+            2, 0, 0,
+            true, false, false,
+            () -> ModBlocks.ROLLING_MILL_CONTROLLER.get(),
+            new String[][]{
+                    // y = 0
+                    {"SSHSS", "SLHLS", "SSHSS"},
+                    // y = 1
+                    {"..H..", "LLMLL", "..H.."},
+                    // y = 2
+                    {"..H..", "..H..", "..H.."}
+            }
+    ),
+
+    HYDRAULIC_PRESS(
+            "hydraulic_press",
+            3, 4, 3,
+            1, 0, 0,
+            true, false, true,
+            () -> ModBlocks.HYDRAULIC_PRESS_CONTROLLER.get(),
+            new String[][]{
+                    // y = 0
+                    {"SHS", "HHH", "SHS"},
+                    // y = 1
+                    {"...", "H H", "..."},
+                    // y = 2
+                    {"...", "HHH", "..."},
+                    // y = 3
+                    {".M.", "HMH", ".M."}
+            }
+    );
+
+    private final String id;
+    private final int width;
+    private final int height;
+    private final int depth;
+    private final int anchorX;
+    private final int anchorY;
+    private final int anchorZ;
+    private final boolean usesFuel;
+    private final boolean usesWater;
+    private final boolean usesMold;
+    private final Supplier<Block> controllerSupplier;
+    private final String[][] layers;
+
+    MultiblockType(
+            String id,
+            int width, int height, int depth,
+            int anchorX, int anchorY, int anchorZ,
+            boolean usesFuel, boolean usesWater, boolean usesMold,
+            Supplier<Block> controllerSupplier,
+            String[][] layers
+    ) {
+        this.id = id;
+        this.width = width;
+        this.height = height;
+        this.depth = depth;
+        this.anchorX = anchorX;
+        this.anchorY = anchorY;
+        this.anchorZ = anchorZ;
+        this.usesFuel = usesFuel;
+        this.usesWater = usesWater;
+        this.usesMold = usesMold;
+        this.controllerSupplier = controllerSupplier;
+        this.layers = layers;
+    }
+
+    public String id() {
+        return id;
+    }
+
+    public int width() {
+        return width;
+    }
+
+    public int height() {
+        return height;
+    }
+
+    public int depth() {
+        return depth;
+    }
+
+    public int anchorX() {
+        return anchorX;
+    }
+
+    public int anchorY() {
+        return anchorY;
+    }
+
+    public int anchorZ() {
+        return anchorZ;
+    }
+
+    public boolean usesFuel() {
+        return usesFuel;
+    }
+
+    public boolean usesWater() {
+        return usesWater;
+    }
+
+    public boolean usesMold() {
+        return usesMold;
+    }
+
+    public Block controllerBlock() {
+        return controllerSupplier.get();
+    }
+
+    public String translationKey() {
+        return "container.realindustry." + id;
+    }
+
+    public char charAt(int rx, int ry, int rz) {
+        return layers[ry][rz].charAt(rx);
+    }
+
+    public boolean isAnchor(int rx, int ry, int rz) {
+        return rx == anchorX && ry == anchorY && rz == anchorZ;
+    }
+
+    public static Block blockForSymbol(char c) {
+        return switch (c) {
+            case 'S' -> ModBlocks.STEEL_SCAFFOLDING.get();
+            case 'M' -> ModBlocks.STEEL_SHEETMETAL.get();
+            case 'L' -> ModBlocks.LIGHT_ENGINEERING_BLOCK.get();
+            case 'H' -> ModBlocks.HEAVY_ENGINEERING_BLOCK.get();
+            case 'F' -> RealIndustry.FIREBRICK_BLOCK.get();
+            case ' ' -> Blocks.AIR;
+            default -> null;
+        };
+    }
+
+    public Block anchorRequiredBlock() {
+        return blockForSymbol(charAt(anchorX, anchorY, anchorZ));
+    }
+
+    /**
+     * 计算某台机器完整建造所需的各建筑方块精确统计数量（供工程指南展示）。
+     */
+    public Map<Block, Integer> materialCounts() {
+        Map<Block, Integer> counts = new LinkedHashMap<>();
+        for (int ry = 0; ry < height; ry++) {
+            for (int rz = 0; rz < depth; rz++) {
+                for (int rx = 0; rx < width; rx++) {
+                    char c = charAt(rx, ry, rz);
+                    if (c == '.' || c == ' ') continue;
+                    Block b = blockForSymbol(c);
+                    if (b != null) {
+                        counts.merge(b, 1, Integer::sum);
+                    }
+                }
+            }
+        }
+        return counts;
+    }
+
+    /**
+     * 为每台多方块机器的每一格坐标分配专属 3D 外观角色，形成高辨识度沉浸工业轮廓。
+     */
+    public MultiblockPartRole roleAt(int rx, int ry, int rz) {
+        char c = charAt(rx, ry, rz);
+        return switch (this) {
+            case JAW_CRUSHER -> {
+                if (ry == 2) yield MultiblockPartRole.HOPPER_TOP;
+                if (ry == 1 && rz == 1 && (rx == 0 || rx == 2)) yield MultiblockPartRole.FLYWHEEL;
+                yield defaultRoleForChar(c);
+            }
+            case ORE_WASHER -> {
+                if (ry == 2) yield MultiblockPartRole.WATER_BASIN;
+                yield defaultRoleForChar(c);
+            }
+            case BOF_CONVERTER -> {
+                if (ry == 3) yield MultiblockPartRole.CONVERTER_MOUTH;
+                if (ry == 1 && c == 'F') yield MultiblockPartRole.KILN_BURNER;
+                yield defaultRoleForChar(c);
+            }
+            case ROLLING_MILL -> {
+                if (ry == 1 && rz == 1 && (rx == 0 || rx == 1 || rx == 3 || rx == 4)) yield MultiblockPartRole.ROLLER_BED;
+                if (ry == 1 && rx == 2 && rz == 1) yield MultiblockPartRole.DRUM_RING;
+                if (ry == 1 && rx == 2 && (rz == 0 || rz == 2)) yield MultiblockPartRole.HEAVY_FRAME;
+                yield defaultRoleForChar(c);
+            }
+            case HYDRAULIC_PRESS -> {
+                if ((ry == 1 || ry == 2) && rz == 1 && (rx == 0 || rx == 2)) yield MultiblockPartRole.PRESS_PILLAR;
+                if (ry == 2 && rx == 1 && rz == 1) yield MultiblockPartRole.PRESS_HEAD;
+                if (ry == 3) yield MultiblockPartRole.HEAVY_FRAME;
+                yield defaultRoleForChar(c);
+            }
+        };
+    }
+
+    private static MultiblockPartRole defaultRoleForChar(char c) {
+        return switch (c) {
+            case 'S' -> MultiblockPartRole.SCAFFOLD_BASE;
+            case 'H' -> MultiblockPartRole.HEAVY_FRAME;
+            case 'L' -> MultiblockPartRole.LIGHT_CASING;
+            case 'F' -> MultiblockPartRole.KILN_BURNER;
+            default -> MultiblockPartRole.SHEETMETAL;
+        };
+    }
+
+    public static MultiblockType byId(String id) {
+        for (MultiblockType t : values()) {
+            if (t.id.equals(id)) {
+                return t;
+            }
+        }
+        return JAW_CRUSHER;
+    }
+}

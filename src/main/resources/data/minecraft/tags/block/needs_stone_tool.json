@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "realindustry:tin_ore",
+    "realindustry:deepslate_tin_ore",
+    "realindustry:sulfur_ore",
+    "realindustry:deepslate_sulfur_ore",
+    "realindustry:tin_block",
+    "realindustry:bronze_block",
+    "realindustry:steel_block",
+    "realindustry:steel_scaffolding",
+    "realindustry:steel_sheetmetal",
+    "realindustry:light_engineering_block",
+    "realindustry:heavy_engineering_block"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "parent": "realindustry:firebrick_kiln",
+  "display": {
+    "icon": { "id": "realindustry:coke_coal" },
+    "title": { "translate": "advancement.realindustry.coke_fuel.title" },
+    "description": { "translate": "advancement.realindustry.coke_fuel.desc" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "realindustry:coke_coal" } ]
+      }
+    }
+  }
+}

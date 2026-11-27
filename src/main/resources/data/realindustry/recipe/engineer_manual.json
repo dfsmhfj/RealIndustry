@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:book" },
+    { "item": "realindustry:limestone" }
+  ],
+  "result": { "id": "realindustry:engineer_manual", "count": 1 }
+}

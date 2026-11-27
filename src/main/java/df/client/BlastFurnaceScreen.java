@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * 多方块高炉界面：两个材料槽 + 一个燃料槽 + 火焰指示 + 进度箭头 + 一个大产物槽。
+ * 多方块高炉界面（双产物升级版）：双材料槽 + 焦煤燃料槽 + 主产物槽 + 矿渣副产槽。
  */
 public class BlastFurnaceScreen extends AbstractContainerScreen<BlastFurnaceMenu> {
 
@@ -46,12 +46,12 @@ public class BlastFurnaceScreen extends AbstractContainerScreen<BlastFurnaceMenu
 
         if (this.menu.isLit()) {
             int flame = this.menu.getLitProgressScaled(14);
-            graphics.blitSprite(LIT_PROGRESS_SPRITE, 14, 14, 0, 14 - flame, x + 49, y + 36 + 14 - flame, 14, flame);
+            graphics.blitSprite(LIT_PROGRESS_SPRITE, 14, 14, 0, 14 - flame, x + 46, y + 36 + 14 - flame, 14, flame);
         }
 
         int progress = this.menu.getBurnProgressScaled(24);
         if (progress > 0) {
-            graphics.blitSprite(BURN_PROGRESS_SPRITE, 24, 16, 0, 0, x + 84, y + 34, progress, 16);
+            graphics.blitSprite(BURN_PROGRESS_SPRITE, 24, 16, 0, 0, x + 80, y + 34, progress, 16);
         }
     }
 }

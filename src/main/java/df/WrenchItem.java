@@ -31,7 +31,8 @@ public class WrenchItem extends Item {
 
         if (player == null || player.isShiftKeyDown()
                 || CokeOvenMultiblock.isCokeOvenPart(state)
-                || BlastFurnaceMultiblock.isBlastFurnacePart(state)) {
+                || BlastFurnaceMultiblock.isBlastFurnacePart(state)
+                || df.multiblock.MultiblockPattern.isMultiblockBlock(state)) {
             return InteractionResult.PASS;
         }
 

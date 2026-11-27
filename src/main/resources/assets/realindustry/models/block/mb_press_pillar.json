@@ -1,0 +1,7 @@
+{
+  "textures": { "side": "realindustry:block/heavy_engineering_block", "end": "realindustry:block/steel_block", "particle": "realindustry:block/heavy_engineering_block" },
+  "elements": [
+    { "from": [3, 0, 3], "to": [13, 16, 13],
+      "faces": { "north":{"texture":"#side"},"south":{"texture":"#side"},"west":{"texture":"#side"},"east":{"texture":"#side"},"up":{"texture":"#end"},"down":{"texture":"#end"} } }
+  ]
+}

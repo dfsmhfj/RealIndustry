@@ -1,0 +1,19 @@
+{
+  "parent": "realindustry:root",
+  "display": {
+    "icon": { "id": "realindustry:firebrick_block" },
+    "title": { "translate": "advancement.realindustry.firebrick_kiln.title" },
+    "description": { "translate": "advancement.realindustry.firebrick_kiln.desc" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "realindustry:firebrick_block" } ]
+      }
+    }
+  }
+}

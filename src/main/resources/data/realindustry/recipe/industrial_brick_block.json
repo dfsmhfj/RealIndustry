@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["BB", "BB"],
+  "key": { "B": { "item": "realindustry:industrial_brick_item" } },
+  "result": { "id": "realindustry:industrial_brick", "count": 1 }
+}

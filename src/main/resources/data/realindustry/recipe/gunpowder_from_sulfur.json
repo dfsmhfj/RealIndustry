@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "realindustry:sulfur" },
+    { "item": "realindustry:coal_dust" },
+    { "item": "minecraft:bone_meal" }
+  ],
+  "result": { "id": "minecraft:gunpowder", "count": 3 }
+}

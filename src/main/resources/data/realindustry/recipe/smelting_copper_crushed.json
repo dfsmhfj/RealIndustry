@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": { "item": "realindustry:crushed_copper_ore" },
+  "result": { "id": "minecraft:copper_ingot" },
+  "experience": 0.50,
+  "cookingtime": 160
+}

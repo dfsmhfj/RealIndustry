@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/stairs", "textures": { "bottom": "realindustry:block/industrial_brick", "top": "realindustry:block/industrial_brick", "side": "realindustry:block/industrial_brick" } }

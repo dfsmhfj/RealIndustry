@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["###", "###", "###"],
+  "key": { "#": { "item": "realindustry:tin_ingot" } },
+  "result": { "id": "realindustry:tin_block", "count": 1 }
+}

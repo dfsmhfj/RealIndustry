@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ { "item": "realindustry:steel_rod" }, { "item": "realindustry:metal_shears" } ],
+  "result": { "id": "realindustry:steel_wire", "count": 1 }
+}

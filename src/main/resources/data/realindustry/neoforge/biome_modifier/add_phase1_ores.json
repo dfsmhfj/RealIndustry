@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "realindustry:limestone_layer",
+    "realindustry:gypsum_vein",
+    "realindustry:tin_ore",
+    "realindustry:sulfur_ore"
+  ],
+  "step": "underground_ores"
+}

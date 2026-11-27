@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": { "item": "realindustry:gold_concentrate" },
+  "result": { "id": "minecraft:gold_ingot" },
+  "experience": 1.00,
+  "cookingtime": 70
+}

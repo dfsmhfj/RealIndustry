@@ -1,0 +1,19 @@
+{
+  "parent": "realindustry:blast_iron",
+  "display": {
+    "icon": { "id": "realindustry:industrial_concrete" },
+    "title": { "translate": "advancement.realindustry.modern_concrete.title" },
+    "description": { "translate": "advancement.realindustry.modern_concrete.desc" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "realindustry:industrial_concrete" } ]
+      }
+    }
+  }
+}

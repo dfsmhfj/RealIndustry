@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": { "model": "realindustry:block/industrial_concrete_slab" },
+    "type=top": { "model": "realindustry:block/industrial_concrete_slab_top" },
+    "type=double": { "model": "realindustry:block/industrial_concrete" }
+  }
+}

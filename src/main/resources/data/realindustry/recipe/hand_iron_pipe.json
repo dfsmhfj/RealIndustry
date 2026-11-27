@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    " H "
+  ],
+  "key": {
+    "P": { "item": "realindustry:iron_plate" },
+    "H": { "tag": "c:tools/hammer" }
+  },
+  "result": { "id": "realindustry:iron_pipe", "count": 2 }
+}

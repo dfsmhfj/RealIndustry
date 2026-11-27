@@ -1,0 +1,9 @@
+{
+  "textures": { "drum": "realindustry:block/mb_drum_barrel_lit", "cap": "realindustry:block/steel_sheetmetal", "particle": "realindustry:block/mb_drum_barrel_lit" },
+  "elements": [
+    { "from": [0, 1, 2], "to": [16, 15, 14],
+      "faces": { "north":{"texture":"#drum"},"south":{"texture":"#drum"},"up":{"texture":"#drum"},"down":{"texture":"#drum"},"west":{"texture":"#cap"},"east":{"texture":"#cap"} } },
+    { "from": [0, 2, 1], "to": [16, 14, 15],
+      "faces": { "north":{"texture":"#drum"},"south":{"texture":"#drum"},"up":{"texture":"#drum"},"down":{"texture":"#drum"},"west":{"texture":"#cap"},"east":{"texture":"#cap"} } }
+  ]
+}

@@ -1,5 +1,7 @@
 package df;
 
+import df.multiblock.MultiblockPattern;
+import df.registry.ModBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -21,8 +23,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * 通用扳手兼容事件：
- * 任何带有 #c:tools/wrench 标签的扳手（含本模组扳手及其他科技模组扳手）
- * 潜行 + 右键本模组可破坏方块时，直接无损拆卸并收入玩家背包。
+ * - 普通右键：组装焦炉、高炉以及全部 8 台第一阶段真实比例多方块机器（缺块时触发精确坐标高亮粒子与极简 ActionBar 指引）；
+ * - 潜行右键：无损拆卸单体机器（抽油机）与 3D 工业管道直收玩家背包。
  */
 @EventBusSubscriber(modid = RealIndustry.MODID)
 public final class WrenchEvents {
@@ -42,13 +44,13 @@ public final class WrenchEvents {
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
 
-        // 普通右键耐火砖块：优先尝试组装高炉（点击熔炉正上方的耐火砖），否则尝试组装 3x3x3 焦炉
+        // 普通右键：组装多方块结构
         if (!player.isShiftKeyDown()) {
             if (state.is(RealIndustry.FIREBRICK_BLOCK.get())) {
                 if (level instanceof ServerLevel serverLevel) {
                     BlockPos belowPos = pos.below();
                     if (serverLevel.getBlockState(belowPos).is(Blocks.FURNACE)
-                            && BlastFurnaceMultiblock.tryAssemble(serverLevel, belowPos)) {
+                            && BlastFurnaceMultiblock.tryAssemble(serverLevel, belowPos, player)) {
                         event.setCanceled(true);
                         event.setCancellationResult(InteractionResult.SUCCESS);
                     } else if (CokeOvenMultiblock.tryAssemble(serverLevel, pos, event.getFace(), player)) {
@@ -58,9 +60,19 @@ public final class WrenchEvents {
                 } else {
                     event.setCancellationResult(InteractionResult.SUCCESS);
                 }
-            } else if (state.is(Blocks.FURNACE) && BlastFurnaceMultiblock.canAssembleAtFurnace(level, pos)) {
+            } else if (state.is(Blocks.FURNACE)) {
                 if (level instanceof ServerLevel serverLevel) {
-                    if (BlastFurnaceMultiblock.tryAssemble(serverLevel, pos)) {
+                    if (BlastFurnaceMultiblock.tryAssemble(serverLevel, pos, player)) {
+                        event.setCanceled(true);
+                        event.setCancellationResult(InteractionResult.SUCCESS);
+                    }
+                } else if (BlastFurnaceMultiblock.canAssembleAtFurnace(level, pos)) {
+                    event.setUseBlock(TriState.FALSE);
+                    event.setUseItem(TriState.FALSE);
+                }
+            } else if (isMultiblockAnchorCandidate(state)) {
+                if (level instanceof ServerLevel serverLevel) {
+                    if (MultiblockPattern.tryAssembleAny(serverLevel, pos, event.getFace(), player)) {
                         event.setCanceled(true);
                         event.setCancellationResult(InteractionResult.SUCCESS);
                     }
@@ -72,7 +84,7 @@ public final class WrenchEvents {
             return;
         }
 
-        // 仅允许扳手潜行拆卸单体机器方块（如抽油机），不拆耐火砖块、焦炉砖、塑料块等建筑方块
+        // 潜行右键：无损拆卸单体机器（抽油机）与工业管道
         if (!isWrenchDismantleable(state)) {
             return;
         }
@@ -100,7 +112,17 @@ public final class WrenchEvents {
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
     }
 
+    private static boolean isMultiblockAnchorCandidate(BlockState state) {
+        return state.is(ModBlocks.LIGHT_ENGINEERING_BLOCK.get())
+                || state.is(ModBlocks.HEAVY_ENGINEERING_BLOCK.get())
+                || state.is(ModBlocks.STEEL_SHEETMETAL.get())
+                || state.is(ModBlocks.STEEL_SCAFFOLDING.get());
+    }
+
     private static boolean isWrenchDismantleable(BlockState state) {
-        return state.is(RealIndustry.OIL_PUMP.get());
+        return state.is(RealIndustry.OIL_PUMP.get())
+                || state.is(ModBlocks.IRON_PIPE.get())
+                || state.is(ModBlocks.BRONZE_PIPE.get())
+                || state.is(ModBlocks.STEEL_PIPE.get());
     }
 }

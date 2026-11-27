@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:brick" },
+    { "item": "minecraft:brick" },
+    { "item": "realindustry:blast_furnace_slag" }
+  ],
+  "result": { "id": "realindustry:industrial_brick_item", "count": 4 }
+}

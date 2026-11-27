@@ -1,0 +1,11 @@
+{
+  "textures": { "wall": "realindustry:block/steel_sheetmetal", "water": "realindustry:block/mb_water_lit", "particle": "realindustry:block/steel_sheetmetal" },
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 4, 16], "faces": { "north":{"texture":"#wall"},"south":{"texture":"#wall"},"west":{"texture":"#wall"},"east":{"texture":"#wall"},"up":{"texture":"#wall"},"down":{"texture":"#wall"} } },
+    { "from": [0, 4, 0], "to": [16, 15, 2], "faces": { "north":{"texture":"#wall"},"south":{"texture":"#wall"},"west":{"texture":"#wall"},"east":{"texture":"#wall"},"up":{"texture":"#wall"} } },
+    { "from": [0, 4, 14], "to": [16, 15, 16], "faces": { "north":{"texture":"#wall"},"south":{"texture":"#wall"},"west":{"texture":"#wall"},"east":{"texture":"#wall"},"up":{"texture":"#wall"} } },
+    { "from": [0, 4, 2], "to": [2, 15, 14], "faces": { "west":{"texture":"#wall"},"east":{"texture":"#wall"},"up":{"texture":"#wall"} } },
+    { "from": [14, 4, 2], "to": [16, 15, 14], "faces": { "west":{"texture":"#wall"},"east":{"texture":"#wall"},"up":{"texture":"#wall"} } },
+    { "from": [2, 4, 2], "to": [14, 13, 14], "faces": { "up":{"texture":"#water"} } }
+  ]
+}

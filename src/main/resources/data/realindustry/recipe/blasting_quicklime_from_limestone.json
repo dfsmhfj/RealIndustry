@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": { "item": "realindustry:limestone" },
+  "result": { "id": "realindustry:quicklime" },
+  "experience": 0.30,
+  "cookingtime": 100
+}

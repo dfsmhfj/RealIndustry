@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "pipe": "realindustry:block/iron_pipe", "particle": "realindustry:block/iron_pipe" },
+  "elements": [
+    {
+      "from": [5, 1, 5], "to": [11, 15, 11],
+      "faces": {
+        "north": { "texture": "#pipe" }, "south": { "texture": "#pipe" },
+        "west":  { "texture": "#pipe" }, "east":  { "texture": "#pipe" },
+        "up":    { "texture": "#pipe" }, "down":  { "texture": "#pipe" }
+      }
+    }
+  ]
+}

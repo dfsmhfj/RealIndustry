@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PGP", "CGC", "PRP"],
+  "key": {
+    "P": { "item": "realindustry:iron_plate" },
+    "G": { "item": "realindustry:bronze_gear" },
+    "C": { "item": "minecraft:copper_ingot" },
+    "R": { "item": "realindustry:bronze_rod" }
+  },
+  "result": { "id": "realindustry:light_engineering_block", "count": 4 }
+}

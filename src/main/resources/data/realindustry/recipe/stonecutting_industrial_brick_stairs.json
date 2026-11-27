@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "realindustry:industrial_brick" },
+  "result": { "id": "realindustry:industrial_brick_stairs", "count": 1 }
+}

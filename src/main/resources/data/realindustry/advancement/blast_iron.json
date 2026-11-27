@@ -1,0 +1,19 @@
+{
+  "parent": "realindustry:coke_fuel",
+  "display": {
+    "icon": { "id": "realindustry:blast_furnace_slag" },
+    "title": { "translate": "advancement.realindustry.blast_iron.title" },
+    "description": { "translate": "advancement.realindustry.blast_iron.desc" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "realindustry:blast_furnace_slag" } ]
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["LL", "LL"],
+  "key": { "L": { "item": "realindustry:limestone" } },
+  "result": { "id": "realindustry:limestone_bricks", "count": 4 }
+}

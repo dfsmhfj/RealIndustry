@@ -67,6 +67,58 @@ public final class CokeOvenMultiblock {
         return true;
     }
 
+    @org.jetbrains.annotations.Nullable
+    public static BlockPos findFirstObstruction(Level level, BlockPos center) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos p = center.offset(dx, dy, dz);
+                    if (!level.isInWorldBounds(p)) {
+                        return p;
+                    }
+                    BlockState state = level.getBlockState(p);
+                    if (!state.isAir() && !state.canBeReplaced()) {
+                        return p;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 创造模式一键放置已成型 3x3x3 中空焦炉。
+     */
+    public static void placeAssembled(ServerLevel level, BlockPos center, Direction front) {
+        BlockPos controllerPos = center.relative(front);
+        BlockState controllerState = RealIndustry.COKE_OVEN_CONTROLLER.get().defaultBlockState()
+                .setValue(CokeOvenControllerBlock.FACING, front)
+                .setValue(CokeOvenControllerBlock.LIT, false);
+        BlockState shellState = RealIndustry.COKE_OVEN_BRICK.get().defaultBlockState();
+
+        level.setBlock(center, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) {
+                        continue;
+                    }
+                    BlockPos p = center.offset(dx, dy, dz);
+                    level.setBlock(p, p.equals(controllerPos) ? controllerState : shellState, Block.UPDATE_ALL);
+                }
+            }
+        }
+
+        level.playSound(null, controllerPos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.7F, 1.05F);
+        level.sendParticles(
+                ParticleTypes.FLAME,
+                controllerPos.getX() + 0.5 + front.getStepX() * 0.55,
+                controllerPos.getY() + 0.5,
+                controllerPos.getZ() + 0.5 + front.getStepZ() * 0.55,
+                10, 0.2, 0.2, 0.2, 0.02
+        );
+    }
+
     /**
      * 当焦炉的任意一块（主控块或成型砖）被破坏/移除时，将其所属 3x3x3 焦炉的其余 25 块全部还原为普通耐火砖块。
      */

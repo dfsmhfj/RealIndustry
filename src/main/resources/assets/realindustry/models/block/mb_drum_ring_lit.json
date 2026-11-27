@@ -1,0 +1,9 @@
+{
+  "textures": { "ring": "realindustry:block/mb_drum_ring_lit", "steel": "realindustry:block/heavy_engineering_block", "particle": "realindustry:block/mb_drum_ring_lit" },
+  "elements": [
+    { "from": [0, 1, 1], "to": [16, 15, 15],
+      "faces": { "north":{"texture":"#ring"},"south":{"texture":"#ring"},"up":{"texture":"#ring"},"down":{"texture":"#ring"},"west":{"texture":"#steel"},"east":{"texture":"#steel"} } },
+    { "from": [4, 0, 0], "to": [12, 16, 16],
+      "faces": { "north":{"texture":"#ring"},"south":{"texture":"#ring"},"up":{"texture":"#ring"},"down":{"texture":"#ring"},"west":{"texture":"#steel"},"east":{"texture":"#steel"} } }
+  ]
+}

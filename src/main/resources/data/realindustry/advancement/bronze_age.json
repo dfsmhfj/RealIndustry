@@ -1,0 +1,19 @@
+{
+  "parent": "realindustry:root",
+  "display": {
+    "icon": { "id": "realindustry:bronze_ingot" },
+    "title": { "translate": "advancement.realindustry.bronze_age.title" },
+    "description": { "translate": "advancement.realindustry.bronze_age.desc" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "realindustry:bronze_ingot" } ]
+      }
+    }
+  }
+}

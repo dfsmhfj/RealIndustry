@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "realindustry:block/heavy_engineering_block",
+    "front": "realindustry:block/hydraulic_press_front",
+    "side": "realindustry:block/heavy_engineering_block"
+  }
+}

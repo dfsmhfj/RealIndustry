@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PPP", "G G", "PPP"],
+  "key": { "P": { "item": "minecraft:paper" }, "G": { "item": "realindustry:plaster" } },
+  "result": { "id": "realindustry:gypsum_board", "count": 4 }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PGP", "RSR", "PGP"],
+  "key": {
+    "P": { "item": "realindustry:steel_plate" },
+    "G": { "item": "realindustry:steel_gear" },
+    "R": { "item": "realindustry:steel_rod" },
+    "S": { "item": "realindustry:steel_ingot" }
+  },
+  "result": { "id": "realindustry:heavy_engineering_block", "count": 4 }
+}

@@ -2,6 +2,8 @@ package df.compat;
 
 import df.BlastFurnaceBlockEntity;
 import df.RealIndustry;
+import df.registry.ModMaterials;
+import df.registry.ModRecipes;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -18,16 +20,16 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 
 /**
- * JEI 高炉配方分类：双材料槽 + 焦煤燃料槽 -> 产物槽。
+ * JEI 高炉配方分类（双产物升级版）：双材料槽 + 焦煤燃料槽 -> 主产物 + 矿渣副产物。
  */
-public class BlastFurnaceRecipeCategory implements IRecipeCategory<BlastFurnaceRecipeCategory.Recipe> {
+public class BlastFurnaceRecipeCategory implements IRecipeCategory<ModRecipes.BlastRecipe> {
 
-    public static final RecipeType<Recipe> RECIPE_TYPE = RecipeType.create(RealIndustry.MODID, "blast_furnace", Recipe.class);
+    public static final RecipeType<ModRecipes.BlastRecipe> RECIPE_TYPE =
+            RecipeType.create(RealIndustry.MODID, "blast_furnace", ModRecipes.BlastRecipe.class);
 
-    private static final int WIDTH = 128;
+    private static final int WIDTH = 148;
     private static final int HEIGHT = 64;
 
     private final IDrawable icon;
@@ -52,7 +54,7 @@ public class BlastFurnaceRecipeCategory implements IRecipeCategory<BlastFurnaceR
     }
 
     @Override
-    public RecipeType<Recipe> getRecipeType() {
+    public RecipeType<ModRecipes.BlastRecipe> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -77,34 +79,36 @@ public class BlastFurnaceRecipeCategory implements IRecipeCategory<BlastFurnaceR
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, Recipe recipe, IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, ModRecipes.BlastRecipe recipe, IFocusGroup focuses) {
         builder.addInputSlot(10, 6).addIngredients(recipe.input1());
         builder.addInputSlot(32, 6).addIngredients(recipe.input2());
         builder.addSlot(RecipeIngredientRole.CATALYST, 21, 42).addItemStacks(List.of(
                 new ItemStack(RealIndustry.COKE_COAL.get()),
-                new ItemStack(RealIndustry.COKE_COAL_BLOCK_ITEM.get())
+                new ItemStack(RealIndustry.COKE_COAL_BLOCK_ITEM.get()),
+                new ItemStack(ModMaterials.COKE_DUST.get())
         ));
-        builder.addOutputSlot(94, 24).addItemStack(recipe.output());
+        builder.addOutputSlot(92, 24).addItemStack(recipe.output());
+        if (!recipe.slagOutput().isEmpty()) {
+            builder.addOutputSlot(120, 24).addItemStack(recipe.slagOutput());
+        }
     }
 
     @Override
-    public void draw(Recipe recipe, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(ModRecipes.BlastRecipe recipe, IRecipeSlotsView slotsView, GuiGraphics graphics, double mouseX, double mouseY) {
         this.slotBg.draw(graphics, 9, 5);
         this.slotBg.draw(graphics, 31, 5);
         this.slotBg.draw(graphics, 20, 41);
-        this.outputSlotBg.draw(graphics, 89, 19);
+        this.outputSlotBg.draw(graphics, 87, 19);
+        this.slotBg.draw(graphics, 119, 23);
 
         this.flameBg.draw(graphics, 22, 25);
         this.flame.draw(graphics, 22, 25);
 
-        this.arrowBg.draw(graphics, 57, 23);
-        this.arrow.draw(graphics, 57, 23);
+        this.arrowBg.draw(graphics, 56, 23);
+        this.arrow.draw(graphics, 56, 23);
 
-        String timeText = (recipe.ticks() / 20) + "s";
+        String timeText = (recipe.processTime() / 20) + "s";
         var font = Minecraft.getInstance().font;
-        graphics.drawString(font, timeText, 69 - font.width(timeText) / 2, 43, 0xFF808080, false);
-    }
-
-    public record Recipe(Ingredient input1, Ingredient input2, ItemStack output, int ticks) {
+        graphics.drawString(font, timeText, 68 - font.width(timeText) / 2, 43, 0xFF808080, false);
     }
 }

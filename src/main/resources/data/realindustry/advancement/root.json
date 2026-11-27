@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": { "id": "realindustry:engineer_manual" },
+    "title": { "translate": "advancement.realindustry.root.title" },
+    "description": { "translate": "advancement.realindustry.root.desc" },
+    "background": "realindustry:textures/block/industrial_concrete.png",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "realindustry:limestone" } ]
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" P ", "P P", " P "],
+  "key": { "P": { "item": "realindustry:steel_plate" } },
+  "result": { "id": "realindustry:steel_sheetmetal", "count": 8 }
+}

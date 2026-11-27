@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": { "item": "realindustry:bronze_dust" },
+  "result": { "id": "realindustry:bronze_ingot" },
+  "experience": 0.70,
+  "cookingtime": 80
+}

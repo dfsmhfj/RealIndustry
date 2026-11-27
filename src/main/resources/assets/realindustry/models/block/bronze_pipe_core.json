@@ -1,0 +1,13 @@
+{
+  "textures": { "pipe": "realindustry:block/bronze_pipe", "particle": "realindustry:block/bronze_pipe" },
+  "elements": [
+    {
+      "from": [5, 5, 5], "to": [11, 11, 11],
+      "faces": {
+        "north": { "texture": "#pipe" }, "south": { "texture": "#pipe" },
+        "west":  { "texture": "#pipe" }, "east":  { "texture": "#pipe" },
+        "up":    { "texture": "#pipe" }, "down":  { "texture": "#pipe" }
+      }
+    }
+  ]
+}

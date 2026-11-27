@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" S ", "SXS", " S "],
+  "key": { "S": { "item": "realindustry:steel_plate" }, "X": { "item": "realindustry:iron_pipe" } },
+  "result": { "id": "realindustry:mold_pipe", "count": 1 }
+}

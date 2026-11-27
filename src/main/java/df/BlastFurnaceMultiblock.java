@@ -49,9 +49,10 @@ public final class BlastFurnaceMultiblock {
     }
 
     /**
-     * 当玩家使用扳手右键最底层原版熔炉时，校验结构并组装高炉、更新 34 块方块的纹理。
+     * 当玩家使用扳手右键最底层原版熔炉时，校验结构并组装高炉；
+     * 若周围已摆放至少 10 块耐火砖但尚未完整，精准在缺失格释放红石粒子并在 ActionBar 提示。
      */
-    public static boolean tryAssemble(ServerLevel level, BlockPos furnacePos) {
+    public static boolean tryAssemble(ServerLevel level, BlockPos furnacePos, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.player.Player player) {
         BlockState furnaceState = level.getBlockState(furnacePos);
         if (!furnaceState.is(Blocks.FURNACE)) {
             return false;
@@ -62,6 +63,9 @@ public final class BlastFurnaceMultiblock {
         }
         BlockPos baseCenter = furnacePos.relative(front.getOpposite());
         if (!isValidUnassembledStructure(level, baseCenter, front)) {
+            if (player != null) {
+                emitHintIfPartiallyBuilt(level, baseCenter, front, furnacePos, player);
+            }
             return false;
         }
 
@@ -114,6 +118,84 @@ public final class BlastFurnaceMultiblock {
                 8, 0.15, 0.1, 0.15, 0.03
         );
         return true;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public static BlockPos findFirstObstruction(Level level, BlockPos baseCenter) {
+        for (int dy = 0; dy < 4; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos p = baseCenter.offset(dx, dy, dz);
+                    if (!level.isInWorldBounds(p)) {
+                        return p;
+                    }
+                    BlockState state = level.getBlockState(p);
+                    if (!state.isAir() && !state.canBeReplaced()) {
+                        return p;
+                    }
+                }
+            }
+        }
+        for (int dy = 4; dy <= 5; dy++) {
+            BlockPos cp = baseCenter.offset(0, dy, 0);
+            if (!level.isInWorldBounds(cp)) {
+                return cp;
+            }
+            BlockState state = level.getBlockState(cp);
+            if (!state.isAir() && !state.canBeReplaced()) {
+                return cp;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 创造模式一键放置已成型多方块高炉及 2 格顶部烟囱。
+     */
+    public static void placeAssembled(ServerLevel level, BlockPos baseCenter, Direction front) {
+        BlockPos controllerPos = baseCenter.relative(front);
+        BlockState controllerState = RealIndustry.BLAST_FURNACE_CONTROLLER.get().defaultBlockState()
+                .setValue(BlastFurnaceControllerBlock.FACING, front)
+                .setValue(BlastFurnaceControllerBlock.LIT, false);
+        BlockState brickState = RealIndustry.BLAST_FURNACE_BRICK.get().defaultBlockState();
+        BlockState chimneyState = RealIndustry.BLAST_FURNACE_CHIMNEY.get().defaultBlockState();
+
+        for (int dy = 0; dy < 3; dy++) {
+            level.setBlock(baseCenter.offset(0, dy, 0), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        for (int dy = 0; dy < 4; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dz == 0 && dy < 3) {
+                        continue;
+                    }
+                    BlockPos p = baseCenter.offset(dx, dy, dz);
+                    if (p.equals(controllerPos)) {
+                        level.setBlock(p, controllerState, Block.UPDATE_ALL);
+                    } else {
+                        level.setBlock(p, brickState.setValue(BlastFurnaceBrickBlock.BASE, dy == 0), Block.UPDATE_ALL);
+                    }
+                }
+            }
+        }
+        level.setBlock(baseCenter.offset(0, 4, 0), chimneyState, Block.UPDATE_ALL);
+        level.setBlock(baseCenter.offset(0, 5, 0), chimneyState, Block.UPDATE_ALL);
+
+        level.playSound(null, controllerPos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 0.95F);
+        level.sendParticles(
+                ParticleTypes.FLAME,
+                controllerPos.getX() + 0.5 + front.getStepX() * 0.55,
+                controllerPos.getY() + 0.5,
+                controllerPos.getZ() + 0.5 + front.getStepZ() * 0.55,
+                14, 0.22, 0.22, 0.22, 0.02
+        );
+        level.sendParticles(
+                ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                baseCenter.getX() + 0.5,
+                baseCenter.getY() + 6.1,
+                baseCenter.getZ() + 0.5,
+                8, 0.15, 0.1, 0.15, 0.03
+        );
     }
 
     /**
@@ -209,6 +291,64 @@ public final class BlastFurnaceMultiblock {
             }
         }
         return true;
+    }
+
+    private static void emitHintIfPartiallyBuilt(ServerLevel level, BlockPos baseCenter, Direction front,
+                                                 BlockPos furnacePos, net.minecraft.world.entity.player.Player player) {
+        int matched = 0;
+        BlockPos firstPos = null;
+        Block firstExpected = null;
+        for (int dy = 0; dy < 4; dy++) {
+            if (dy < 3) {
+                BlockPos airPos = baseCenter.offset(0, dy, 0);
+                if (level.getBlockState(airPos).isAir()) {
+                    matched++;
+                } else if (firstPos == null) {
+                    firstPos = airPos;
+                    firstExpected = Blocks.AIR;
+                }
+            }
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dz == 0 && dy < 3) continue;
+                    BlockPos p = baseCenter.offset(dx, dy, dz);
+                    if (p.equals(furnacePos)) {
+                        matched++;
+                        continue;
+                    }
+                    if (level.getBlockState(p).is(RealIndustry.FIREBRICK_BLOCK.get())) {
+                        matched++;
+                    } else if (firstPos == null) {
+                        firstPos = p;
+                        firstExpected = RealIndustry.FIREBRICK_BLOCK.get();
+                    }
+                }
+            }
+        }
+        for (int dy = 4; dy <= 5; dy++) {
+            BlockPos cp = baseCenter.offset(0, dy, 0);
+            if (level.getBlockState(cp).is(Blocks.BRICKS)) {
+                matched++;
+            } else if (firstPos == null) {
+                firstPos = cp;
+                firstExpected = Blocks.BRICKS;
+            }
+        }
+        if (matched >= 10 && firstPos != null && firstExpected != null) {
+            level.sendParticles(
+                    new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1.0F, 0.25F, 0.1F), 1.4F),
+                    firstPos.getX() + 0.5, firstPos.getY() + 0.5, firstPos.getZ() + 0.5,
+                    18, 0.28, 0.28, 0.28, 0.01);
+            level.playSound(null, firstPos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.6F, 0.75F);
+            var expectedName = firstExpected == Blocks.AIR
+                    ? net.minecraft.network.chat.Component.translatable("hint.realindustry.air")
+                    : firstExpected.getName();
+            player.displayClientMessage(
+                    net.minecraft.network.chat.Component.translatable("hint.realindustry.multiblock_missing",
+                            net.minecraft.network.chat.Component.translatable("container.realindustry.blast_furnace"),
+                            expectedName, firstPos.getX(), firstPos.getY(), firstPos.getZ()),
+                    true);
+        }
     }
 
     private static AssembledMatch findAssembledMatch(Level level, BlockPos brokenPos) {

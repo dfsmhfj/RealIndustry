@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PPP", "R R", "R R"],
+  "key": { "P": { "item": "realindustry:iron_plate" }, "R": { "item": "realindustry:iron_rod" } },
+  "result": { "id": "realindustry:steel_scaffolding", "count": 6 }
+}

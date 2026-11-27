@@ -1,0 +1,19 @@
+{
+  "parent": "realindustry:ore_crushing",
+  "display": {
+    "icon": { "id": "realindustry:iron_concentrate" },
+    "title": { "translate": "advancement.realindustry.ore_enrichment.title" },
+    "description": { "translate": "advancement.realindustry.ore_enrichment.desc" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "realindustry:iron_concentrate" } ]
+      }
+    }
+  }
+}

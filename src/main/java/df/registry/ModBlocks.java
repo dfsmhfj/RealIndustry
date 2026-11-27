@@ -1,0 +1,275 @@
+package df.registry;
+
+import df.RealIndustry;
+import df.block.IndustrialPipeBlock;
+import df.block.SteelScaffoldingBlock;
+import df.multiblock.IndustrialMachineBlockEntity;
+import df.multiblock.IndustrialMachineMenu;
+import df.multiblock.MultiblockControllerBlock;
+import df.multiblock.MultiblockPartBlock;
+import df.multiblock.MultiblockPartBlockEntity;
+import df.multiblock.MultiblockType;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+/**
+ * 第一阶段自然矿石、工业建材、工程结构块、3D 管道与 5 台真实比例多方块机器注册表。
+ */
+public final class ModBlocks {
+
+    private ModBlocks() {
+    }
+
+    private static DeferredBlock<Block> registerWithItem(String name, java.util.function.Supplier<Block> supplier) {
+        DeferredBlock<Block> block = RealIndustry.BLOCKS.register(name, supplier);
+        RealIndustry.ITEMS.registerSimpleBlockItem(block);
+        return block;
+    }
+
+    // === 1. 地表与浅层刚需自然矿物（Worldgen） ===
+    public static final DeferredBlock<Block> LIMESTONE = registerWithItem("limestone",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(1.5f, 5.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> GYPSUM_ORE = registerWithItem("gypsum_ore",
+            () -> new DropExperienceBlock(UniformInt.of(0, 2), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(1.8f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> TIN_ORE = registerWithItem("tin_ore",
+            () -> new DropExperienceBlock(UniformInt.of(0, 2), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(3.0f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> DEEPSLATE_TIN_ORE = registerWithItem("deepslate_tin_ore",
+            () -> new DropExperienceBlock(UniformInt.of(0, 2), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(4.5f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> SULFUR_ORE = registerWithItem("sulfur_ore",
+            () -> new DropExperienceBlock(UniformInt.of(1, 3), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_YELLOW)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(2.5f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> DEEPSLATE_SULFUR_ORE = registerWithItem("deepslate_sulfur_ore",
+            () -> new DropExperienceBlock(UniformInt.of(1, 3), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(4.0f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    // === 2. 金属储藏方块 ===
+    public static final DeferredBlock<Block> TIN_BLOCK = registerWithItem("tin_block",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(4.0f, 6.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> BRONZE_BLOCK = registerWithItem("bronze_block",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .sound(SoundType.METAL)
+                    .strength(5.0f, 7.0f)
+                    .requiresCorrectToolForDrops()));
+
+    // === 3. 现代工业建材与建筑变体 ===
+    public static final DeferredBlock<Block> LIMESTONE_BRICKS = registerWithItem("limestone_bricks",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(2.0f, 6.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> GYPSUM_BOARD = registerWithItem("gypsum_board",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.CALCITE)
+                    .strength(1.2f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> INDUSTRIAL_BRICK = registerWithItem("industrial_brick",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_RED)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(3.0f, 9.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> INDUSTRIAL_BRICK_STAIRS = registerWithItem("industrial_brick_stairs",
+            () -> new StairBlock(INDUSTRIAL_BRICK.get().defaultBlockState(), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_RED)
+                    .sound(SoundType.STONE)
+                    .strength(3.0f, 9.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> INDUSTRIAL_BRICK_SLAB = registerWithItem("industrial_brick_slab",
+            () -> new SlabBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_RED)
+                    .sound(SoundType.STONE)
+                    .strength(3.0f, 9.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> INDUSTRIAL_CONCRETE = registerWithItem("industrial_concrete",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(4.0f, 18.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> INDUSTRIAL_CONCRETE_STAIRS = registerWithItem("industrial_concrete_stairs",
+            () -> new StairBlock(INDUSTRIAL_CONCRETE.get().defaultBlockState(), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .sound(SoundType.STONE)
+                    .strength(4.0f, 18.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> INDUSTRIAL_CONCRETE_SLAB = registerWithItem("industrial_concrete_slab",
+            () -> new SlabBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .sound(SoundType.STONE)
+                    .strength(4.0f, 18.0f)
+                    .requiresCorrectToolForDrops()));
+
+    // === 4. 多方块通用工业工程方块 ===
+    public static final DeferredBlock<Block> STEEL_SCAFFOLDING = registerWithItem("steel_scaffolding",
+            () -> new SteelScaffoldingBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(3.0f, 6.0f)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> STEEL_SHEETMETAL = registerWithItem("steel_sheetmetal",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(3.5f, 7.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> LIGHT_ENGINEERING_BLOCK = registerWithItem("light_engineering_block",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(4.0f, 8.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> HEAVY_ENGINEERING_BLOCK = registerWithItem("heavy_engineering_block",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .sound(SoundType.METAL)
+                    .strength(5.5f, 12.0f)
+                    .requiresCorrectToolForDrops()));
+
+    // === 5. 3D 自动连接工业金属管道 ===
+    public static final DeferredBlock<Block> IRON_PIPE = registerWithItem("iron_pipe",
+            () -> new IndustrialPipeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(2.5f, 6.0f)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> BRONZE_PIPE = registerWithItem("bronze_pipe",
+            () -> new IndustrialPipeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .sound(SoundType.METAL)
+                    .strength(3.0f, 7.0f)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> STEEL_PIPE = registerWithItem("steel_pipe",
+            () -> new IndustrialPipeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .sound(SoundType.METAL)
+                    .strength(4.0f, 9.0f)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()));
+
+    // === 6. 多方块成型结构方块（不注册独立物品，解体后无损还原原材料） ===
+    public static final DeferredBlock<Block> MULTIBLOCK_PART = RealIndustry.BLOCKS.register("multiblock_part",
+            () -> new MultiblockPartBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(4.0f, 10.0f)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(MultiblockPartBlock.LIT)
+                            && state.getValue(MultiblockPartBlock.ROLE).isEmissiveWhenLit() ? 14 : 0)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> JAW_CRUSHER_CONTROLLER = registerController("jaw_crusher_controller", MultiblockType.JAW_CRUSHER);
+    public static final DeferredBlock<Block> ORE_WASHER_CONTROLLER = registerController("ore_washer_controller", MultiblockType.ORE_WASHER);
+    public static final DeferredBlock<Block> BOF_CONVERTER_CONTROLLER = registerController("bof_converter_controller", MultiblockType.BOF_CONVERTER);
+    public static final DeferredBlock<Block> ROLLING_MILL_CONTROLLER = registerController("rolling_mill_controller", MultiblockType.ROLLING_MILL);
+    public static final DeferredBlock<Block> HYDRAULIC_PRESS_CONTROLLER = registerController("hydraulic_press_controller", MultiblockType.HYDRAULIC_PRESS);
+
+    private static DeferredBlock<Block> registerController(String name, MultiblockType type) {
+        return RealIndustry.BLOCKS.register(name, () -> new MultiblockControllerBlock(
+                type,
+                BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.METAL)
+                        .sound(SoundType.METAL)
+                        .strength(4.5f, 10.0f)
+                        .lightLevel(state -> state.getValue(MultiblockControllerBlock.LIT) ? 13 : 0)
+                        .requiresCorrectToolForDrops()
+        ));
+    }
+
+    // === 7. 多方块 BlockEntity 与 MenuType ===
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MultiblockPartBlockEntity>> MULTIBLOCK_PART_BE =
+            RealIndustry.BLOCK_ENTITIES.register("multiblock_part", () -> BlockEntityType.Builder.of(
+                    MultiblockPartBlockEntity::new,
+                    MULTIBLOCK_PART.get()
+            ).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialMachineBlockEntity>> INDUSTRIAL_MACHINE_BE =
+            RealIndustry.BLOCK_ENTITIES.register("industrial_machine", () -> BlockEntityType.Builder.of(
+                    IndustrialMachineBlockEntity::new,
+                    JAW_CRUSHER_CONTROLLER.get(),
+                    ORE_WASHER_CONTROLLER.get(),
+                    BOF_CONVERTER_CONTROLLER.get(),
+                    ROLLING_MILL_CONTROLLER.get(),
+                    HYDRAULIC_PRESS_CONTROLLER.get()
+            ).build(null));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<IndustrialMachineMenu>> INDUSTRIAL_MACHINE_MENU =
+            RealIndustry.MENUS.register("industrial_machine", () -> IMenuTypeExtension.create(IndustrialMachineMenu::new));
+
+    /** 触发类加载，注册所有第一阶段方块、实体与菜单 */
+    public static void init() {
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "realindustry:blast_furnace_slag" },
+    { "item": "minecraft:clay_ball" }
+  ],
+  "result": { "id": "realindustry:cement", "count": 2 }
+}

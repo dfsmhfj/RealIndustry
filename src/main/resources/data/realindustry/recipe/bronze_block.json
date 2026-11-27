@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["###", "###", "###"],
+  "key": { "#": { "item": "realindustry:bronze_ingot" } },
+  "result": { "id": "realindustry:bronze_block", "count": 1 }
+}

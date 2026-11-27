@@ -1,0 +1,19 @@
+{
+  "parent": "realindustry:bronze_age",
+  "display": {
+    "icon": { "id": "realindustry:crushed_iron_ore" },
+    "title": { "translate": "advancement.realindustry.ore_crushing.title" },
+    "description": { "translate": "advancement.realindustry.ore_crushing.desc" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "realindustry:crushed_iron_ore" } ]
+      }
+    }
+  }
+}

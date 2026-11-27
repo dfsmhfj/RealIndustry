@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "realindustry:bronze_plate" },
+    { "tag": "c:tools/hammer" }
+  ],
+  "result": { "id": "realindustry:bronze_rod", "count": 1 }
+}

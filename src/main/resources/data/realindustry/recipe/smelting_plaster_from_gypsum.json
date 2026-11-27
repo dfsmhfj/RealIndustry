@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": { "item": "realindustry:gypsum" },
+  "result": { "id": "realindustry:plaster" },
+  "experience": 0.30,
+  "cookingtime": 180
+}

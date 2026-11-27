@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/slab", "textures": { "bottom": "realindustry:block/industrial_concrete", "top": "realindustry:block/industrial_concrete", "side": "realindustry:block/industrial_concrete" } }

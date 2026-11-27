@@ -1,0 +1,8 @@
+{
+  "textures": { "shell": "realindustry:block/steel_sheetmetal", "rim": "realindustry:block/heavy_engineering_block", "top": "realindustry:block/blast_furnace_front_lit", "particle": "realindustry:block/steel_sheetmetal" },
+  "elements": [
+    { "from": [1, 0, 1], "to": [15, 7, 15], "faces": { "north":{"texture":"#shell"},"south":{"texture":"#shell"},"west":{"texture":"#shell"},"east":{"texture":"#shell"},"up":{"texture":"#rim"},"down":{"texture":"#shell"} } },
+    { "from": [3, 7, 3], "to": [13, 13, 13], "faces": { "north":{"texture":"#rim"},"south":{"texture":"#rim"},"west":{"texture":"#rim"},"east":{"texture":"#rim"},"up":{"texture":"#top"} } },
+    { "from": [7, 13, 7], "to": [9, 16, 9], "faces": { "north":{"texture":"#shell"},"south":{"texture":"#shell"},"west":{"texture":"#shell"},"east":{"texture":"#shell"},"up":{"texture":"#shell"} } }
+  ]
+}

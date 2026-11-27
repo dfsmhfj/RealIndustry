@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "realindustry:sulfur_ore",
+    "realindustry:deepslate_sulfur_ore"
+  ]
+}

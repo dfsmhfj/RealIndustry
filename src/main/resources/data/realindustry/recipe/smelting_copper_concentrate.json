@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": { "item": "realindustry:copper_concentrate" },
+  "result": { "id": "minecraft:copper_ingot" },
+  "experience": 0.80,
+  "cookingtime": 140
+}

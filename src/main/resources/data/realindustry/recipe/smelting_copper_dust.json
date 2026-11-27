@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": { "item": "realindustry:copper_dust" },
+  "result": { "id": "minecraft:copper_ingot" },
+  "experience": 0.50,
+  "cookingtime": 140
+}

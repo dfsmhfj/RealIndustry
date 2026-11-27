@@ -77,24 +77,7 @@ public class RealIndustry {
             DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    // 注册方块 - 塑胶的颜色请放在名称后面
-    public static final DeferredBlock<Block> PLASTIC_BLOCK_GREEN = BLOCKS.register("plastic_block_green",
-            () -> new Block(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_GREEN)
-                    .strength(2.0f)
-                    .requiresCorrectToolForDrops()));
-
-    public static final DeferredBlock<Block> PLASTIC_BLOCK_WHITE = BLOCKS.register("plastic_block_white",
-            () -> new Block(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.SNOW)
-                    .strength(2.0f)
-                    .requiresCorrectToolForDrops()));
-
-    public static final DeferredBlock<Block> PLASTIC_BLOCK_RED = BLOCKS.register("plastic_block_red",
-            () -> new Block(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_RED)
-                    .strength(2.0f)
-                    .requiresCorrectToolForDrops()));
+    // 注册方块 - 基础工业与油田方块
     public static final DeferredBlock<Block> CRUDE_OIL_BEDROCK = BLOCKS.register("crude_oil_bedrock",
             () -> new CrudeOilBedrock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
@@ -312,34 +295,101 @@ public class RealIndustry {
                     .build());
 
 
-    // 注册塑料方块的物品形式
-    public static final DeferredItem<BlockItem> PLASTIC_BLOCK_GREEN_ITEM = ITEMS.register("plastic_block_green",
-            () -> new BlockItem(PLASTIC_BLOCK_GREEN.get(), new Item.Properties()));
-
-    public static final DeferredItem<BlockItem> PLASTIC_BLOCK_WHITE_ITEM = ITEMS.register("plastic_block_white",
-            () -> new BlockItem(PLASTIC_BLOCK_WHITE.get(), new Item.Properties()));
-
-    public static final DeferredItem<BlockItem> PLASTIC_BLOCK_RED_ITEM = ITEMS.register("plastic_block_red",
-            () -> new BlockItem(PLASTIC_BLOCK_RED.get(), new Item.Properties()));
+    // 注册基岩原油方块物品
     public static final DeferredItem<BlockItem> CRUDE_OIL_BEDROCK_ITEM = ITEMS.register("crude_oil_bedrock",
-            () -> new BlockItem(CRUDE_OIL_BEDROCK.get(), new Item.Properties()));    // 注册创意标签页
+            () -> new BlockItem(CRUDE_OIL_BEDROCK.get(), new Item.Properties()));
+
+    // 注册创意标签页
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> REAL_INDUSTRY_TAB = CREATIVE_MODE_TABS.register("real_industry_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.realindustry.real_industry_tab"))
-                    .icon(() -> PLASTIC_BLOCK_GREEN_ITEM.get().getDefaultInstance())
+                    .icon(() -> df.registry.ModMaterials.STEEL_GEAR.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
-                        output.accept(PLASTIC_BLOCK_GREEN_ITEM.get());
-                        output.accept(PLASTIC_BLOCK_WHITE_ITEM.get());
-                        output.accept(PLASTIC_BLOCK_RED_ITEM.get());
-                        output.accept(CRUDE_OIL_BEDROCK_ITEM.get());
-                        output.accept(OIL_PUMP_ITEM.get());
+                        // 工具与工程蓝图指南
+                        output.accept(df.registry.ModMaterials.ENGINEER_MANUAL.get());
+                        output.accept(WRENCH.get());
+                        output.accept(df.registry.ModMaterials.IRON_HAMMER.get());
+                        output.accept(df.registry.ModMaterials.STEEL_HAMMER.get());
+                        output.accept(df.registry.ModMaterials.METAL_SHEARS.get());
+                        // 地表自然矿物
+                        output.accept(df.registry.ModBlocks.LIMESTONE.get());
+                        output.accept(df.registry.ModBlocks.GYPSUM_ORE.get());
+                        output.accept(df.registry.ModBlocks.TIN_ORE.get());
+                        output.accept(df.registry.ModBlocks.DEEPSLATE_TIN_ORE.get());
+                        output.accept(df.registry.ModBlocks.SULFUR_ORE.get());
+                        output.accept(df.registry.ModBlocks.DEEPSLATE_SULFUR_ORE.get());
+                        output.accept(df.registry.ModMaterials.RAW_TIN.get());
+                        output.accept(df.registry.ModMaterials.GYPSUM.get());
+                        // 选矿中间品（碎矿 / 矿粉 / 高品位精矿）
+                        output.accept(df.registry.ModMaterials.CRUSHED_IRON_ORE.get());
+                        output.accept(df.registry.ModMaterials.CRUSHED_COPPER_ORE.get());
+                        output.accept(df.registry.ModMaterials.CRUSHED_GOLD_ORE.get());
+                        output.accept(df.registry.ModMaterials.CRUSHED_TIN_ORE.get());
+                        output.accept(df.registry.ModMaterials.CRUSHED_LIMESTONE.get());
+                        output.accept(df.registry.ModMaterials.IRON_DUST.get());
+                        output.accept(df.registry.ModMaterials.COPPER_DUST.get());
+                        output.accept(df.registry.ModMaterials.GOLD_DUST.get());
+                        output.accept(df.registry.ModMaterials.TIN_DUST.get());
+                        output.accept(df.registry.ModMaterials.BRONZE_DUST.get());
+                        output.accept(df.registry.ModMaterials.SULFUR.get());
+                        output.accept(df.registry.ModMaterials.GYPSUM_DUST.get());
+                        output.accept(df.registry.ModMaterials.COAL_DUST.get());
+                        output.accept(df.registry.ModMaterials.COKE_DUST.get());
+                        output.accept(df.registry.ModMaterials.IRON_CONCENTRATE.get());
+                        output.accept(df.registry.ModMaterials.COPPER_CONCENTRATE.get());
+                        output.accept(df.registry.ModMaterials.GOLD_CONCENTRATE.get());
+                        output.accept(df.registry.ModMaterials.TIN_CONCENTRATE.get());
+                        // 冶金、燃料与水泥原料
                         output.accept(UNFIRED_FIREBRICK.get());
                         output.accept(FIREBRICK.get());
                         output.accept(FIREBRICK_BLOCK_ITEM.get());
                         output.accept(COKE_COAL.get());
                         output.accept(COKE_COAL_BLOCK_ITEM.get());
+                        output.accept(df.registry.ModMaterials.TIN_INGOT.get());
+                        output.accept(df.registry.ModBlocks.TIN_BLOCK.get());
+                        output.accept(df.registry.ModMaterials.BRONZE_INGOT.get());
+                        output.accept(df.registry.ModBlocks.BRONZE_BLOCK.get());
                         output.accept(STEEL_INGOT.get());
                         output.accept(STEEL_BLOCK_ITEM.get());
+                        output.accept(df.registry.ModMaterials.BLAST_FURNACE_SLAG.get());
+                        output.accept(df.registry.ModMaterials.QUICKLIME.get());
+                        output.accept(df.registry.ModMaterials.CEMENT.get());
+                        output.accept(df.registry.ModMaterials.PLASTER.get());
+                        output.accept(df.registry.ModMaterials.INDUSTRIAL_BRICK_ITEM.get());
+                        // 现代工业建材与多方块工程结构
+                        output.accept(df.registry.ModBlocks.LIMESTONE_BRICKS.get());
+                        output.accept(df.registry.ModBlocks.GYPSUM_BOARD.get());
+                        output.accept(df.registry.ModBlocks.INDUSTRIAL_BRICK.get());
+                        output.accept(df.registry.ModBlocks.INDUSTRIAL_BRICK_STAIRS.get());
+                        output.accept(df.registry.ModBlocks.INDUSTRIAL_BRICK_SLAB.get());
+                        output.accept(df.registry.ModBlocks.INDUSTRIAL_CONCRETE.get());
+                        output.accept(df.registry.ModBlocks.INDUSTRIAL_CONCRETE_STAIRS.get());
+                        output.accept(df.registry.ModBlocks.INDUSTRIAL_CONCRETE_SLAB.get());
+                        output.accept(df.registry.ModBlocks.STEEL_SCAFFOLDING.get());
+                        output.accept(df.registry.ModBlocks.STEEL_SHEETMETAL.get());
+                        output.accept(df.registry.ModBlocks.LIGHT_ENGINEERING_BLOCK.get());
+                        output.accept(df.registry.ModBlocks.HEAVY_ENGINEERING_BLOCK.get());
+                        // 3D 自动连接金属管道与工业零件/模具
+                        output.accept(df.registry.ModBlocks.IRON_PIPE.get());
+                        output.accept(df.registry.ModBlocks.BRONZE_PIPE.get());
+                        output.accept(df.registry.ModBlocks.STEEL_PIPE.get());
+                        output.accept(df.registry.ModMaterials.IRON_PLATE.get());
+                        output.accept(df.registry.ModMaterials.COPPER_PLATE.get());
+                        output.accept(df.registry.ModMaterials.BRONZE_PLATE.get());
+                        output.accept(df.registry.ModMaterials.STEEL_PLATE.get());
+                        output.accept(df.registry.ModMaterials.IRON_ROD.get());
+                        output.accept(df.registry.ModMaterials.BRONZE_ROD.get());
+                        output.accept(df.registry.ModMaterials.STEEL_ROD.get());
+                        output.accept(df.registry.ModMaterials.COPPER_WIRE.get());
+                        output.accept(df.registry.ModMaterials.STEEL_WIRE.get());
+                        output.accept(df.registry.ModMaterials.IRON_GEAR.get());
+                        output.accept(df.registry.ModMaterials.BRONZE_GEAR.get());
+                        output.accept(df.registry.ModMaterials.STEEL_GEAR.get());
+                        output.accept(df.registry.ModMaterials.MOLD_PLATE.get());
+                        output.accept(df.registry.ModMaterials.MOLD_GEAR.get());
+                        output.accept(df.registry.ModMaterials.MOLD_PIPE.get());
+                        output.accept(df.registry.ModMaterials.MOLD_CASING.get());
+                        // 钢制全套装备
                         output.accept(STEEL_SWORD.get());
                         output.accept(STEEL_PICKAXE.get());
                         output.accept(STEEL_AXE.get());
@@ -349,10 +399,25 @@ public class RealIndustry {
                         output.accept(STEEL_CHESTPLATE.get());
                         output.accept(STEEL_LEGGINGS.get());
                         output.accept(STEEL_BOOTS.get());
-                        output.accept(WRENCH.get());
+                        // 创造模式多方块一键建造器
+                        output.accept(df.registry.ModMaterials.CREATIVE_COKE_OVEN_PLACER.get());
+                        output.accept(df.registry.ModMaterials.CREATIVE_BLAST_FURNACE_PLACER.get());
+                        output.accept(df.registry.ModMaterials.CREATIVE_JAW_CRUSHER_PLACER.get());
+                        output.accept(df.registry.ModMaterials.CREATIVE_ORE_WASHER_PLACER.get());
+                        output.accept(df.registry.ModMaterials.CREATIVE_BOF_CONVERTER_PLACER.get());
+                        output.accept(df.registry.ModMaterials.CREATIVE_ROLLING_MILL_PLACER.get());
+                        output.accept(df.registry.ModMaterials.CREATIVE_HYDRAULIC_PRESS_PLACER.get());
+                        // 石油采集设备
+                        output.accept(OIL_PUMP_ITEM.get());
+                        output.accept(CRUDE_OIL_BEDROCK_ITEM.get());
                     }).build());
 
     public RealIndustry(IEventBus modEventBus, ModContainer modContainer) {
+        // 触发第一阶段模块化方块、材料、实体、菜单与 64 色塑料块注册
+        df.registry.ModMaterials.init();
+        df.registry.ModBlocks.init();
+        df.registry.ModPlastics.init();
+
         // 注册到事件总线
         BLOCK_ENTITIES.register(modEventBus);
         BLOCKS.register(modEventBus);
@@ -365,9 +430,39 @@ public class RealIndustry {
         // 注册事件监听器
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::addCreative);
+        modEventBus.addListener(this::registerCapabilities);
 
         NeoForge.EVENT_BUS.register(this);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+    }
+
+    /**
+     * 为多方块外壳部件与主控方块注册 NeoForge ItemHandler Capability：
+     * 允许原版漏斗及任意科技模组管道从机器顶部进料斗、侧面或底座任意位置自动上下料。
+     */
+    private void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                df.registry.ModBlocks.INDUSTRIAL_MACHINE_BE.get(),
+                (be, side) -> new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(
+                        be, side != null ? side : net.minecraft.core.Direction.NORTH)
+        );
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                df.registry.ModBlocks.MULTIBLOCK_PART_BE.get(),
+                (partBe, side) -> {
+                    BlockPos ctrlPos = partBe.getControllerPos();
+                    if (ctrlPos != null && partBe.getLevel() != null
+                            && partBe.getLevel().getBlockEntity(ctrlPos) instanceof df.multiblock.IndustrialMachineBlockEntity machine) {
+                        var role = partBe.getBlockState().getValue(df.multiblock.MultiblockPartBlock.ROLE);
+                        net.minecraft.core.Direction effective = (role == df.multiblock.MultiblockPartRole.HOPPER_TOP)
+                                ? net.minecraft.core.Direction.UP
+                                : (side != null ? side : net.minecraft.core.Direction.NORTH);
+                        return new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(machine, effective);
+                    }
+                    return null;
+                }
+        );
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -383,20 +478,44 @@ public class RealIndustry {
     // 将方块添加到原版创意标签页
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
-            event.accept(PLASTIC_BLOCK_GREEN_ITEM);
-            event.accept(PLASTIC_BLOCK_WHITE_ITEM);
-            event.accept(PLASTIC_BLOCK_RED_ITEM);
             event.accept(CRUDE_OIL_BEDROCK_ITEM);
             event.accept(FIREBRICK_BLOCK_ITEM);
             event.accept(COKE_COAL_BLOCK_ITEM);
             event.accept(STEEL_BLOCK_ITEM);
+            event.accept(df.registry.ModBlocks.LIMESTONE_BRICKS);
+            event.accept(df.registry.ModBlocks.GYPSUM_BOARD);
+            event.accept(df.registry.ModBlocks.INDUSTRIAL_BRICK);
+            event.accept(df.registry.ModBlocks.INDUSTRIAL_BRICK_STAIRS);
+            event.accept(df.registry.ModBlocks.INDUSTRIAL_BRICK_SLAB);
+            event.accept(df.registry.ModBlocks.INDUSTRIAL_CONCRETE);
+            event.accept(df.registry.ModBlocks.INDUSTRIAL_CONCRETE_STAIRS);
+            event.accept(df.registry.ModBlocks.INDUSTRIAL_CONCRETE_SLAB);
+            event.accept(df.registry.ModBlocks.STEEL_SCAFFOLDING);
+            event.accept(df.registry.ModBlocks.STEEL_SHEETMETAL);
+        } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            event.accept(df.registry.ModBlocks.LIMESTONE);
+            event.accept(df.registry.ModBlocks.GYPSUM_ORE);
+            event.accept(df.registry.ModBlocks.TIN_ORE);
+            event.accept(df.registry.ModBlocks.DEEPSLATE_TIN_ORE);
+            event.accept(df.registry.ModBlocks.SULFUR_ORE.get());
+            event.accept(df.registry.ModBlocks.DEEPSLATE_SULFUR_ORE.get());
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(UNFIRED_FIREBRICK);
             event.accept(FIREBRICK);
             event.accept(COKE_COAL);
             event.accept(STEEL_INGOT);
+            event.accept(df.registry.ModMaterials.TIN_INGOT);
+            event.accept(df.registry.ModMaterials.BRONZE_INGOT);
+            event.accept(df.registry.ModMaterials.CEMENT.get());
+            event.accept(df.registry.ModMaterials.STEEL_PLATE);
+            event.accept(df.registry.ModMaterials.STEEL_ROD);
+            event.accept(df.registry.ModMaterials.STEEL_GEAR);
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(WRENCH);
+            event.accept(df.registry.ModMaterials.ENGINEER_MANUAL);
+            event.accept(df.registry.ModMaterials.IRON_HAMMER);
+            event.accept(df.registry.ModMaterials.STEEL_HAMMER);
+            event.accept(df.registry.ModMaterials.METAL_SHEARS);
             event.accept(STEEL_SHOVEL);
             event.accept(STEEL_PICKAXE);
             event.accept(STEEL_AXE);

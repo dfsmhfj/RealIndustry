@@ -1,5 +1,6 @@
 package df;
 
+import df.registry.ModRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -8,7 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -19,7 +19,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -28,11 +27,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 多方块高炉主控块实体：
- * - 槽 0、1：两个材料槽
- * - 槽 2：一个燃料槽（接受任意可燃烧燃料，包括煤炭、木炭、焦煤等）
- * - 槽 3：一个产物槽（仅可取出）
- * 工作点燃时同步点亮炉门与顶部烟囱火焰。
+ * 多方块高炉主控块实体（升级真实冶金双产物版）：
+ * - 槽 0、1：两个材料槽（铁矿/铁精矿 + 石灰石熔剂/煤炭 -> 铁锭/钢锭 + 高炉矿渣）
+ * - 槽 2：焦煤燃料槽（仅接受焦煤 / 焦煤块 / 焦煤粉）
+ * - 槽 3：主产物槽（铁锭 / 钢锭）
+ * - 槽 4：副产物矿渣槽（高炉矿渣）
  */
 public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
 
@@ -49,12 +48,13 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
     public static final int SLOT_INPUT_2 = 1;
     public static final int SLOT_FUEL = 2;
     public static final int SLOT_OUTPUT = 3;
-    public static final int SLOT_COUNT = 4;
-    public static final int DEFAULT_SMELT_TIME = 200;
+    public static final int SLOT_SLAG = 4;
+    public static final int SLOT_COUNT = 5;
+    public static final int DEFAULT_SMELT_TIME = 160;
 
     private static final int[] SLOTS_TOP = new int[]{SLOT_INPUT_1, SLOT_INPUT_2};
     private static final int[] SLOTS_SIDES = new int[]{SLOT_FUEL};
-    private static final int[] SLOTS_BOTTOM = new int[]{SLOT_OUTPUT};
+    private static final int[] SLOTS_BOTTOM = new int[]{SLOT_OUTPUT, SLOT_SLAG};
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int burnTime = 0;
@@ -62,12 +62,13 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
     private int progress = 0;
     private int totalTime = DEFAULT_SMELT_TIME;
 
+    // 燃烧比例以 0..1000 同步，彻底避免焦煤块 64000t 触发 ContainerData 16-bit 溢出
     private final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
             return switch (index) {
-                case 0 -> BlastFurnaceBlockEntity.this.burnTime;
-                case 1 -> BlastFurnaceBlockEntity.this.burnDuration;
+                case 0 -> burnTime > 0 ? Math.max(1, (int) ((long) burnTime * 1000L / Math.max(1, burnDuration))) : 0;
+                case 1 -> 1000;
                 case 2 -> BlastFurnaceBlockEntity.this.progress;
                 case 3 -> BlastFurnaceBlockEntity.this.totalTime;
                 default -> 0;
@@ -98,6 +99,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
         return !stack.isEmpty() && (
                 stack.is(RealIndustry.COKE_COAL.get())
                 || stack.is(RealIndustry.COKE_COAL_BLOCK_ITEM.get())
+                || stack.is(df.registry.ModMaterials.COKE_DUST.get())
                 || stack.is(COAL_COKE_TAG)
                 || stack.is(COAL_COKE_BLOCK_TAG)
         );
@@ -112,13 +114,16 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
             dirty = true;
         }
 
-        ItemStack result = be.getRecipeResult();
-        boolean canSmelt = !result.isEmpty() && be.canAcceptOutput(result);
+        ModRecipes.BlastRecipe recipe = ModRecipes.matchBlastFurnace(be.items.get(SLOT_INPUT_1), be.items.get(SLOT_INPUT_2));
+        boolean canSmelt = recipe != null && be.canAcceptOutputs(recipe);
+        if (recipe != null) {
+            be.totalTime = recipe.processTime();
+        }
 
         if (be.burnTime == 0 && canSmelt) {
             ItemStack fuel = be.items.get(SLOT_FUEL);
             int fuelTicks = fuel.getBurnTime(RecipeType.SMELTING);
-            if (fuelTicks > 0) {
+            if (fuelTicks > 0 && isFuel(fuel)) {
                 be.burnTime = fuelTicks;
                 be.burnDuration = fuelTicks;
                 if (fuel.hasCraftingRemainingItem()) {
@@ -133,7 +138,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
         if (be.burnTime > 0 && canSmelt) {
             be.progress++;
             if (be.progress >= be.totalTime) {
-                be.consumeInputsAndProduce(result);
+                be.consumeInputsAndProduce(recipe);
                 be.progress = 0;
             }
             dirty = true;
@@ -154,9 +159,6 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
         }
     }
 
-    /**
-     * 同步更新高炉顶部烟囱（baseCenter.above(5)）的点燃状态，使其在工作时冒出熊熊火焰。
-     */
     public static void syncChimneyLit(Level level, BlockPos controllerPos, Direction front, boolean lit) {
         BlockPos topChimneyPos = controllerPos.relative(front.getOpposite()).above(5);
         BlockState chimneyState = level.getBlockState(topChimneyPos);
@@ -166,45 +168,36 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
         }
     }
 
-    /**
-     * 高炉双材料冶炼配方（两个材料槽不分顺序）：
-     * - 1 铁锭 + 1 任意 #minecraft:coals（煤炭/木炭） -> 1 钢锭
-     */
-    private ItemStack getRecipeResult() {
-        ItemStack a = this.items.get(SLOT_INPUT_1);
-        ItemStack b = this.items.get(SLOT_INPUT_2);
-        if (a.isEmpty() || b.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        boolean steelMatch = (a.is(Items.IRON_INGOT) && b.is(ItemTags.COALS))
-                || (b.is(Items.IRON_INGOT) && a.is(ItemTags.COALS));
-        if (steelMatch) {
-            return new ItemStack(RealIndustry.STEEL_INGOT.get(), 1);
-        }
-        return ItemStack.EMPTY;
+    private boolean canAcceptOutputs(ModRecipes.BlastRecipe recipe) {
+        return canMerge(SLOT_OUTPUT, recipe.output()) && canMerge(SLOT_SLAG, recipe.slagOutput());
     }
 
-    private boolean canAcceptOutput(ItemStack result) {
-        ItemStack output = this.items.get(SLOT_OUTPUT);
-        if (output.isEmpty()) {
-            return true;
-        }
-        return ItemStack.isSameItemSameComponents(output, result)
-                && output.getCount() + result.getCount() <= Math.min(this.getMaxStackSize(), output.getMaxStackSize());
+    private boolean canMerge(int slot, ItemStack result) {
+        if (result.isEmpty()) return true;
+        ItemStack existing = this.items.get(slot);
+        if (existing.isEmpty()) return true;
+        return ItemStack.isSameItemSameComponents(existing, result)
+                && existing.getCount() + result.getCount() <= Math.min(this.getMaxStackSize(), existing.getMaxStackSize());
     }
 
-    private void consumeInputsAndProduce(ItemStack result) {
+    private void consumeInputsAndProduce(ModRecipes.BlastRecipe recipe) {
         if (!this.items.get(SLOT_INPUT_1).isEmpty()) {
             this.items.get(SLOT_INPUT_1).shrink(1);
         }
         if (!this.items.get(SLOT_INPUT_2).isEmpty()) {
             this.items.get(SLOT_INPUT_2).shrink(1);
         }
-        ItemStack output = this.items.get(SLOT_OUTPUT);
-        if (output.isEmpty()) {
-            this.items.set(SLOT_OUTPUT, result.copy());
+        insertResult(SLOT_OUTPUT, recipe.output());
+        insertResult(SLOT_SLAG, recipe.slagOutput());
+    }
+
+    private void insertResult(int slot, ItemStack result) {
+        if (result.isEmpty()) return;
+        ItemStack existing = this.items.get(slot);
+        if (existing.isEmpty()) {
+            this.items.set(slot, result.copy());
         } else {
-            output.grow(result.getCount());
+            existing.grow(result.getCount());
         }
     }
 
@@ -241,13 +234,9 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
         return new BlastFurnaceMenu(containerId, playerInventory, this, this.dataAccess);
     }
 
-    // --- WorldlyContainer 实现 ---
-
     @Override
     public int[] getSlotsForFace(Direction side) {
-        if (side == Direction.DOWN) {
-            return SLOTS_BOTTOM;
-        }
+        if (side == Direction.DOWN) return SLOTS_BOTTOM;
         return side == Direction.UP ? SLOTS_TOP : SLOTS_SIDES;
     }
 
@@ -258,7 +247,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
 
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-        return index == SLOT_OUTPUT;
+        return index == SLOT_OUTPUT || index == SLOT_SLAG;
     }
 
     @Override
@@ -269,9 +258,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
     @Override
     public boolean isEmpty() {
         for (ItemStack stack : this.items) {
-            if (!stack.isEmpty()) {
-                return false;
-            }
+            if (!stack.isEmpty()) return false;
         }
         return true;
     }
@@ -284,9 +271,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
     @Override
     public ItemStack removeItem(int slot, int amount) {
         ItemStack result = ContainerHelper.removeItem(this.items, slot, amount);
-        if (!result.isEmpty()) {
-            this.setChanged();
-        }
+        if (!result.isEmpty()) this.setChanged();
         return result;
     }
 
@@ -304,12 +289,8 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        if (slot == SLOT_OUTPUT) {
-            return false;
-        }
-        if (slot == SLOT_FUEL) {
-            return isFuel(stack);
-        }
+        if (slot == SLOT_OUTPUT || slot == SLOT_SLAG) return false;
+        if (slot == SLOT_FUEL) return isFuel(stack);
         return true;
     }
 
