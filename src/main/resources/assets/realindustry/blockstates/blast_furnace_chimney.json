@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "realindustry:block/blast_furnace_chimney" },
+    "lit=true":  { "model": "realindustry:block/blast_furnace_chimney_lit" }
+  }
+}

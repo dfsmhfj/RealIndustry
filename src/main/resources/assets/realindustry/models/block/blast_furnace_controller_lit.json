@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "realindustry:block/blast_furnace_front_lit",
+    "side": "realindustry:block/blast_furnace_brick_base",
+    "top": "realindustry:block/firebrick_block"
+  }
+}

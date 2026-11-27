@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "realindustry:oil_pump"
+    "realindustry:oil_pump",
+    "realindustry:firebrick_block",
+    "realindustry:coke_coal_block",
+    "realindustry:steel_block",
+    "realindustry:coke_oven_controller",
+    "realindustry:coke_oven_brick",
+    "realindustry:blast_furnace_controller",
+    "realindustry:blast_furnace_brick",
+    "realindustry:blast_furnace_chimney"
   ]
 }

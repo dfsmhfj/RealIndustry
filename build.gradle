@@ -23,8 +23,6 @@ base {
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
-        // 必须是 JetBrains Runtime：-XX:+AllowEnhancedClassRedefinition 只有 JBR 支持
-        vendor = JvmVendorSpec.JETBRAINS
     }
 }
 
@@ -43,12 +41,6 @@ neoForge {
     // Default run configurations.
     // These can be tweaked, removed, or duplicated as needed.
     runs {
-        // 全部运行配置都开增强类重定义，这样调试模式下改代码可以热重载
-        configureEach {
-            // JBR 的增强类重定义：热重载时可以新增/删除方法与字段
-            jvmArgument '-XX:+AllowEnhancedClassRedefinition'
-        }
-
         client {
             client()
 
@@ -118,6 +110,8 @@ dependencies {
     configurations {
         runtimeClasspath.extendsFrom localRuntime
     }
+    // 仅编译期引入本地 run/mods 中的 JEI API 用于可选兼容，不打包也不设为运行强依赖
+    compileOnly fileTree(dir: 'run/mods', include: ['jei-*.jar'])
     // Example mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

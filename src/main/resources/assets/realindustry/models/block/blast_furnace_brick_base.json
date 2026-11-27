@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "realindustry:block/firebrick_block",
+    "side": "realindustry:block/blast_furnace_brick_base"
+  }
+}

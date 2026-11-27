@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "base=false": { "model": "realindustry:block/blast_furnace_brick" },
+    "base=true":  { "model": "realindustry:block/blast_furnace_brick_base" }
+  }
+}

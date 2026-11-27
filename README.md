@@ -23,9 +23,17 @@
 
 ## ✅ Current Progress (Early Alpha)
 
+- **Metallurgy & Early Industry Chain**:
+  - **Refractory Materials**: `Unfired Firebrick` (2 Gravel + 2 Clay Balls) → smelted/blasted into `Firebrick` → `Firebricks` (`2×2`).
+  - **Industrial Wrench (`#c:tools/wrench`)**: Silent horizontal rotation, multiblock assembly, and shift-right-click machine dismantling directly into inventory.
+  - **Multiblock Coke Oven (`3×3×3` hollow)**: Converts `#minecraft:coals` into `Coal Coke` (`6400` burn time) and `Block of Coal Coke` (`64000` burn time) with custom furnace-style GUI.
+  - **Multiblock Blast Furnace (`3×3×4` + 2-block chimney)**: Fuel-locked to Coal Coke / Block of Coal Coke; smelts `Iron Ingot + #minecraft:coals` into `Steel Ingot` with a blazing live chimney flame when active.
+  - **Steel Block, Tools & Armor**: Full steel toolset (diamond-tier stats) and steel armor set (balanced between iron and diamond), plus optional **JEI** recipe category integration.
 - **Chunk-Level Oil Fields (`OilField`)**: Persistent NeoForge chunk data attachment scanning bedrock-level `Crude Oil Bedrock` veins (`y = -64`, enriched in `#realindustry:oil_rich` biomes such as deserts and badlands).
 - **Oil Pump (`oil_pump`)**: Automated chunk oil extraction with a custom code-rendered dark UI displaying chunk coordinates, remaining/total reserves, and live pumping rate; automatically converts depleted veins back into vanilla bedrock.
 - **Plastic Blocks**: Colored plastic building blocks (Green / White / Red) and dedicated creative tab.
+
+> Detailed development logs: [DEVLOG.md](./DEVLOG.md)
 
 ## 🗺️ Roadmap
 
@@ -66,9 +74,17 @@
 
 ## ✅ 当前已实现内容（早期 Alpha）
 
+- **前期冶金与多方块工业链**：
+  - **耐火材料体系**：耐火砖坯（2 沙砾 + 2 黏土球）→ 熔炉/高炉烧制耐火砖 → 2×2 耐火砖块。
+  - **工业扳手（`#c:tools/wrench`）**：静音旋转水平朝向方块、组装多方块机器、潜行右键无损拆卸单体机器直收背包。
+  - **多方块焦炉（3×3×3 中空）**：无燃料槽自定义 GUI，将煤炭/木炭干馏为**焦煤**（可烧 32 物品）与**焦煤块**（可烧 320 物品）。
+  - **多方块高炉（3×3×4 + 2 格烟囱）**：燃料槽限定焦煤/焦煤块，1 铁锭 + 1 任意煤炭/木炭炼制**钢锭**，工作时烟囱顶部燃起动态真火焰。
+  - **钢块与全套钢制装备**：钢块、钻石级属性的全套钢制工具（剑/镐/斧/锹/锄）、属性介于铁与钻石之间的全套钢制盔甲，并支持 **JEI** 可选配方查看。
 - **区块级油田系统（`OilField`）**：基于 NeoForge `AttachmentType` 持久化存储；在主世界 `y = -64` 层生成基岩原油（沙漠、恶地等 `#realindustry:oil_rich` 群系富集）。
 - **抽油机（`oil_pump`）**：自动统计并抽取所在区块油田储量，配备纯代码绘制的深色工业风监控界面，抽干后自动将区块内原油基岩还原为普通基岩。
 - **基础塑料方块**：绿/白/红三色塑料方块及独立创造模式标签页 **“真实工业”**。
+
+> 详细开发记录见：[DEVLOG.md](./DEVLOG.md)
 
 ## 🗺️ 规划路线图
 
