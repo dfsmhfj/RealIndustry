@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "PSP",
+    "PRP"
+  ],
+  "key": {
+    "C": { "item": "realindustry:copper_wire" },
+    "P": { "tag": "c:plates/lead" },
+    "S": { "item": "realindustry:sulfur" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "id": "realindustry:basic_battery",
+    "count": 1,
+    "components": {
+      "realindustry:energy": 1000
+    }
+  }
+}
