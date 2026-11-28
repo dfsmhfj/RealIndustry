@@ -1,13 +1,16 @@
 package df;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import java.util.EnumMap;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -76,6 +79,14 @@ public class RealIndustry {
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final DeferredRegister.DataComponents DATA_COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID);
+
+    /** 电池物品电量持久化与网络同步组件（FE） */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ENERGY_COMPONENT =
+            DATA_COMPONENTS.registerComponentType("energy", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
 
     // 注册方块 - 基础工业与油田方块
     public static final DeferredBlock<Block> CRUDE_OIL_BEDROCK = BLOCKS.register("crude_oil_bedrock",
@@ -429,6 +440,8 @@ public class RealIndustry {
                         output.accept(df.registry.ModMaterials.MOLD_GEAR.get());
                         output.accept(df.registry.ModMaterials.MOLD_PIPE.get());
                         output.accept(df.registry.ModMaterials.MOLD_CASING.get());
+                        // 1 KFE 工业基础电池（满电，放入电动机器电池槽即刻供电测试）
+                        output.accept(df.registry.ModMaterials.BASIC_BATTERY.get().createFullStack());
                         // 钢制全套装备
                         output.accept(STEEL_SWORD.get());
                         output.accept(STEEL_PICKAXE.get());
@@ -464,6 +477,7 @@ public class RealIndustry {
         ITEMS.register(modEventBus);
         ARMOR_MATERIALS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
+        DATA_COMPONENTS.register(modEventBus);
         MENUS.register(modEventBus);
         ATTACHMENT_TYPES.register(modEventBus);
 
@@ -504,6 +518,38 @@ public class RealIndustry {
                     }
                     return null;
                 }
+        );
+        // 注册 5 台电动多方块机器（控制器 + 任意外壳部件）及抽油机的标准 FE 能量接口
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                df.registry.ModBlocks.INDUSTRIAL_MACHINE_BE.get(),
+                (be, side) -> be.getEnergyStorage()
+        );
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                df.registry.ModBlocks.MULTIBLOCK_PART_BE.get(),
+                (partBe, side) -> {
+                    BlockPos ctrlPos = partBe.getControllerPos();
+                    if (ctrlPos != null && partBe.getLevel() != null
+                            && partBe.getLevel().getBlockEntity(ctrlPos) instanceof df.multiblock.IndustrialMachineBlockEntity machine) {
+                        return machine.getEnergyStorage();
+                    }
+                    return null;
+                }
+        );
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                OIL_PUMP_BE.get(),
+                (be, side) -> be.getEnergyStorage()
+        );
+        event.registerItem(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM,
+                (stack, ctx) -> new df.item.BatteryItem.StackEnergyStorage(
+                        stack,
+                        df.item.BatteryItem.CAPACITY,
+                        df.item.BatteryItem.MAX_TRANSFER
+                ),
+                df.registry.ModMaterials.BASIC_BATTERY.get()
         );
     }
 

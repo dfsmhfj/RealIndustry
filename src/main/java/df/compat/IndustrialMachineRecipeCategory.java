@@ -117,12 +117,13 @@ public class IndustrialMachineRecipeCategory implements IRecipeCategory<ModRecip
         String timeStr = String.format("%.1fs", recipe.processTime() / 20.0);
         graphics.drawString(font, timeStr, 81 - font.width(timeStr) / 2, 42, 0xFF707070, false);
 
+        int totalFe = recipe.processTime() * this.machineType.fePerTick();
+        Component feComp = Component.translatable("jei.realindustry.fe_cost", totalFe, this.machineType.fePerTick());
+        graphics.drawString(font, feComp, 6, 48, 0xFF0E9F6E, false);
+
         if (recipe.waterCost() > 0) {
             String wStr = recipe.waterCost() + "mB";
-            graphics.drawString(font, wStr, 6, 40, 0xFF2E86DE, false);
-        } else if (!this.machineType.usesFuel()) {
-            Component exothermic = Component.translatable("jei.realindustry.no_fuel");
-            graphics.drawString(font, exothermic, 6, 40, 0xFFD96B27, false);
+            graphics.drawString(font, wStr, 6, 37, 0xFF2E86DE, false);
         }
 
         if (!recipe.byproduct().isEmpty() && recipe.byproductChance() < 1.0F) {

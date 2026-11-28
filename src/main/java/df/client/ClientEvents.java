@@ -5,9 +5,12 @@ import df.block.PlasticBlock;
 import df.block.PlasticColor;
 import df.item.EngineerManualItem;
 import df.item.PlasticBlockItem;
+import df.multiblock.MultiblockPartBlock;
+import df.multiblock.MultiblockPartRole;
 import df.registry.ModBlocks;
 import df.registry.ModPlastics;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BiomeColors;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -45,6 +48,17 @@ public final class ClientEvents {
             }
             return 0xFFFFFFFF;
         }, ModPlastics.PLASTIC_BLOCK.get());
+        // 洗矿机顶部水槽使用原版动态水贴图 + 生物群系原版水色着色器
+        event.register((state, level, pos, tintIndex) -> {
+            if (tintIndex == 0
+                    && state.hasProperty(MultiblockPartBlock.ROLE)
+                    && state.getValue(MultiblockPartBlock.ROLE) == MultiblockPartRole.WATER_BASIN) {
+                return (level != null && pos != null)
+                        ? BiomeColors.getAverageWaterColor(level, pos)
+                        : 0x3F76E4;
+            }
+            return 0xFFFFFFFF;
+        }, ModBlocks.MULTIBLOCK_PART.get());
     }
 
     @SubscribeEvent

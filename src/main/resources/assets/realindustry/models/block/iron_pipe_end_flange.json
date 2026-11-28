@@ -2,14 +2,14 @@
   "textures": { "flange": "realindustry:block/iron_pipe_flange", "particle": "realindustry:block/iron_pipe_flange" },
   "elements": [
     {
-      "from": [3.5, 3.5, 3.5], "to": [12.5, 12.5, 5.25],
+      "from": [4, 4, 4], "to": [12, 12, 6],
       "faces": {
-        "north": { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "west":  { "texture": "#flange", "uv": [0, 0, 3, 16] },
-        "east":  { "texture": "#flange", "uv": [0, 0, 3, 16] },
-        "up":    { "texture": "#flange", "uv": [0, 0, 16, 3] },
-        "down":  { "texture": "#flange", "uv": [0, 0, 16, 3] }
+        "north": { "texture": "#flange", "uv": [4, 4, 12, 12] },
+        "south": { "texture": "#flange", "uv": [4, 4, 12, 12] },
+        "west":  { "texture": "#flange", "uv": [4, 4, 6, 12] },
+        "east":  { "texture": "#flange", "uv": [4, 4, 6, 12] },
+        "up":    { "texture": "#flange", "uv": [4, 4, 12, 6] },
+        "down":  { "texture": "#flange", "uv": [4, 4, 12, 6] }
       }
     }
   ]

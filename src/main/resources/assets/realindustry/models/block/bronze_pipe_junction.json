@@ -4,45 +4,12 @@
     {
       "from": [4, 4, 4], "to": [12, 12, 12],
       "faces": {
-        "north": { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "west":  { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "east":  { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "up":    { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "down":  { "texture": "#flange", "uv": [0, 0, 16, 16] }
-      }
-    },
-    {
-      "from": [3.5, 4.5, 4.5], "to": [12.5, 11.5, 11.5],
-      "faces": {
-        "north": { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "south": { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "west":  { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "east":  { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "up":    { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "down":  { "texture": "#flange", "uv": [1, 1, 15, 15] }
-      }
-    },
-    {
-      "from": [4.5, 3.5, 4.5], "to": [11.5, 12.5, 11.5],
-      "faces": {
-        "north": { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "south": { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "west":  { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "east":  { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "up":    { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "down":  { "texture": "#flange", "uv": [0, 0, 16, 16] }
-      }
-    },
-    {
-      "from": [4.5, 4.5, 3.5], "to": [11.5, 11.5, 12.5],
-      "faces": {
-        "north": { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#flange", "uv": [0, 0, 16, 16] },
-        "west":  { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "east":  { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "up":    { "texture": "#flange", "uv": [1, 1, 15, 15] },
-        "down":  { "texture": "#flange", "uv": [1, 1, 15, 15] }
+        "north": { "texture": "#flange", "uv": [4, 4, 12, 12] },
+        "south": { "texture": "#flange", "uv": [4, 4, 12, 12] },
+        "west":  { "texture": "#flange", "uv": [4, 4, 12, 12] },
+        "east":  { "texture": "#flange", "uv": [4, 4, 12, 12] },
+        "up":    { "texture": "#flange", "uv": [4, 4, 12, 12] },
+        "down":  { "texture": "#flange", "uv": [4, 4, 12, 12] }
       }
     }
   ]

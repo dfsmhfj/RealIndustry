@@ -1,6 +1,7 @@
 package df.registry;
 
 import df.RealIndustry;
+import df.item.BatteryItem;
 import df.item.CraftingToolItem;
 import df.item.EngineerManualItem;
 import df.item.MultiblockPlacerItem;
@@ -142,6 +143,8 @@ public final class ModMaterials {
             () -> new CraftingToolItem(new Item.Properties().durability(256)));
     public static final DeferredItem<Item> ENGINEER_MANUAL = RealIndustry.ITEMS.register("engineer_manual",
             () -> new EngineerManualItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<BatteryItem> BASIC_BATTERY = RealIndustry.ITEMS.register("basic_battery",
+            () -> new BatteryItem(new Item.Properties(), BatteryItem.CAPACITY, BatteryItem.MAX_TRANSFER));
 
     // === 10. 创造模式多方块机器一键建造器 ===
     private static DeferredItem<Item> placer(String name, MultiblockPlacerItem.Target target) {

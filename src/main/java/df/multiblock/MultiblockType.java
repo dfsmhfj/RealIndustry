@@ -28,7 +28,7 @@ public enum MultiblockType {
             "jaw_crusher",
             3, 3, 3,
             1, 0, 0,
-            true, false, false,
+            4, false, false,
             () -> ModBlocks.JAW_CRUSHER_CONTROLLER.get(),
             new String[][]{
                     // y = 0 (rz = 0..2, 左侧 rx=0 到右侧 rx=2)
@@ -44,7 +44,7 @@ public enum MultiblockType {
             "ore_washer",
             4, 3, 3,
             1, 0, 0,
-            true, true, false,
+            4, true, false,
             () -> ModBlocks.ORE_WASHER_CONTROLLER.get(),
             new String[][]{
                     // y = 0
@@ -60,7 +60,7 @@ public enum MultiblockType {
             "bof_converter",
             3, 4, 3,
             1, 0, 0,
-            false, false, false,
+            5, false, false,
             () -> ModBlocks.BOF_CONVERTER_CONTROLLER.get(),
             new String[][]{
                     // y = 0
@@ -78,7 +78,7 @@ public enum MultiblockType {
             "rolling_mill",
             5, 3, 3,
             2, 0, 0,
-            true, false, false,
+            5, false, false,
             () -> ModBlocks.ROLLING_MILL_CONTROLLER.get(),
             new String[][]{
                     // y = 0
@@ -94,7 +94,7 @@ public enum MultiblockType {
             "hydraulic_press",
             3, 4, 3,
             1, 0, 0,
-            true, false, true,
+            6, false, true,
             () -> ModBlocks.HYDRAULIC_PRESS_CONTROLLER.get(),
             new String[][]{
                     // y = 0
@@ -115,7 +115,7 @@ public enum MultiblockType {
     private final int anchorX;
     private final int anchorY;
     private final int anchorZ;
-    private final boolean usesFuel;
+    private final int fePerTick;
     private final boolean usesWater;
     private final boolean usesMold;
     private final Supplier<Block> controllerSupplier;
@@ -125,7 +125,7 @@ public enum MultiblockType {
             String id,
             int width, int height, int depth,
             int anchorX, int anchorY, int anchorZ,
-            boolean usesFuel, boolean usesWater, boolean usesMold,
+            int fePerTick, boolean usesWater, boolean usesMold,
             Supplier<Block> controllerSupplier,
             String[][] layers
     ) {
@@ -136,7 +136,7 @@ public enum MultiblockType {
         this.anchorX = anchorX;
         this.anchorY = anchorY;
         this.anchorZ = anchorZ;
-        this.usesFuel = usesFuel;
+        this.fePerTick = fePerTick;
         this.usesWater = usesWater;
         this.usesMold = usesMold;
         this.controllerSupplier = controllerSupplier;
@@ -171,8 +171,12 @@ public enum MultiblockType {
         return anchorZ;
     }
 
-    public boolean usesFuel() {
-        return usesFuel;
+    public int fePerTick() {
+        return fePerTick;
+    }
+
+    public boolean usesEnergy() {
+        return fePerTick > 0;
     }
 
     public boolean usesWater() {

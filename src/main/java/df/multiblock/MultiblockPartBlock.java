@@ -59,7 +59,43 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
             Block.box(14, 6.5, 0, 16, 16, 16),
             Block.box(2, 14, 0, 14, 16, 16)
     );
-    private static final VoxelShape SHAPE_PRESS_PILLAR_BASE = Block.box(0, 0, 0, 16, 9.5, 16);
+    private static final VoxelShape SHAPE_CRUSHER_JAW = Block.box(0, 0, 0, 16, 6.0, 16);
+    private static final VoxelShape SHAPE_HOPPER_N = Shapes.or(
+            Block.box(0, 0, 0, 16, 8, 16),
+            Block.box(0, 8, 0, 16, 16, 8)
+    );
+    private static final VoxelShape SHAPE_HOPPER_E = Shapes.or(
+            Block.box(0, 0, 0, 16, 8, 16),
+            Block.box(8, 8, 0, 16, 16, 16)
+    );
+    private static final VoxelShape SHAPE_HOPPER_S = Shapes.or(
+            Block.box(0, 0, 0, 16, 8, 16),
+            Block.box(0, 8, 8, 16, 16, 16)
+    );
+    private static final VoxelShape SHAPE_HOPPER_W = Shapes.or(
+            Block.box(0, 0, 0, 16, 8, 16),
+            Block.box(0, 8, 0, 8, 16, 16)
+    );
+    private static final VoxelShape SHAPE_HOPPER_CORNER_N = Shapes.or(
+            Block.box(0, 0, 0, 16, 8, 16),
+            Block.box(0, 8, 0, 16, 16, 8),
+            Block.box(0, 8, 8, 8, 16, 16)
+    );
+    private static final VoxelShape SHAPE_HOPPER_CORNER_E = Shapes.or(
+            Block.box(0, 0, 0, 16, 8, 16),
+            Block.box(0, 8, 0, 16, 16, 8),
+            Block.box(8, 8, 8, 16, 16, 16)
+    );
+    private static final VoxelShape SHAPE_HOPPER_CORNER_S = Shapes.or(
+            Block.box(0, 0, 0, 16, 8, 16),
+            Block.box(0, 8, 8, 16, 16, 16),
+            Block.box(8, 8, 0, 16, 16, 8)
+    );
+    private static final VoxelShape SHAPE_HOPPER_CORNER_W = Shapes.or(
+            Block.box(0, 0, 0, 16, 8, 16),
+            Block.box(0, 8, 8, 16, 16, 16),
+            Block.box(0, 8, 0, 8, 16, 8)
+    );
     private static final VoxelShape SHAPE_PILLAR = Block.box(3, 0, 3, 13, 16, 13);
     private static final VoxelShape SHAPE_PRESS_HEAD = Block.box(2, 4, 2, 14, 16, 14);
     private static final VoxelShape SHAPE_MOUTH = Block.box(2, 0, 2, 14, 14, 14);
@@ -89,7 +125,8 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
                 || role == MultiblockPartRole.DRUM_RING
                 || role == MultiblockPartRole.HOPPER_TOP
                 || role == MultiblockPartRole.HOPPER_CORNER
-                || role == MultiblockPartRole.CRUSHER_JAW;
+                || role == MultiblockPartRole.CRUSHER_JAW
+                || role == MultiblockPartRole.WATER_BASIN;
     }
 
     private static boolean isConveyorLineRole(MultiblockPartRole role) {
@@ -103,7 +140,19 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
             case DRUM_RING -> (state.getValue(FACING).getAxis() == Direction.Axis.Z)
                     ? SHAPE_ROLLING_TUNNEL_X
                     : SHAPE_ROLLING_TUNNEL_Z;
-            case CRUSHER_JAW -> SHAPE_PRESS_PILLAR_BASE;
+            case CRUSHER_JAW -> SHAPE_CRUSHER_JAW;
+            case HOPPER_TOP -> switch (state.getValue(FACING)) {
+                case EAST -> SHAPE_HOPPER_E;
+                case SOUTH -> SHAPE_HOPPER_S;
+                case WEST -> SHAPE_HOPPER_W;
+                default -> SHAPE_HOPPER_N;
+            };
+            case HOPPER_CORNER -> switch (state.getValue(FACING)) {
+                case EAST -> SHAPE_HOPPER_CORNER_E;
+                case SOUTH -> SHAPE_HOPPER_CORNER_S;
+                case WEST -> SHAPE_HOPPER_CORNER_W;
+                default -> SHAPE_HOPPER_CORNER_N;
+            };
             case PRESS_PILLAR -> SHAPE_PILLAR;
             case PRESS_HEAD -> SHAPE_PRESS_HEAD;
             case CONVERTER_MOUTH -> SHAPE_MOUTH;

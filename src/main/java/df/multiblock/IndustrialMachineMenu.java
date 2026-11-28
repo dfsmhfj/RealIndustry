@@ -1,5 +1,6 @@
 package df.multiblock;
 
+import df.item.BatteryItem;
 import df.registry.ModBlocks;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -14,11 +15,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * 通用多方块工业机器菜单：
- * - 槽 0,1,2：顶部三原料输入槽 (26,18), (46,18), (66,18)
- * - 槽 3：燃料槽 (36,54)（免燃料机器自动锁定）
- * - 槽 4：辅助槽 (66,54)（液压机放永久模具 / 需水机器放水桶）
- * - 槽 5,6：右侧主产物 (118,35) + 副产物 (142,35)
+ * 通用多方块电动工业机器菜单（新版深钢对称工业控制台布局）：
+ * - 左侧 FE 能量柱：(8, 17, 12x52)
+ * - 槽 0,1,2：顶部三原料输入槽 (28,18), (47,18), (66,18)
+ * - 槽 3：电池插槽 (28,52)（支持任意 FE 放电电池）
+ * - 槽 4：辅助槽 (56,52)（冲压机永久模具 / 洗矿机水桶）
+ * - 进度条箭头：(87, 35, 22x16)
+ * - 槽 5,6：右侧主产物 (115,35) + 副产物 (137,35)
+ * - 最右侧洗矿机玻璃水槽液位柱：(157, 17, 12x52)
  */
 public class IndustrialMachineMenu extends AbstractContainerMenu {
 
@@ -34,31 +38,31 @@ public class IndustrialMachineMenu extends AbstractContainerMenu {
                                  ContainerData data, MultiblockType machineType) {
         super(ModBlocks.INDUSTRIAL_MACHINE_MENU.get(), containerId);
         checkContainerSize(container, IndustrialMachineBlockEntity.SLOT_COUNT);
-        checkContainerDataCount(data, 5);
+        checkContainerDataCount(data, 6);
         this.container = container;
         this.data = data;
         this.machineType = machineType;
 
-        // 0, 1, 2: 三输入槽
-        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_IN_0, 26, 18));
-        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_IN_1, 46, 18));
+        // 0, 1, 2: 三原料输入槽
+        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_IN_0, 28, 18));
+        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_IN_1, 47, 18));
         this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_IN_2, 66, 18));
 
-        // 3: 燃料槽
-        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_FUEL, 36, 54) {
+        // 3: 电池插槽（全电动机器标配）
+        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_BATTERY, 28, 52) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return machineType.usesFuel() && IndustrialMachineBlockEntity.isFuelStack(stack);
+                return BatteryItem.isDischargeableBattery(stack);
             }
 
             @Override
-            public boolean isActive() {
-                return machineType.usesFuel();
+            public int getMaxStackSize() {
+                return 1;
             }
         });
 
         // 4: 模具 / 水桶辅助槽
-        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_AUX, 66, 54) {
+        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_AUX, 56, 52) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 if (machineType.usesMold()) return IndustrialMachineBlockEntity.isMold(stack);
@@ -77,14 +81,14 @@ public class IndustrialMachineMenu extends AbstractContainerMenu {
             }
         });
 
-        // 5, 6: 主产物与副产物槽（间距 5px，均衡舒展）
-        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_OUT_MAIN, 117, 35) {
+        // 5, 6: 主产物与副产物输出槽
+        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_OUT_MAIN, 115, 35) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
         });
-        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_OUT_BY, 144, 35) {
+        this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_OUT_BY, 137, 35) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -108,7 +112,7 @@ public class IndustrialMachineMenu extends AbstractContainerMenu {
     public IndustrialMachineMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
         this(containerId, playerInventory,
                 new SimpleContainer(IndustrialMachineBlockEntity.SLOT_COUNT),
-                new SimpleContainerData(5),
+                new SimpleContainerData(6),
                 readTypeFromBuf(buf));
     }
 
@@ -121,14 +125,24 @@ public class IndustrialMachineMenu extends AbstractContainerMenu {
         return this.machineType;
     }
 
-    public boolean isLit() {
-        return this.data.get(0) > 0;
+    public int getEnergy() {
+        return this.data.get(0);
     }
 
-    public int getLitScaled(int height) {
-        int ratio = this.data.get(0);
-        if (ratio <= 0) return 0;
-        return Math.min(height, Math.max(1, ratio * height / 1000));
+    public int getMaxEnergy() {
+        int max = this.data.get(5);
+        return max > 0 ? max : IndustrialMachineBlockEntity.MAX_ENERGY;
+    }
+
+    public int getEnergyScaled(int height) {
+        int e = getEnergy();
+        int max = getMaxEnergy();
+        if (e <= 0 || max <= 0) return 0;
+        return Math.min(height, Math.max(1, e * height / max));
+    }
+
+    public boolean isRunning() {
+        return this.data.get(4) != 0;
     }
 
     public int getProgressScaled(int width) {
@@ -172,14 +186,12 @@ public class IndustrialMachineMenu extends AbstractContainerMenu {
                 }
             } else {
                 boolean moved = false;
-                if (this.machineType.usesMold() && IndustrialMachineBlockEntity.isMold(current)) {
+                if (BatteryItem.isDischargeableBattery(current)) {
+                    moved = this.moveItemStackTo(current, IndustrialMachineBlockEntity.SLOT_BATTERY, IndustrialMachineBlockEntity.SLOT_BATTERY + 1, false);
+                } else if (this.machineType.usesMold() && IndustrialMachineBlockEntity.isMold(current)) {
                     moved = this.moveItemStackTo(current, IndustrialMachineBlockEntity.SLOT_AUX, IndustrialMachineBlockEntity.SLOT_AUX + 1, false);
                 } else if (this.machineType.usesWater() && current.is(Items.WATER_BUCKET)) {
                     moved = this.moveItemStackTo(current, IndustrialMachineBlockEntity.SLOT_AUX, IndustrialMachineBlockEntity.SLOT_AUX + 1, false);
-                }
-                if (!moved && this.machineType.usesFuel() && IndustrialMachineBlockEntity.isFuelStack(current)) {
-                    // 优先放输入槽（比如煤炭进破碎机/球磨机磨煤粉），不行再放燃料槽
-                    moved = this.moveItemStackTo(current, IndustrialMachineBlockEntity.SLOT_FUEL, IndustrialMachineBlockEntity.SLOT_FUEL + 1, false);
                 }
                 if (!moved) {
                     moved = this.moveItemStackTo(current, IndustrialMachineBlockEntity.SLOT_IN_0, IndustrialMachineBlockEntity.SLOT_IN_2 + 1, false);

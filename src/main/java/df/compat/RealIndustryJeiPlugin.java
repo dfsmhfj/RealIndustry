@@ -127,7 +127,7 @@ public class RealIndustryJeiPlugin implements IModPlugin {
                     IndustrialMachineScreen screen, double guiMouseX, double guiMouseY) {
                 MultiblockType type = screen.getMenu().getMachineType();
                 RecipeType<ModRecipes.MachineRecipe> rType = MACHINE_TYPES.get(type);
-                return List.of(IGuiClickableArea.createBasic(86, 35, 24, 16, rType));
+                return List.of(IGuiClickableArea.createBasic(87, 35, 22, 16, rType));
             }
         });
     }
