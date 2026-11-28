@@ -216,8 +216,9 @@ public final class MultiblockPattern {
                     } else {
                         Block origBlock = MultiblockType.blockForSymbol(c);
                         MultiblockPartRole role = type.roleAt(rx, ry, rz);
+                        Direction partFacing = type.partFacingAt(facing, rx, ry, rz);
                         BlockState partState = ModBlocks.MULTIBLOCK_PART.get().defaultBlockState()
-                                .setValue(MultiblockPartBlock.FACING, facing)
+                                .setValue(MultiblockPartBlock.FACING, partFacing)
                                 .setValue(MultiblockPartBlock.LIT, false)
                                 .setValue(MultiblockPartBlock.ROLE, role);
                         level.setBlock(wp, partState, Block.UPDATE_ALL);
@@ -244,6 +245,44 @@ public final class MultiblockPattern {
                 anchorPos.getZ() + 0.5,
                 10, 0.4, 0.15, 0.4, 0.02
         );
+    }
+
+    /**
+     * 同步刷新旧存档已成型多方块部件的 ROLE 外观角色（仅更改同方块状态属性，绝不触发解体，保留原还原方块与数据）。
+     */
+    public static void syncPartsRoles(Level level, BlockPos controllerPos, Direction facing, MultiblockType type) {
+        for (int ry = 0; ry < type.height(); ry++) {
+            for (int rz = 0; rz < type.depth(); rz++) {
+                for (int rx = 0; rx < type.width(); rx++) {
+                    char c = type.charAt(rx, ry, rz);
+                    if (c == '.' || c == ' ' || type.isAnchor(rx, ry, rz)) {
+                        continue;
+                    }
+                    BlockPos wp = localToWorld(controllerPos, facing, type, rx, ry, rz);
+                    BlockState st = level.getBlockState(wp);
+                    MultiblockPartRole expected = type.roleAt(rx, ry, rz);
+                    Direction expectedFacing = type.partFacingAt(facing, rx, ry, rz);
+                    if (st.is(ModBlocks.MULTIBLOCK_PART.get())) {
+                        if (st.getValue(MultiblockPartBlock.ROLE) != expected
+                                || st.getValue(MultiblockPartBlock.FACING) != expectedFacing) {
+                            level.setBlock(wp, st
+                                    .setValue(MultiblockPartBlock.ROLE, expected)
+                                    .setValue(MultiblockPartBlock.FACING, expectedFacing), Block.UPDATE_CLIENTS);
+                        }
+                    } else if (st.isAir() && type == MultiblockType.JAW_CRUSHER && expected == MultiblockPartRole.CRUSHER_JAW) {
+                        // 兼容旧存档已成型粉碎机：自动补全中心 3D 颚板（解体不额外赠送轻型零件块）
+                        BlockState jawState = ModBlocks.MULTIBLOCK_PART.get().defaultBlockState()
+                                .setValue(MultiblockPartBlock.FACING, expectedFacing)
+                                .setValue(MultiblockPartBlock.LIT, false)
+                                .setValue(MultiblockPartBlock.ROLE, expected);
+                        level.setBlock(wp, jawState, Block.UPDATE_ALL);
+                        if (level.getBlockEntity(wp) instanceof MultiblockPartBlockEntity partBe) {
+                            partBe.configure(controllerPos, Blocks.AIR);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /**

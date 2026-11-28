@@ -14,6 +14,8 @@ public enum MultiblockPartRole implements StringRepresentable {
     DRUM_BARREL("drum_barrel"),
     DRUM_RING("drum_ring"),
     HOPPER_TOP("hopper_top"),
+    HOPPER_CORNER("hopper_corner"),
+    CRUSHER_JAW("crusher_jaw"),
     FLYWHEEL("flywheel"),
     WATER_BASIN("water_basin"),
     ROLLER_BED("roller_bed"),
@@ -45,6 +47,8 @@ public enum MultiblockPartRole implements StringRepresentable {
                 || this == DRUM_BARREL
                 || this == DRUM_RING
                 || this == HOPPER_TOP
+                || this == HOPPER_CORNER
+                || this == CRUSHER_JAW
                 || this == WATER_BASIN
                 || this == ROLLER_BED
                 || this == PRESS_PILLAR

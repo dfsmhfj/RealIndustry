@@ -5,6 +5,7 @@ import df.registry.ModBlocks;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -34,8 +35,8 @@ public enum MultiblockType {
                     {"SLS", "LLL", "SLS"},
                     // y = 1
                     {"MMM", "L L", "MMM"},
-                    // y = 2
-                    {"MMM", "M M", "MMM"}
+                    // y = 2（外圈 8 格向中心倾斜的大料盘，正中为轻型零件块成型的 3D 颚板方块）
+                    {"MMM", "MLM", "MMM"}
             }
     ),
 
@@ -241,8 +242,13 @@ public enum MultiblockType {
         char c = charAt(rx, ry, rz);
         return switch (this) {
             case JAW_CRUSHER -> {
-                if (ry == 2) yield MultiblockPartRole.HOPPER_TOP;
+                if (ry == 2) {
+                    if (rx == 1 && rz == 1) yield MultiblockPartRole.CRUSHER_JAW;
+                    if (rx != 1 && rz != 1) yield MultiblockPartRole.HOPPER_CORNER;
+                    yield MultiblockPartRole.HOPPER_TOP;
+                }
                 if (ry == 1 && rz == 1 && (rx == 0 || rx == 2)) yield MultiblockPartRole.FLYWHEEL;
+                if (c == 'M' || c == 'L') yield MultiblockPartRole.SHEETMETAL;
                 yield defaultRoleForChar(c);
             }
             case ORE_WASHER -> {
@@ -259,7 +265,7 @@ public enum MultiblockType {
             case ROLLING_MILL -> {
                 if (ry == 1 && rz == 1 && (rx == 0 || rx == 1 || rx == 3 || rx == 4)) yield MultiblockPartRole.ROLLER_BED;
                 if (ry == 1 && rx == 2 && rz == 1) yield MultiblockPartRole.DRUM_RING;
-                if (ry == 1 && rx == 2 && (rz == 0 || rz == 2)) yield MultiblockPartRole.HEAVY_FRAME;
+                if (c == 'H' || c == 'L' || c == 'M') yield MultiblockPartRole.HEAVY_FRAME;
                 yield defaultRoleForChar(c);
             }
             case HYDRAULIC_PRESS -> {
@@ -269,6 +275,30 @@ public enum MultiblockType {
                 yield defaultRoleForChar(c);
             }
         };
+    }
+
+    /**
+     * 计算指定局部坐标处部件的实际水平朝向：
+     * 粉碎机顶层 8 格斜坡料盘全部朝向中心颚板倾斜（直边与转角按顺时针 0°/90°/180°/270° 自动旋转），其余部件保持与整机一致。
+     */
+    public Direction partFacingAt(Direction machineFacing, int rx, int ry, int rz) {
+        if (this == JAW_CRUSHER && ry == 2) {
+            int cwSteps = 0;
+            if (rx == 1 && rz == 0) cwSteps = 0;       // 北边（前边）向中心倾斜
+            else if (rx == 2 && rz == 1) cwSteps = 1;  // 东边（右边）向中心倾斜
+            else if (rx == 1 && rz == 2) cwSteps = 2;  // 南边（后边）向中心倾斜
+            else if (rx == 0 && rz == 1) cwSteps = 3;  // 西边（左边）向中心倾斜
+            else if (rx == 0 && rz == 0) cwSteps = 0;  // 西北角（左前角）向中心倾斜
+            else if (rx == 2 && rz == 0) cwSteps = 1;  // 东北角（右前角）向中心倾斜
+            else if (rx == 2 && rz == 2) cwSteps = 2;  // 东南角（右后角）向中心倾斜
+            else if (rx == 0 && rz == 2) cwSteps = 3;  // 西南角（左后角）向中心倾斜
+            Direction dir = machineFacing;
+            for (int i = 0; i < cwSteps; i++) {
+                dir = dir.getClockWise();
+            }
+            return dir;
+        }
+        return machineFacing;
     }
 
     private static MultiblockPartRole defaultRoleForChar(char c) {

@@ -63,6 +63,7 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
     private int totalTime = 80;
     private int waterMb = 0;
     private int waterScanCooldown = 0;
+    private boolean rolesSynced = false;
 
     /**
      * 安全 16-bit 编码：
@@ -151,6 +152,10 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, IndustrialMachineBlockEntity be) {
         MultiblockType type = be.getMachineType();
+        if (!be.rolesSynced) {
+            be.rolesSynced = true;
+            MultiblockPattern.syncPartsRoles(level, pos, state.getValue(MultiblockControllerBlock.FACING), type);
+        }
         boolean wasActive = state.getValue(MultiblockControllerBlock.LIT);
         boolean dirty = false;
 

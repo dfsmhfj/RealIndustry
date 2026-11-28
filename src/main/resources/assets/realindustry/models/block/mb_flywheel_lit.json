@@ -1,5 +1,5 @@
 {
-  "textures": { "fw": "realindustry:block/mb_flywheel_lit", "side": "realindustry:block/light_engineering_block", "particle": "realindustry:block/mb_flywheel_lit" },
+  "textures": { "fw": "realindustry:block/mb_flywheel_lit", "side": "realindustry:block/steel_sheetmetal", "particle": "realindustry:block/mb_flywheel_lit" },
   "elements": [
     { "from": [1, 0, 1], "to": [15, 16, 15],
       "faces": { "north":{"texture":"#side"},"south":{"texture":"#side"},"up":{"texture":"#side"},"down":{"texture":"#side"},"west":{"texture":"#fw"},"east":{"texture":"#fw"} } },

@@ -1,5 +1,5 @@
 {
-  "textures": { "side": "realindustry:block/mb_press_casing", "end": "realindustry:block/mb_converter_shell", "particle": "realindustry:block/mb_press_casing" },
+  "textures": { "side": "realindustry:block/mb_press_casing", "end": "realindustry:block/mb_press_casing", "particle": "realindustry:block/mb_press_casing" },
   "elements": [
     { "from": [3, 0, 3], "to": [13, 16, 13],
       "faces": { "north":{"texture":"#side"},"south":{"texture":"#side"},"west":{"texture":"#side"},"east":{"texture":"#side"},"up":{"texture":"#end"},"down":{"texture":"#end"} } }

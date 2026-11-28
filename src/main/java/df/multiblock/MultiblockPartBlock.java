@@ -1,5 +1,6 @@
 package df.multiblock;
 
+import df.block.SteelScaffoldingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -45,7 +46,20 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final EnumProperty<MultiblockPartRole> ROLE = EnumProperty.create("role", MultiblockPartRole.class);
 
-    private static final VoxelShape SHAPE_ROLLER = Block.box(0, 0, 0, 16, 10, 16);
+    private static final VoxelShape SHAPE_ROLLER = Block.box(0, 0, 0, 16, 7.5, 16);
+    private static final VoxelShape SHAPE_ROLLING_TUNNEL_X = Shapes.or(
+            Block.box(0, 0, 0, 16, 6.5, 16),
+            Block.box(0, 6.5, 0, 16, 16, 2),
+            Block.box(0, 6.5, 14, 16, 16, 16),
+            Block.box(0, 14, 2, 16, 16, 14)
+    );
+    private static final VoxelShape SHAPE_ROLLING_TUNNEL_Z = Shapes.or(
+            Block.box(0, 0, 0, 16, 6.5, 16),
+            Block.box(0, 6.5, 0, 2, 16, 16),
+            Block.box(14, 6.5, 0, 16, 16, 16),
+            Block.box(2, 14, 0, 14, 16, 16)
+    );
+    private static final VoxelShape SHAPE_PRESS_PILLAR_BASE = Block.box(0, 0, 0, 16, 9.5, 16);
     private static final VoxelShape SHAPE_PILLAR = Block.box(3, 0, 3, 13, 16, 13);
     private static final VoxelShape SHAPE_PRESS_HEAD = Block.box(2, 4, 2, 14, 16, 14);
     private static final VoxelShape SHAPE_MOUTH = Block.box(2, 0, 2, 14, 14, 14);
@@ -69,15 +83,76 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
         return new MultiblockPartBlockEntity(pos, state);
     }
 
+    private static boolean isOpenIndustrialPart(MultiblockPartRole role) {
+        return role == MultiblockPartRole.SCAFFOLD_BASE
+                || role == MultiblockPartRole.ROLLER_BED
+                || role == MultiblockPartRole.DRUM_RING
+                || role == MultiblockPartRole.HOPPER_TOP
+                || role == MultiblockPartRole.HOPPER_CORNER
+                || role == MultiblockPartRole.CRUSHER_JAW;
+    }
+
+    private static boolean isConveyorLineRole(MultiblockPartRole role) {
+        return role == MultiblockPartRole.ROLLER_BED || role == MultiblockPartRole.DRUM_RING;
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return switch (state.getValue(ROLE)) {
             case ROLLER_BED -> SHAPE_ROLLER;
+            case DRUM_RING -> (state.getValue(FACING).getAxis() == Direction.Axis.Z)
+                    ? SHAPE_ROLLING_TUNNEL_X
+                    : SHAPE_ROLLING_TUNNEL_Z;
+            case CRUSHER_JAW -> SHAPE_PRESS_PILLAR_BASE;
             case PRESS_PILLAR -> SHAPE_PILLAR;
             case PRESS_HEAD -> SHAPE_PRESS_HEAD;
             case CONVERTER_MOUTH -> SHAPE_MOUTH;
             default -> Shapes.block();
         };
+    }
+
+    @Override
+    protected VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (isOpenIndustrialPart(state.getValue(ROLE))) {
+            return Shapes.empty();
+        }
+        return super.getVisualShape(state, level, pos, context);
+    }
+
+    @Override
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        if (isOpenIndustrialPart(state.getValue(ROLE))) {
+            return 1.0F;
+        }
+        return super.getShadeBrightness(state, level, pos);
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        if (isOpenIndustrialPart(state.getValue(ROLE))) {
+            return true;
+        }
+        return super.propagatesSkylightDown(state, level, pos);
+    }
+
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+        MultiblockPartRole role = state.getValue(ROLE);
+        if (role == MultiblockPartRole.SCAFFOLD_BASE
+                && direction.getAxis().isHorizontal()
+                && SteelScaffoldingBlock.isScaffoldingLike(adjacentState)) {
+            return true;
+        }
+        if (isConveyorLineRole(role)
+                && adjacentState.is(this)
+                && isConveyorLineRole(adjacentState.getValue(ROLE))) {
+            Direction facing = state.getValue(FACING);
+            if (adjacentState.getValue(FACING) == facing
+                    && (direction == facing.getClockWise() || direction == facing.getCounterClockWise())) {
+                return true;
+            }
+        }
+        return super.skipRendering(state, adjacentState, direction);
     }
 
     @Override
@@ -185,8 +260,8 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
                     pos.getY() + 0.95,
                     cz + (random.nextDouble() - 0.5) * 0.6,
                     0, 0.08, 0);
-        } else if (role == MultiblockPartRole.HOPPER_TOP && random.nextFloat() < 0.2F) {
-            level.addParticle(ParticleTypes.SMOKE, cx, pos.getY() + 1.02, cz, 0, 0.02, 0);
+        } else if ((role == MultiblockPartRole.HOPPER_TOP || role == MultiblockPartRole.CRUSHER_JAW) && random.nextFloat() < 0.25F) {
+            level.addParticle(ParticleTypes.SMOKE, cx, pos.getY() + (role == MultiblockPartRole.CRUSHER_JAW ? 0.65 : 1.02), cz, 0, 0.025, 0);
         }
     }
 }

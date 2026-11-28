@@ -1,2 +1,1 @@
-{ "parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout",
-  "textures": { "all": "realindustry:block/steel_scaffolding" } }
+{ "parent": "realindustry:block/steel_scaffolding" }

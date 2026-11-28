@@ -495,7 +495,9 @@ public class RealIndustry {
                     if (ctrlPos != null && partBe.getLevel() != null
                             && partBe.getLevel().getBlockEntity(ctrlPos) instanceof df.multiblock.IndustrialMachineBlockEntity machine) {
                         var role = partBe.getBlockState().getValue(df.multiblock.MultiblockPartBlock.ROLE);
-                        net.minecraft.core.Direction effective = (role == df.multiblock.MultiblockPartRole.HOPPER_TOP)
+                        net.minecraft.core.Direction effective = (role == df.multiblock.MultiblockPartRole.HOPPER_TOP
+                                || role == df.multiblock.MultiblockPartRole.HOPPER_CORNER
+                                || role == df.multiblock.MultiblockPartRole.CRUSHER_JAW)
                                 ? net.minecraft.core.Direction.UP
                                 : (side != null ? side : net.minecraft.core.Direction.NORTH);
                         return new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(machine, effective);
