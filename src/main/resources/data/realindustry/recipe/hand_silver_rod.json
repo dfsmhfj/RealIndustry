@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "realindustry:silver_plate" },
+    { "tag": "c:tools/hammer" }
+  ],
+  "result": { "id": "realindustry:silver_rod", "count": 1 }
+}

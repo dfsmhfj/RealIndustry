@@ -123,13 +123,19 @@ public class IndustrialPipeBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        VoxelShape shape = state.getValue(JUNCTION) ? CORE_JUNCTION : CORE;
-        if (state.getValue(NORTH)) shape = Shapes.or(shape, ARM_NORTH);
-        if (state.getValue(SOUTH)) shape = Shapes.or(shape, ARM_SOUTH);
-        if (state.getValue(WEST)) shape = Shapes.or(shape, ARM_WEST);
-        if (state.getValue(EAST)) shape = Shapes.or(shape, ARM_EAST);
-        if (state.getValue(UP)) shape = Shapes.or(shape, ARM_UP);
-        if (state.getValue(DOWN)) shape = Shapes.or(shape, ARM_DOWN);
+        boolean n = state.getValue(NORTH), s = state.getValue(SOUTH);
+        boolean e = state.getValue(EAST), w = state.getValue(WEST);
+        boolean u = state.getValue(UP), d = state.getValue(DOWN);
+        int count = (n ? 1 : 0) + (s ? 1 : 0) + (e ? 1 : 0) + (w ? 1 : 0) + (u ? 1 : 0) + (d ? 1 : 0);
+        boolean straight = (count == 2) && ((n && s) || (e && w) || (u && d));
+        boolean hasFlange = state.getValue(JUNCTION) || !straight;
+        VoxelShape shape = hasFlange ? CORE_JUNCTION : CORE;
+        if (n) shape = Shapes.or(shape, ARM_NORTH);
+        if (s) shape = Shapes.or(shape, ARM_SOUTH);
+        if (w) shape = Shapes.or(shape, ARM_WEST);
+        if (e) shape = Shapes.or(shape, ARM_EAST);
+        if (u) shape = Shapes.or(shape, ARM_UP);
+        if (d) shape = Shapes.or(shape, ARM_DOWN);
         return shape;
     }
 }

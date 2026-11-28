@@ -89,6 +89,86 @@ public final class ModBlocks {
                     .strength(4.0f, 3.0f)
                     .requiresCorrectToolForDrops()));
 
+    public static final DeferredBlock<Block> GALENA_ORE = registerWithItem("galena_ore",
+            () -> new DropExperienceBlock(UniformInt.of(0, 2), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(3.0f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> DEEPSLATE_GALENA_ORE = registerWithItem("deepslate_galena_ore",
+            () -> new DropExperienceBlock(UniformInt.of(0, 2), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(4.5f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> BAUXITE_ORE = registerWithItem("bauxite_ore",
+            () -> new DropExperienceBlock(UniformInt.of(0, 2), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(2.8f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> DEEPSLATE_BAUXITE_ORE = registerWithItem("deepslate_bauxite_ore",
+            () -> new DropExperienceBlock(UniformInt.of(0, 2), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(4.2f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> SILVER_ORE = registerWithItem("silver_ore",
+            () -> new DropExperienceBlock(UniformInt.of(1, 3), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(3.2f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> DEEPSLATE_SILVER_ORE = registerWithItem("deepslate_silver_ore",
+            () -> new DropExperienceBlock(UniformInt.of(1, 3), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(4.8f, 3.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> TITANIUM_ORE = registerWithItem("titanium_ore",
+            () -> new DropExperienceBlock(UniformInt.of(2, 4), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(4.0f, 4.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> DEEPSLATE_TITANIUM_ORE = registerWithItem("deepslate_titanium_ore",
+            () -> new DropExperienceBlock(UniformInt.of(2, 4), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(5.5f, 4.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> PLATINUM_ORE = registerWithItem("platinum_ore",
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(4.5f, 5.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> DEEPSLATE_PLATINUM_ORE = registerWithItem("deepslate_platinum_ore",
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.DEEPSLATE)
+                    .strength(6.0f, 5.0f)
+                    .requiresCorrectToolForDrops()));
+
     // === 2. 金属储藏方块 ===
     public static final DeferredBlock<Block> TIN_BLOCK = registerWithItem("tin_block",
             () -> new Block(BlockBehaviour.Properties.of()

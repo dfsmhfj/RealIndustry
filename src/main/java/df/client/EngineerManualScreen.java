@@ -154,18 +154,18 @@ public class EngineerManualScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
-
-        // 工业深钢外框与浅灰工程图底板
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // MC 1.21：先让父类完成全屏背景模糊与暗幕，再在其上绘制清晰锐利的指南底板与标题栏
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(panelLeft - 2, panelTop - 2, panelLeft + PANEL_W + 2, panelTop + PANEL_H + 2, 0xFF1F242B);
         graphics.fill(panelLeft, panelTop, panelLeft + PANEL_W, panelTop + PANEL_H, 0xFF2D333B);
         graphics.fill(panelLeft + 112, panelTop + 20, panelLeft + PANEL_W - 8, panelTop + PANEL_H - 8, 0xFF22272E);
-
-        // 顶部标题栏
         graphics.drawString(this.font, Component.translatable("item.realindustry.engineer_manual"),
                 panelLeft + 10, panelTop + 7, 0xFFF0B429, false);
+    }
 
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
 
         // 选中高亮指示条

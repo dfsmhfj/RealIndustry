@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": { "item": "realindustry:raw_lead" },
+  "result": { "id": "realindustry:lead_ingot" },
+  "experience": 0.70,
+  "cookingtime": 200
+}

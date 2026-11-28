@@ -33,6 +33,11 @@ public final class ModMaterials {
 
     // === 1. 地表刚需原矿产物 ===
     public static final DeferredItem<Item> RAW_TIN = simple("raw_tin");
+    public static final DeferredItem<Item> RAW_LEAD = simple("raw_lead");
+    public static final DeferredItem<Item> RAW_TITANIUM = simple("raw_titanium");
+    public static final DeferredItem<Item> RAW_PLATINUM = simple("raw_platinum");
+    public static final DeferredItem<Item> RAW_SILVER = simple("raw_silver");
+    public static final DeferredItem<Item> RAW_ALUMINUM = simple("raw_aluminum");
     public static final DeferredItem<Item> GYPSUM = simple("gypsum");
 
     // === 2. 颚式破碎机粗碎产物 ===
@@ -48,6 +53,11 @@ public final class ModMaterials {
     public static final DeferredItem<Item> GOLD_DUST = simple("gold_dust");
     public static final DeferredItem<Item> TIN_DUST = simple("tin_dust");
     public static final DeferredItem<Item> BRONZE_DUST = simple("bronze_dust");
+    public static final DeferredItem<Item> LEAD_DUST = simple("lead_dust");
+    public static final DeferredItem<Item> TITANIUM_DUST = simple("titanium_dust");
+    public static final DeferredItem<Item> PLATINUM_DUST = simple("platinum_dust");
+    public static final DeferredItem<Item> SILVER_DUST = simple("silver_dust");
+    public static final DeferredItem<Item> ALUMINUM_DUST = simple("aluminum_dust");
     public static final DeferredItem<Item> SULFUR = simple("sulfur");
     public static final DeferredItem<Item> GYPSUM_DUST = simple("gypsum_dust");
     public static final DeferredItem<Item> COAL_DUST = fuel("coal_dust", 2400);
@@ -62,6 +72,11 @@ public final class ModMaterials {
     // === 5. 冶金金属锭、熔剂与矿渣 ===
     public static final DeferredItem<Item> TIN_INGOT = simple("tin_ingot");
     public static final DeferredItem<Item> BRONZE_INGOT = simple("bronze_ingot");
+    public static final DeferredItem<Item> LEAD_INGOT = simple("lead_ingot");
+    public static final DeferredItem<Item> TITANIUM_INGOT = simple("titanium_ingot");
+    public static final DeferredItem<Item> PLATINUM_INGOT = simple("platinum_ingot");
+    public static final DeferredItem<Item> SILVER_INGOT = simple("silver_ingot");
+    public static final DeferredItem<Item> ALUMINUM_INGOT = simple("aluminum_ingot");
     public static final DeferredItem<Item> BLAST_FURNACE_SLAG = simple("blast_furnace_slag");
     public static final DeferredItem<Item> QUICKLIME = simple("quicklime");
 
@@ -75,10 +90,20 @@ public final class ModMaterials {
     public static final DeferredItem<Item> COPPER_PLATE = simple("copper_plate");
     public static final DeferredItem<Item> BRONZE_PLATE = simple("bronze_plate");
     public static final DeferredItem<Item> STEEL_PLATE = simple("steel_plate");
+    public static final DeferredItem<Item> LEAD_PLATE = simple("lead_plate");
+    public static final DeferredItem<Item> TITANIUM_PLATE = simple("titanium_plate");
+    public static final DeferredItem<Item> PLATINUM_PLATE = simple("platinum_plate");
+    public static final DeferredItem<Item> SILVER_PLATE = simple("silver_plate");
+    public static final DeferredItem<Item> ALUMINUM_PLATE = simple("aluminum_plate");
 
     public static final DeferredItem<Item> IRON_ROD = simple("iron_rod");
     public static final DeferredItem<Item> BRONZE_ROD = simple("bronze_rod");
     public static final DeferredItem<Item> STEEL_ROD = simple("steel_rod");
+    public static final DeferredItem<Item> LEAD_ROD = simple("lead_rod");
+    public static final DeferredItem<Item> TITANIUM_ROD = simple("titanium_rod");
+    public static final DeferredItem<Item> PLATINUM_ROD = simple("platinum_rod");
+    public static final DeferredItem<Item> SILVER_ROD = simple("silver_rod");
+    public static final DeferredItem<Item> ALUMINUM_ROD = simple("aluminum_rod");
 
     public static final DeferredItem<Item> COPPER_WIRE = simple("copper_wire");
     public static final DeferredItem<Item> STEEL_WIRE = simple("steel_wire");
@@ -86,6 +111,11 @@ public final class ModMaterials {
     public static final DeferredItem<Item> IRON_GEAR = simple("iron_gear");
     public static final DeferredItem<Item> BRONZE_GEAR = simple("bronze_gear");
     public static final DeferredItem<Item> STEEL_GEAR = simple("steel_gear");
+    public static final DeferredItem<Item> LEAD_GEAR = simple("lead_gear");
+    public static final DeferredItem<Item> TITANIUM_GEAR = simple("titanium_gear");
+    public static final DeferredItem<Item> PLATINUM_GEAR = simple("platinum_gear");
+    public static final DeferredItem<Item> SILVER_GEAR = simple("silver_gear");
+    public static final DeferredItem<Item> ALUMINUM_GEAR = simple("aluminum_gear");
 
     private static DeferredItem<Item> mold(String name) {
         return RealIndustry.ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(1)) {

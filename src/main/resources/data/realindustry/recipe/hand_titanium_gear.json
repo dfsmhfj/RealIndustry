@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "PRP",
+    "HP "
+  ],
+  "key": {
+    "P": { "item": "realindustry:titanium_plate" },
+    "R": { "item": "realindustry:titanium_rod" },
+    "H": { "tag": "c:tools/hammer" }
+  },
+  "result": { "id": "realindustry:titanium_gear", "count": 1 }
+}

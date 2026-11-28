@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "realindustry:lead_plate" },
+    { "tag": "c:tools/hammer" }
+  ],
+  "result": { "id": "realindustry:lead_rod", "count": 1 }
+}

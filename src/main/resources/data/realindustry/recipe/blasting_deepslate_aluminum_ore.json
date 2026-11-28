@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": { "item": "realindustry:deepslate_bauxite_ore" },
+  "result": { "id": "realindustry:aluminum_ingot" },
+  "experience": 0.70,
+  "cookingtime": 100
+}

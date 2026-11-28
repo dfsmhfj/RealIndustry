@@ -1,13 +1,36 @@
 {
   "parent": "minecraft:block/block",
-  "textures": { "pipe": "realindustry:block/steel_pipe", "particle": "realindustry:block/steel_pipe" },
+  "textures": { "pipe": "realindustry:block/steel_pipe", "flange": "realindustry:block/steel_pipe_flange", "particle": "realindustry:block/steel_pipe" },
   "elements": [
     {
-      "from": [5, 1, 5], "to": [11, 15, 11],
+      "from": [5, 2, 5], "to": [11, 14, 11],
       "faces": {
-        "north": { "texture": "#pipe" }, "south": { "texture": "#pipe" },
-        "west":  { "texture": "#pipe" }, "east":  { "texture": "#pipe" },
-        "up":    { "texture": "#pipe" }, "down":  { "texture": "#pipe" }
+        "north": { "texture": "#pipe", "uv": [0, 2, 16, 14] },
+        "south": { "texture": "#pipe", "uv": [0, 2, 16, 14] },
+        "west":  { "texture": "#pipe", "uv": [0, 2, 16, 14] },
+        "east":  { "texture": "#pipe", "uv": [0, 2, 16, 14] }
+      }
+    },
+    {
+      "from": [3.5, 1, 3.5], "to": [12.5, 2.5, 12.5],
+      "faces": {
+        "north": { "texture": "#flange", "uv": [0, 0, 16, 3] },
+        "south": { "texture": "#flange", "uv": [0, 0, 16, 3] },
+        "west":  { "texture": "#flange", "uv": [0, 0, 16, 3] },
+        "east":  { "texture": "#flange", "uv": [0, 0, 16, 3] },
+        "up":    { "texture": "#flange", "uv": [0, 0, 16, 16] },
+        "down":  { "texture": "#flange", "uv": [0, 0, 16, 16] }
+      }
+    },
+    {
+      "from": [3.5, 13.5, 3.5], "to": [12.5, 15, 12.5],
+      "faces": {
+        "north": { "texture": "#flange", "uv": [0, 0, 16, 3] },
+        "south": { "texture": "#flange", "uv": [0, 0, 16, 3] },
+        "west":  { "texture": "#flange", "uv": [0, 0, 16, 3] },
+        "east":  { "texture": "#flange", "uv": [0, 0, 16, 3] },
+        "up":    { "texture": "#flange", "uv": [0, 0, 16, 16] },
+        "down":  { "texture": "#flange", "uv": [0, 0, 16, 16] }
       }
     }
   ]

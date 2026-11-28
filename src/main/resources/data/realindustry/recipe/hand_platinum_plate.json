@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "realindustry:platinum_ingot" },
+    { "item": "realindustry:platinum_ingot" },
+    { "tag": "c:tools/hammer" }
+  ],
+  "result": { "id": "realindustry:platinum_plate", "count": 1 }
+}

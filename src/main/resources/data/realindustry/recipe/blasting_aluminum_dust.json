@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": { "item": "realindustry:aluminum_dust" },
+  "result": { "id": "realindustry:aluminum_ingot" },
+  "experience": 0.56,
+  "cookingtime": 70
+}

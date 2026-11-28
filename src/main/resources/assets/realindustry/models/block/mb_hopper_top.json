@@ -1,5 +1,5 @@
 {
-  "textures": { "s": "realindustry:block/steel_sheetmetal", "d": "realindustry:block/heavy_engineering_block", "particle": "realindustry:block/steel_sheetmetal" },
+  "textures": { "s": "realindustry:block/steel_sheetmetal", "d": "realindustry:block/mb_converter_shell", "particle": "realindustry:block/steel_sheetmetal" },
   "elements": [
     { "from": [3, 0, 3], "to": [13, 6, 13], "faces": { "north":{"texture":"#d"},"south":{"texture":"#d"},"west":{"texture":"#d"},"east":{"texture":"#d"},"up":{"texture":"#d"},"down":{"texture":"#d"} } },
     { "from": [1, 6, 1], "to": [15, 11, 15], "faces": { "north":{"texture":"#s"},"south":{"texture":"#s"},"west":{"texture":"#s"},"east":{"texture":"#s"},"up":{"texture":"#d"},"down":{"texture":"#s"} } },

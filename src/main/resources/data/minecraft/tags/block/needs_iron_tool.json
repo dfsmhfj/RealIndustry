@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "realindustry:silver_ore",
+    "realindustry:deepslate_silver_ore",
+    "realindustry:titanium_ore",
+    "realindustry:deepslate_titanium_ore",
+    "realindustry:platinum_ore",
+    "realindustry:deepslate_platinum_ore"
+  ]
+}

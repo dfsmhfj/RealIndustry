@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": { "item": "realindustry:bauxite_ore" },
+  "result": { "id": "realindustry:aluminum_ingot" },
+  "experience": 0.70,
+  "cookingtime": 200
+}

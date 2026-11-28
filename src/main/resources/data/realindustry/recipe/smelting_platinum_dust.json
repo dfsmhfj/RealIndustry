@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": { "item": "realindustry:platinum_dust" },
+  "result": { "id": "realindustry:platinum_ingot" },
+  "experience": 0.96,
+  "cookingtime": 180
+}

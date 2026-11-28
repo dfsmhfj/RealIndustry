@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "realindustry:titanium_ingot" },
+    { "item": "realindustry:titanium_ingot" },
+    { "tag": "c:tools/hammer" }
+  ],
+  "result": { "id": "realindustry:titanium_plate", "count": 1 }
+}

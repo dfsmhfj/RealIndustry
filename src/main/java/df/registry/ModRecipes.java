@@ -214,6 +214,22 @@ public final class ModRecipes {
                 new ItemStack(ModMaterials.GYPSUM.get(), 4), 45));
         crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.GYPSUM.get()), 1,
                 new ItemStack(ModMaterials.GYPSUM_DUST.get(), 2), 40));
+        // 铅、钛、铂、银、铝：矿石/粗矿直接粉碎 1->2 增产，金属锭 1->1 磨粉
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.RAW_LEAD.get(), ModBlocks.GALENA_ORE.get(), ModBlocks.DEEPSLATE_GALENA_ORE.get()), 1,
+                new ItemStack(ModMaterials.LEAD_DUST.get(), 2), 65));
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.RAW_ALUMINUM.get(), ModBlocks.BAUXITE_ORE.get(), ModBlocks.DEEPSLATE_BAUXITE_ORE.get()), 1,
+                new ItemStack(ModMaterials.ALUMINUM_DUST.get(), 2), 65));
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.RAW_SILVER.get(), ModBlocks.SILVER_ORE.get(), ModBlocks.DEEPSLATE_SILVER_ORE.get()), 1,
+                new ItemStack(ModMaterials.SILVER_DUST.get(), 2), 70));
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.RAW_TITANIUM.get(), ModBlocks.TITANIUM_ORE.get(), ModBlocks.DEEPSLATE_TITANIUM_ORE.get()), 1,
+                new ItemStack(ModMaterials.TITANIUM_DUST.get(), 2), 80));
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.RAW_PLATINUM.get(), ModBlocks.PLATINUM_ORE.get(), ModBlocks.DEEPSLATE_PLATINUM_ORE.get()), 1,
+                new ItemStack(ModMaterials.PLATINUM_DUST.get(), 2), 85));
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.LEAD_INGOT.get()), 1, new ItemStack(ModMaterials.LEAD_DUST.get(), 1), 45));
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.ALUMINUM_INGOT.get()), 1, new ItemStack(ModMaterials.ALUMINUM_DUST.get(), 1), 45));
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.SILVER_INGOT.get()), 1, new ItemStack(ModMaterials.SILVER_DUST.get(), 1), 50));
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.TITANIUM_INGOT.get()), 1, new ItemStack(ModMaterials.TITANIUM_DUST.get(), 1), 55));
+        crusher.add(MachineRecipe.simple(Ingredient.of(ModMaterials.PLATINUM_INGOT.get()), 1, new ItemStack(ModMaterials.PLATINUM_DUST.get(), 1), 60));
         // COKE_COAL 务必放在 ItemTags.COALS 之前，以免标签覆盖造成歧义
         crusher.add(MachineRecipe.simple(Ingredient.of(RealIndustry.COKE_COAL.get()), 1,
                 new ItemStack(ModMaterials.COKE_DUST.get(), 1), 45));
@@ -287,10 +303,20 @@ public final class ModRecipes {
         rolling.add(MachineRecipe.simple(Ingredient.of(Items.COPPER_INGOT), 1, new ItemStack(ModMaterials.COPPER_PLATE.get(), 1), 40));
         rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.BRONZE_INGOT.get()), 1, new ItemStack(ModMaterials.BRONZE_PLATE.get(), 1), 45));
         rolling.add(MachineRecipe.simple(Ingredient.of(RealIndustry.STEEL_INGOT.get()), 1, new ItemStack(ModMaterials.STEEL_PLATE.get(), 1), 50));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.LEAD_INGOT.get()), 1, new ItemStack(ModMaterials.LEAD_PLATE.get(), 1), 40));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.ALUMINUM_INGOT.get()), 1, new ItemStack(ModMaterials.ALUMINUM_PLATE.get(), 1), 40));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.SILVER_INGOT.get()), 1, new ItemStack(ModMaterials.SILVER_PLATE.get(), 1), 45));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.TITANIUM_INGOT.get()), 1, new ItemStack(ModMaterials.TITANIUM_PLATE.get(), 1), 55));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.PLATINUM_INGOT.get()), 1, new ItemStack(ModMaterials.PLATINUM_PLATE.get(), 1), 55));
         // 金属板 -> 金属杆 / 铜线（1 板 -> 2 杆/线，无歧义全自动！）
         rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.IRON_PLATE.get()), 1, new ItemStack(ModMaterials.IRON_ROD.get(), 2), 40));
         rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.BRONZE_PLATE.get()), 1, new ItemStack(ModMaterials.BRONZE_ROD.get(), 2), 45));
         rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.STEEL_PLATE.get()), 1, new ItemStack(ModMaterials.STEEL_ROD.get(), 2), 50));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.LEAD_PLATE.get()), 1, new ItemStack(ModMaterials.LEAD_ROD.get(), 2), 40));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.ALUMINUM_PLATE.get()), 1, new ItemStack(ModMaterials.ALUMINUM_ROD.get(), 2), 40));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.SILVER_PLATE.get()), 1, new ItemStack(ModMaterials.SILVER_ROD.get(), 2), 45));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.TITANIUM_PLATE.get()), 1, new ItemStack(ModMaterials.TITANIUM_ROD.get(), 2), 55));
+        rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.PLATINUM_PLATE.get()), 1, new ItemStack(ModMaterials.PLATINUM_ROD.get(), 2), 55));
         rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.COPPER_PLATE.get()), 1, new ItemStack(ModMaterials.COPPER_WIRE.get(), 2), 40));
         rolling.add(MachineRecipe.simple(Ingredient.of(ModMaterials.STEEL_ROD.get()), 1, new ItemStack(ModMaterials.STEEL_WIRE.get(), 2), 45));
 
@@ -311,6 +337,21 @@ public final class ModRecipes {
         press.add(MachineRecipe.press(ModMaterials.MOLD_PLATE.get(),
                 List.of(new InputSpec(Ingredient.of(RealIndustry.STEEL_INGOT.get()), 1)),
                 new ItemStack(ModMaterials.STEEL_PLATE.get(), 1), 40));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_PLATE.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.LEAD_INGOT.get()), 1)),
+                new ItemStack(ModMaterials.LEAD_PLATE.get(), 1), 30));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_PLATE.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.ALUMINUM_INGOT.get()), 1)),
+                new ItemStack(ModMaterials.ALUMINUM_PLATE.get(), 1), 30));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_PLATE.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.SILVER_INGOT.get()), 1)),
+                new ItemStack(ModMaterials.SILVER_PLATE.get(), 1), 35));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_PLATE.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.TITANIUM_INGOT.get()), 1)),
+                new ItemStack(ModMaterials.TITANIUM_PLATE.get(), 1), 45));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_PLATE.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.PLATINUM_INGOT.get()), 1)),
+                new ItemStack(ModMaterials.PLATINUM_PLATE.get(), 1), 45));
         // 5b. 齿轮模（2 板 -> 1 齿轮，省料高效！）
         press.add(MachineRecipe.press(ModMaterials.MOLD_GEAR.get(),
                 List.of(new InputSpec(Ingredient.of(ModMaterials.IRON_PLATE.get()), 2)),
@@ -321,6 +362,21 @@ public final class ModRecipes {
         press.add(MachineRecipe.press(ModMaterials.MOLD_GEAR.get(),
                 List.of(new InputSpec(Ingredient.of(ModMaterials.STEEL_PLATE.get()), 2)),
                 new ItemStack(ModMaterials.STEEL_GEAR.get(), 1), 55));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_GEAR.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.LEAD_PLATE.get()), 2)),
+                new ItemStack(ModMaterials.LEAD_GEAR.get(), 1), 45));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_GEAR.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.ALUMINUM_PLATE.get()), 2)),
+                new ItemStack(ModMaterials.ALUMINUM_GEAR.get(), 1), 45));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_GEAR.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.SILVER_PLATE.get()), 2)),
+                new ItemStack(ModMaterials.SILVER_GEAR.get(), 1), 50));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_GEAR.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.TITANIUM_PLATE.get()), 2)),
+                new ItemStack(ModMaterials.TITANIUM_GEAR.get(), 1), 60));
+        press.add(MachineRecipe.press(ModMaterials.MOLD_GEAR.get(),
+                List.of(new InputSpec(Ingredient.of(ModMaterials.PLATINUM_PLATE.get()), 2)),
+                new ItemStack(ModMaterials.PLATINUM_GEAR.get(), 1), 60));
         // 5c. 管材模（1 板 -> 2 截 3D 自动连接金属管道！）
         press.add(MachineRecipe.press(ModMaterials.MOLD_PIPE.get(),
                 List.of(new InputSpec(Ingredient.of(ModMaterials.IRON_PLATE.get()), 1)),

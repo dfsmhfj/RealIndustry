@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": { "item": "realindustry:titanium_ore" },
+  "result": { "id": "realindustry:titanium_ingot" },
+  "experience": 1.00,
+  "cookingtime": 120
+}

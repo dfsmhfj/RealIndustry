@@ -5,7 +5,12 @@
     "realindustry:limestone_layer",
     "realindustry:gypsum_vein",
     "realindustry:tin_ore",
-    "realindustry:sulfur_ore"
+    "realindustry:sulfur_ore",
+    "realindustry:bauxite_ore",
+    "realindustry:galena_ore",
+    "realindustry:silver_ore",
+    "realindustry:titanium_ore",
+    "realindustry:platinum_ore"
   ],
   "step": "underground_ores"
 }

@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-    "top": "realindustry:block/heavy_engineering_block",
+    "top": "realindustry:block/mb_converter_shell",
     "front": "realindustry:block/bof_converter_front_lit",
-    "side": "realindustry:block/heavy_engineering_block"
+    "side": "realindustry:block/mb_converter_shell"
   }
 }

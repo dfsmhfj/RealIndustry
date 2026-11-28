@@ -1,7 +1,77 @@
 {
   "multipart": [
-    { "when": { "junction": "false" }, "apply": { "model": "realindustry:block/bronze_pipe_core" } },
-    { "when": { "junction": "true" },  "apply": { "model": "realindustry:block/bronze_pipe_junction" } },
+    {
+      "when": {
+        "OR": [
+          { "junction": "true" },
+          { "north": "false", "south": "false", "east": "false", "west": "false", "up": "false", "down": "false" },
+          { "north": "true", "east": "true" },
+          { "north": "true", "west": "true" },
+          { "north": "true", "up": "true" },
+          { "north": "true", "down": "true" },
+          { "south": "true", "east": "true" },
+          { "south": "true", "west": "true" },
+          { "south": "true", "up": "true" },
+          { "south": "true", "down": "true" },
+          { "east": "true",  "up": "true" },
+          { "east": "true",  "down": "true" },
+          { "west": "true",  "up": "true" },
+          { "west": "true",  "down": "true" }
+        ]
+      },
+      "apply": { "model": "realindustry:block/bronze_pipe_junction" }
+    },
+    {
+      "when": {
+        "OR": [
+          { "junction": "false", "east": "true", "north": "false", "south": "false", "up": "false", "down": "false" },
+          { "junction": "false", "west": "true", "north": "false", "south": "false", "up": "false", "down": "false" }
+        ]
+      },
+      "apply": { "model": "realindustry:block/bronze_pipe_core", "y": 90 }
+    },
+    {
+      "when": {
+        "OR": [
+          { "junction": "false", "up": "true",   "north": "false", "south": "false", "east": "false", "west": "false" },
+          { "junction": "false", "down": "true", "north": "false", "south": "false", "east": "false", "west": "false" }
+        ]
+      },
+      "apply": { "model": "realindustry:block/bronze_pipe_core", "x": 90 }
+    },
+    {
+      "when": {
+        "OR": [
+          { "junction": "false", "north": "true", "east": "false", "west": "false", "up": "false", "down": "false" },
+          { "junction": "false", "south": "true", "east": "false", "west": "false", "up": "false", "down": "false" }
+        ]
+      },
+      "apply": { "model": "realindustry:block/bronze_pipe_core" }
+    },
+    {
+      "when": { "junction": "false", "south": "true", "north": "false", "east": "false", "west": "false", "up": "false", "down": "false" },
+      "apply": { "model": "realindustry:block/bronze_pipe_end_flange" }
+    },
+    {
+      "when": { "junction": "false", "west": "true", "north": "false", "south": "false", "east": "false", "up": "false", "down": "false" },
+      "apply": { "model": "realindustry:block/bronze_pipe_end_flange", "y": 90 }
+    },
+    {
+      "when": { "junction": "false", "north": "true", "south": "false", "east": "false", "west": "false", "up": "false", "down": "false" },
+      "apply": { "model": "realindustry:block/bronze_pipe_end_flange", "y": 180 }
+    },
+    {
+      "when": { "junction": "false", "east": "true", "north": "false", "south": "false", "west": "false", "up": "false", "down": "false" },
+      "apply": { "model": "realindustry:block/bronze_pipe_end_flange", "y": 270 }
+    },
+    {
+      "when": { "junction": "false", "down": "true", "north": "false", "south": "false", "east": "false", "west": "false", "up": "false" },
+      "apply": { "model": "realindustry:block/bronze_pipe_end_flange", "x": 270 }
+    },
+    {
+      "when": { "junction": "false", "up": "true", "north": "false", "south": "false", "east": "false", "west": "false", "down": "false" },
+      "apply": { "model": "realindustry:block/bronze_pipe_end_flange", "x": 90 }
+    },
     { "when": { "north": "true" }, "apply": { "model": "realindustry:block/bronze_pipe_arm" } },
     { "when": { "east":  "true" }, "apply": { "model": "realindustry:block/bronze_pipe_arm", "y": 90 } },
     { "when": { "south": "true" }, "apply": { "model": "realindustry:block/bronze_pipe_arm", "y": 180 } },

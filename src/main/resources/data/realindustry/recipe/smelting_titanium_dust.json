@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": { "item": "realindustry:titanium_dust" },
+  "result": { "id": "realindustry:titanium_ingot" },
+  "experience": 0.80,
+  "cookingtime": 180
+}

@@ -20,7 +20,10 @@ public enum MultiblockPartRole implements StringRepresentable {
     PRESS_PILLAR("press_pillar"),
     PRESS_HEAD("press_head"),
     CONVERTER_MOUTH("converter_mouth"),
-    KILN_BURNER("kiln_burner");
+    KILN_BURNER("kiln_burner"),
+    CONVERTER_SHELL("converter_shell"),
+    PRESS_CASING("press_casing"),
+    WASHER_CASING("washer_casing");
 
     private final String serializedName;
 

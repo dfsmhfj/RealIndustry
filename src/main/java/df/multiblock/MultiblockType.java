@@ -247,11 +247,13 @@ public enum MultiblockType {
             }
             case ORE_WASHER -> {
                 if (ry == 2) yield MultiblockPartRole.WATER_BASIN;
+                if (c == 'M' || c == 'L') yield MultiblockPartRole.WASHER_CASING;
                 yield defaultRoleForChar(c);
             }
             case BOF_CONVERTER -> {
                 if (ry == 3) yield MultiblockPartRole.CONVERTER_MOUTH;
                 if (ry == 1 && c == 'F') yield MultiblockPartRole.KILN_BURNER;
+                if (c == 'M' || c == 'H') yield MultiblockPartRole.CONVERTER_SHELL;
                 yield defaultRoleForChar(c);
             }
             case ROLLING_MILL -> {
@@ -263,7 +265,7 @@ public enum MultiblockType {
             case HYDRAULIC_PRESS -> {
                 if ((ry == 1 || ry == 2) && rz == 1 && (rx == 0 || rx == 2)) yield MultiblockPartRole.PRESS_PILLAR;
                 if (ry == 2 && rx == 1 && rz == 1) yield MultiblockPartRole.PRESS_HEAD;
-                if (ry == 3) yield MultiblockPartRole.HEAVY_FRAME;
+                if (c == 'H' || c == 'M') yield MultiblockPartRole.PRESS_CASING;
                 yield defaultRoleForChar(c);
             }
         };

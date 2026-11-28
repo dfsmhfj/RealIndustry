@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "PRP",
+    "HP "
+  ],
+  "key": {
+    "P": { "item": "realindustry:platinum_plate" },
+    "R": { "item": "realindustry:platinum_rod" },
+    "H": { "tag": "c:tools/hammer" }
+  },
+  "result": { "id": "realindustry:platinum_gear", "count": 1 }
+}
