@@ -1,0 +1,8 @@
+{
+  "parent": "realindustry:block/mb_port_template",
+  "textures": {
+    "side": "realindustry:block/mb_washer_casing",
+    "end": "realindustry:block/mb_washer_casing",
+    "overlay": "realindustry:block/port_overlay_item_output"
+  }
+}

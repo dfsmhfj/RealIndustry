@@ -18,6 +18,7 @@ public class BlastFurnaceScreen extends AbstractContainerScreen<BlastFurnaceMenu
 
     private static final int COL_TITLE = 0xFFFFD8A8;
     private static final int COL_INV_LABEL = 0xFF9AA5B5;
+    private final PortConfigPanel portPanel = new PortConfigPanel();
 
     public BlastFurnaceScreen(BlastFurnaceMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -43,6 +44,24 @@ public class BlastFurnaceScreen extends AbstractContainerScreen<BlastFurnaceMenu
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
+        this.portPanel.renderTooltip(graphics, this.font, this.leftPos, this.topPos, this.menu, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (this.minecraft != null && this.portPanel.mouseClicked(
+                this.minecraft, this.menu, this.leftPos, this.topPos, mouseX, mouseY, button)) {
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
+        if (this.portPanel.isPointInside(guiLeft, guiTop, mouseX, mouseY)) {
+            return false;
+        }
+        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, mouseButton);
     }
 
     @Override
@@ -62,5 +81,8 @@ public class BlastFurnaceScreen extends AbstractContainerScreen<BlastFurnaceMenu
             // 精工熔铁橙金进度箭头（精灵区 176, 16, 24x16）
             graphics.blit(TEXTURE, x + 80, y + 34, 176, 16, progress, 16);
         }
+
+        // 左侧 MEK 风格纯物品接口配置管理面板（无能源项）
+        this.portPanel.render(graphics, this.font, x, y, this.menu, mouseX, mouseY);
     }
 }

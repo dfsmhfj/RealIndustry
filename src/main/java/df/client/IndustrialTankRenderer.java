@@ -14,8 +14,16 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.fluids.FluidStack;
 
-/** 用连续圆柱几何绘制 5×3×3 卧式储罐，避免普通盒体模型产生方罐感。 */
+/**
+ * 5×3×3 卧式工业储罐渲染器（借鉴铁路罐车罐体造型 + 双座落地鞍形工业钢支架）：
+ * - 完整保留 5×3×3 占位尺度与单方块属性（局部范围 X∈[-40,40], Y∈[0,48], Z∈[-24,24]）；
+ * - 保留经典卧罐本体：深炭黑带安全黄腰线的 16 边卧式圆筒、四阶饱满碟形封头、两道紧箍钢带、
+ *   顶部圆柱膨胀圆顶 + 人孔盖与安全阀、顶部检修走台护栏、落地侧壁爬梯、罐侧实时动态液位视镜、
+ *   前后纯色蓝/橙进出口法兰，底部由两座稳固通透的鞍形工业钢支架直接固定于地面。
+ */
 public final class IndustrialTankRenderer implements BlockEntityRenderer<IndustrialTankBlockEntity> {
     private static final ResourceLocation SHELL =
             ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "textures/block/industrial_tank_shell.png");
@@ -30,9 +38,10 @@ public final class IndustrialTankRenderer implements BlockEntityRenderer<Industr
     private static final ResourceLocation OUTPUT =
             ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "textures/block/industrial_tank_output.png");
 
-    private static final int SEGMENTS = 20;
+    private static final int BARREL_SEGMENTS = 16;
+    private static final int DOME_SEGMENTS = 12;
     private static final float CENTER_Y = 24.0F;
-    private static final float RADIUS = 16.0F;
+    private static final float BARREL_R = 14.8F;
 
     public IndustrialTankRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -53,133 +62,261 @@ public final class IndustrialTankRenderer implements BlockEntityRenderer<Industr
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
         PoseStack.Pose transform = pose.last();
 
-        // 顶点缓冲必须按 RenderType 分组：取得新缓冲会提交上一种缓冲，不能提前缓存多个 consumer。
+        // === 1. 主卧式大圆筒罐体（V 半圈镜像使安全黄腰线笔直贯穿前后双腰） ===
         VertexConsumer shell = buffers.getBuffer(RenderType.entityCutoutNoCull(SHELL));
-        cylinder(shell, transform, -28.0F, 28.0F, RADIUS, packedLight, packedOverlay);
+        horizontalBarrel(shell, transform, -28.0F, 28.0F, BARREL_R, packedLight, packedOverlay);
 
-        VertexConsumer support = buffers.getBuffer(RenderType.entityCutoutNoCull(SUPPORT));
-        box(support, transform, -30.0F, 0.0F, -13.0F, -16.0F, 4.0F, 13.0F, packedLight, packedOverlay);
-        box(support, transform, 16.0F, 0.0F, -13.0F, 30.0F, 4.0F, 13.0F, packedLight, packedOverlay);
-        box(support, transform, -27.0F, 4.0F, -6.0F, -19.0F, 8.0F, 6.0F, packedLight, packedOverlay);
-        box(support, transform, 19.0F, 4.0F, -6.0F, 27.0F, 8.0F, 6.0F, packedLight, packedOverlay);
-        box(support, transform, -27.0F, 4.0F, -9.0F, -19.0F, 10.0F, -6.0F, packedLight, packedOverlay);
-        box(support, transform, -27.0F, 4.0F, 6.0F, -19.0F, 10.0F, 9.0F, packedLight, packedOverlay);
-        box(support, transform, 19.0F, 4.0F, -9.0F, 27.0F, 10.0F, -6.0F, packedLight, packedOverlay);
-        box(support, transform, 19.0F, 4.0F, 6.0F, 27.0F, 10.0F, 9.0F, packedLight, packedOverlay);
-        box(support, transform, -27.0F, 4.0F, -12.0F, -19.0F, 11.0F, -9.0F, packedLight, packedOverlay);
-        box(support, transform, -27.0F, 4.0F, 9.0F, -19.0F, 11.0F, 12.0F, packedLight, packedOverlay);
-        box(support, transform, 19.0F, 4.0F, -12.0F, 27.0F, 11.0F, -9.0F, packedLight, packedOverlay);
-        box(support, transform, 19.0F, 4.0F, 9.0F, 27.0F, 11.0F, 12.0F, packedLight, packedOverlay);
-        box(support, transform, -6.0F, 39.0F, -6.0F, 6.0F, 42.0F, 6.0F, packedLight, packedOverlay);
-        box(support, transform, -7.0F, 46.0F, -2.0F, 7.0F, 48.0F, 2.0F, packedLight, packedOverlay);
-
+        // === 2. 两端四阶饱满碟形球冠封头 + 顶部膨胀圆柱穹顶 ===
         VertexConsumer end = buffers.getBuffer(RenderType.entityCutoutNoCull(END));
-        cylinder(end, transform, -32.0F, -28.0F, 14.0F, packedLight, packedOverlay);
-        cylinder(end, transform, -36.0F, -32.0F, 10.0F, packedLight, packedOverlay);
-        cylinder(end, transform, -40.0F, -36.0F, 6.0F, packedLight, packedOverlay);
-        cylinder(end, transform, 28.0F, 32.0F, 14.0F, packedLight, packedOverlay);
-        cylinder(end, transform, 32.0F, 36.0F, 10.0F, packedLight, packedOverlay);
-        cylinder(end, transform, 36.0F, 40.0F, 6.0F, packedLight, packedOverlay);
-        annulus(end, transform, -28.0F, 14.0F, 16.0F, -1, packedLight, packedOverlay);
-        annulus(end, transform, -32.0F, 10.0F, 14.0F, -1, packedLight, packedOverlay);
-        annulus(end, transform, -36.0F, 6.0F, 10.0F, -1, packedLight, packedOverlay);
-        annulus(end, transform, 28.0F, 14.0F, 16.0F, 1, packedLight, packedOverlay);
-        annulus(end, transform, 32.0F, 10.0F, 14.0F, 1, packedLight, packedOverlay);
-        annulus(end, transform, 36.0F, 6.0F, 10.0F, 1, packedLight, packedOverlay);
-        disk(end, transform, -40.0F, 6.0F, -1, packedLight, packedOverlay);
-        disk(end, transform, 40.0F, 6.0F, 1, packedLight, packedOverlay);
+        renderDomedEnd(end, transform, -1, packedLight, packedOverlay);
+        renderDomedEnd(end, transform, 1, packedLight, packedOverlay);
+        verticalCylinder(end, transform, 0.0F, 0.0F, 37.6F, 43.8F, 6.6F, DOME_SEGMENTS, packedLight, packedOverlay);
+        verticalDisk(end, transform, 0.0F, 0.0F, 43.8F, 6.6F, 1, DOME_SEGMENTS, packedLight, packedOverlay);
 
+        // === 3. 两座落地鞍形工业钢支架 + 紧箍钢带 + 底部卸液阀箱 ===
+        VertexConsumer support = buffers.getBuffer(RenderType.entityCutoutNoCull(SUPPORT));
+        for (float cx : new float[]{-21.0F, 21.0F}) {
+            // 左右双锚固地脚板（稳稳贴合地面 Y = 0.0）
+            box(support, transform, cx - 3.8F, 0.0F, -14.5F, cx + 3.8F, 1.8F, -6.8F, packedLight, packedOverlay);
+            box(support, transform, cx - 3.8F, 0.0F, 6.8F, cx + 3.8F, 1.8F, 14.5F, packedLight, packedOverlay);
+            // 左右两根主承重立柱（托住罐腹两侧弧面）
+            box(support, transform, cx - 2.8F, 1.8F, -13.2F, cx + 2.8F, 15.2F, -9.2F, packedLight, packedOverlay);
+            box(support, transform, cx - 2.8F, 1.8F, 9.2F, cx + 2.8F, 15.2F, 13.2F, packedLight, packedOverlay);
+            // 底部防倾拉梁（中间留空保持轻盈通透）
+            box(support, transform, cx - 1.3F, 2.2F, -9.2F, cx + 1.3F, 3.8F, 9.2F, packedLight, packedOverlay);
+            // 上部鞍形托腹横梁与内阶梯弧托
+            box(support, transform, cx - 2.8F, 7.2F, -9.2F, cx + 2.8F, 9.8F, 9.2F, packedLight, packedOverlay);
+            box(support, transform, cx - 2.4F, 9.8F, -11.5F, cx + 2.4F, 12.8F, -7.8F, packedLight, packedOverlay);
+            box(support, transform, cx - 2.4F, 9.8F, 7.8F, cx + 2.4F, 12.8F, 11.5F, packedLight, packedOverlay);
+            // 与支架垂直贯通的环罐紧箍钢带
+            horizontalBarrelStrap(support, transform, cx - 1.1F, cx + 1.1F, BARREL_R + 0.45F, packedLight, packedOverlay);
+        }
+        // 中央底部卸液阀箱与管路过渡颈（接地支墩承托，绝不悬空）
+        box(support, transform, -4.5F, 4.2F, -15.5F, 4.5F, 10.0F, 15.5F, packedLight, packedOverlay);
+        box(support, transform, -3.5F, 0.0F, -3.5F, 3.5F, 4.2F, 3.5F, packedLight, packedOverlay);
+
+        // 罐侧双面液位视镜金属外框（正面 -Z / 背面 +Z）
+        for (float sz : new float[]{-15.25F, 14.55F}) {
+            box(support, transform, 8.5F, 16.0F, sz, 13.5F, 32.0F, sz + 0.7F, packedLight, packedOverlay);
+        }
+
+        // === 4. 顶部人孔盖、安全阀、顶部走台护栏与落地侧壁钢爬梯 ===
         VertexConsumer trim = buffers.getBuffer(RenderType.entityCutoutNoCull(TRIM));
-        box(trim, transform, -5.0F, 42.0F, -5.0F, 5.0F, 46.0F, 5.0F, packedLight, packedOverlay);
-        box(trim, transform, -4.0F, 10.0F, -18.0F, 4.0F, 16.0F, -14.0F, packedLight, packedOverlay);
-        box(trim, transform, -4.0F, 10.0F, 14.0F, 4.0F, 16.0F, 18.0F, packedLight, packedOverlay);
+        verticalCylinder(trim, transform, 0.0F, 0.0F, 43.8F, 44.8F, 7.25F, DOME_SEGMENTS, packedLight, packedOverlay);
+        verticalDisk(trim, transform, 0.0F, 0.0F, 44.8F, 7.25F, 1, DOME_SEGMENTS, packedLight, packedOverlay);
+        box(trim, transform, -4.5F, 44.8F, -1.2F, 4.5F, 46.0F, 1.2F, packedLight, packedOverlay);
+        box(trim, transform, -1.2F, 44.8F, -4.5F, 1.2F, 46.0F, 4.5F, packedLight, packedOverlay);
+        // 高压泄压安全阀立管
+        box(trim, transform, 3.6F, 43.8F, -3.2F, 5.4F, 46.5F, -1.4F, packedLight, packedOverlay);
 
+        // 顶部检修走台板 + 安全护栏（最高 Y = 45.8，紧凑利落）
+        box(trim, transform, -24.0F, 39.0F, -6.2F, -6.5F, 40.0F, 6.2F, packedLight, packedOverlay);
+        box(trim, transform, 6.5F, 39.0F, -6.2F, 24.0F, 40.0F, 6.2F, packedLight, packedOverlay);
+        box(trim, transform, -7.2F, 39.0F, -7.4F, 7.2F, 40.0F, -5.8F, packedLight, packedOverlay);
+        box(trim, transform, -7.2F, 39.0F, 5.8F, 7.2F, 40.0F, 7.4F, packedLight, packedOverlay);
+        for (float rz : new float[]{-6.0F, 5.2F}) {
+            box(trim, transform, -24.0F, 45.0F, rz, 24.0F, 45.8F, rz + 0.8F, packedLight, packedOverlay);
+            box(trim, transform, -24.0F, 42.3F, rz, 24.0F, 43.0F, rz + 0.8F, packedLight, packedOverlay);
+            for (float px : new float[]{-24.0F, -14.0F, -6.8F, 6.0F, 13.2F, 23.2F}) {
+                box(trim, transform, px, 40.0F, rz, px + 0.8F, 45.4F, rz + 0.8F, packedLight, packedOverlay);
+            }
+        }
+        for (float ex : new float[]{-24.0F, 23.2F}) {
+            box(trim, transform, ex, 45.0F, -6.0F, ex + 0.8F, 45.8F, 6.0F, packedLight, packedOverlay);
+        }
+
+        // 正面左侧落地直通罐顶钢爬梯（Y = 0.0..40.0，8 级均匀横档）
+        box(trim, transform, -15.2F, 0.0F, -15.6F, -14.3F, 40.0F, -14.7F, packedLight, packedOverlay);
+        box(trim, transform, -10.8F, 0.0F, -15.6F, -9.9F, 40.0F, -14.7F, packedLight, packedOverlay);
+        for (int rung = 0; rung < 8; rung++) {
+            float ry = 4.0F + rung * 4.5F;
+            box(trim, transform, -14.3F, ry, -15.5F, -10.8F, ry + 0.7F, -14.8F, packedLight, packedOverlay);
+        }
+
+        // === 5. 正面纯色钴蓝进液法兰 & 背面纯色琥珀橙出液法兰 ===
         VertexConsumer input = buffers.getBuffer(RenderType.entityCutoutNoCull(INPUT));
-        box(input, transform, -5.0F, 4.0F, -24.0F, 5.0F, 10.0F, -18.0F, packedLight, packedOverlay);
+        box(input, transform, -4.5F, 4.0F, -24.0F, 4.5F, 11.0F, -15.5F, packedLight, packedOverlay);
 
         VertexConsumer output = buffers.getBuffer(RenderType.entityCutoutNoCull(OUTPUT));
-        box(output, transform, -5.0F, 4.0F, 18.0F, 5.0F, 10.0F, 24.0F, packedLight, packedOverlay);
+        box(output, transform, -4.5F, 4.0F, 15.5F, 4.5F, 11.0F, 24.0F, packedLight, packedOverlay);
+
+        // === 6. 罐身前后双侧实时动态液位视镜内柱 ===
+        renderSightGlassFluid(tank, transform, buffers, packedLight, packedOverlay);
 
         pose.popPose();
     }
 
-    private static void cylinder(VertexConsumer consumer, PoseStack.Pose pose, float x0, float x1,
-                                 float radius, int light, int overlay) {
-        for (int i = 0; i < SEGMENTS; i++) {
-            float a0 = (float) (Math.PI * 2.0D * i / SEGMENTS);
-            float a1 = (float) (Math.PI * 2.0D * (i + 1) / SEGMENTS);
+    private static void renderSightGlassFluid(IndustrialTankBlockEntity tank, PoseStack.Pose pose,
+                                              MultiBufferSource buffers, int light, int overlay) {
+        FluidStack fluid = tank.getTank().getFluid();
+        float ratio = fluid.isEmpty() ? 0.0F
+                : Mth.clamp((float) fluid.getAmount() / (float) IndustrialTankBlockEntity.CAPACITY, 0.04F, 1.0F);
+        int argb = fluid.isEmpty() ? 0xFF141920
+                : (IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid) | 0xFF000000);
+        float fr = Math.min(1.0F, (((argb >> 16) & 255) / 255.0F) * 1.25F + 0.05F);
+        float fg = Math.min(1.0F, (((argb >> 8) & 255) / 255.0F) * 1.25F + 0.05F);
+        float fb = Math.min(1.0F, ((argb & 255) / 255.0F) * 1.25F + 0.05F);
+
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TRIM));
+        float minY = 17.0F;
+        float maxY = 31.0F;
+        float fluidTop = minY + (maxY - minY) * ratio;
+
+        tintedQuad(vc, pose, 9.5F, minY, -15.32F, 12.5F, minY, -15.32F, 12.5F, maxY, -15.32F, 9.5F, maxY, -15.32F,
+                0, 0, -1, 0.14F, 0.17F, 0.21F, light, overlay);
+        tintedQuad(vc, pose, 12.5F, minY, 15.32F, 9.5F, minY, 15.32F, 9.5F, maxY, 15.32F, 12.5F, maxY, 15.32F,
+                0, 0, 1, 0.14F, 0.17F, 0.21F, light, overlay);
+
+        if (ratio > 0.0F) {
+            tintedQuad(vc, pose, 9.5F, minY, -15.38F, 12.5F, minY, -15.38F, 12.5F, fluidTop, -15.38F, 9.5F, fluidTop, -15.38F,
+                    0, 0, -1, fr, fg, fb, light, overlay);
+            tintedQuad(vc, pose, 12.5F, minY, 15.38F, 9.5F, minY, 15.38F, 9.5F, fluidTop, 15.38F, 12.5F, fluidTop, 15.38F,
+                    0, 0, 1, fr, fg, fb, light, overlay);
+        }
+    }
+
+    private static void horizontalBarrel(VertexConsumer consumer, PoseStack.Pose pose, float x0, float x1,
+                                         float radius, int light, int overlay) {
+        for (int i = 0; i < BARREL_SEGMENTS; i++) {
+            float a0 = (float) (Math.PI * 2.0D * i / BARREL_SEGMENTS);
+            float a1 = (float) (Math.PI * 2.0D * (i + 1) / BARREL_SEGMENTS);
             float y0 = CENTER_Y + radius * Mth.cos(a0);
             float z0 = radius * Mth.sin(a0);
             float y1 = CENTER_Y + radius * Mth.cos(a1);
             float z1 = radius * Mth.sin(a1);
             float mid = (a0 + a1) * 0.5F;
-            float nx = 0.0F;
             float ny = Mth.cos(mid);
             float nz = Mth.sin(mid);
-            float shade = Mth.clamp(0.82F + ny * 0.16F + nz * 0.02F, 0.62F, 1.0F);
-            vertex(consumer, pose, x0, y0, z0, 0.0F, (float) i / SEGMENTS, nx, ny, nz, shade, light, overlay);
-            vertex(consumer, pose, x0, y1, z1, 0.0F, (float) (i + 1) / SEGMENTS, nx, ny, nz, shade, light, overlay);
-            vertex(consumer, pose, x1, y1, z1, 1.0F, (float) (i + 1) / SEGMENTS, nx, ny, nz, shade, light, overlay);
-            vertex(consumer, pose, x1, y0, z0, 1.0F, (float) i / SEGMENTS, nx, ny, nz, shade, light, overlay);
+            float shade = Mth.clamp(0.78F + ny * 0.20F + nz * 0.02F, 0.56F, 1.0F);
+            float v0 = barrelV(i);
+            float v1 = barrelV(i + 1);
+            vertex(consumer, pose, x0, y0, z0, 0.0F, v0, 0, ny, nz, shade, light, overlay);
+            vertex(consumer, pose, x0, y1, z1, 0.0F, v1, 0, ny, nz, shade, light, overlay);
+            vertex(consumer, pose, x1, y1, z1, 2.0F, v1, 0, ny, nz, shade, light, overlay);
+            vertex(consumer, pose, x1, y0, z0, 2.0F, v0, 0, ny, nz, shade, light, overlay);
         }
     }
 
-    private static void annulus(VertexConsumer consumer, PoseStack.Pose pose, float x, float inner, float outer,
-                                int sign, int light, int overlay) {
-        for (int i = 0; i < SEGMENTS; i++) {
-            float a0 = (float) (Math.PI * 2.0D * i / SEGMENTS);
-            float a1 = (float) (Math.PI * 2.0D * (i + 1) / SEGMENTS);
-            float cy0 = CENTER_Y + inner * Mth.cos(a0);
-            float cz0 = inner * Mth.sin(a0);
-            float cy1 = CENTER_Y + inner * Mth.cos(a1);
-            float cz1 = inner * Mth.sin(a1);
-            float oy0 = CENTER_Y + outer * Mth.cos(a0);
-            float oz0 = outer * Mth.sin(a0);
-            float oy1 = CENTER_Y + outer * Mth.cos(a1);
-            float oz1 = outer * Mth.sin(a1);
-            float shade = sign < 0 ? 0.88F : 0.91F;
-            vertex(consumer, pose, x, oy0, oz0, 0.0F, 1.0F, sign, 0, 0, shade, light, overlay);
-            vertex(consumer, pose, x, cy0, cz0, 0.0F, 0.0F, sign, 0, 0, shade, light, overlay);
-            vertex(consumer, pose, x, cy1, cz1, 1.0F, 0.0F, sign, 0, 0, shade, light, overlay);
-            vertex(consumer, pose, x, oy1, oz1, 1.0F, 1.0F, sign, 0, 0, shade, light, overlay);
+    private static float barrelV(int segIndex) {
+        int half = BARREL_SEGMENTS / 2;
+        if (segIndex <= half) {
+            return (float) segIndex / (float) half;
         }
+        return (float) (BARREL_SEGMENTS - segIndex) / (float) half;
     }
 
-    private static void disk(VertexConsumer consumer, PoseStack.Pose pose, float x, float radius,
-                             int sign, int light, int overlay) {
-        for (int i = 0; i < SEGMENTS; i++) {
-            float a0 = (float) (Math.PI * 2.0D * i / SEGMENTS);
-            float a1 = (float) (Math.PI * 2.0D * (i + 1) / SEGMENTS);
+    private static void horizontalBarrelStrap(VertexConsumer consumer, PoseStack.Pose pose, float x0, float x1,
+                                              float radius, int light, int overlay) {
+        for (int i = 0; i < BARREL_SEGMENTS; i++) {
+            float a0 = (float) (Math.PI * 2.0D * i / BARREL_SEGMENTS);
+            float a1 = (float) (Math.PI * 2.0D * (i + 1) / BARREL_SEGMENTS);
             float y0 = CENTER_Y + radius * Mth.cos(a0);
             float z0 = radius * Mth.sin(a0);
             float y1 = CENTER_Y + radius * Mth.cos(a1);
             float z1 = radius * Mth.sin(a1);
-            float shade = sign < 0 ? 0.86F : 0.89F;
-            vertex(consumer, pose, x, CENTER_Y, 0.0F, 0.5F, 0.5F, sign, 0, 0, shade, light, overlay);
-            vertex(consumer, pose, x, y0, z0, 0.5F + Mth.cos(a0) * 0.5F,
-                    0.5F + Mth.sin(a0) * 0.5F, sign, 0, 0, shade, light, overlay);
-            vertex(consumer, pose, x, y1, z1, 0.5F + Mth.cos(a1) * 0.5F,
-                    0.5F + Mth.sin(a1) * 0.5F, sign, 0, 0, shade, light, overlay);
-            vertex(consumer, pose, x, y1, z1, 0.5F + Mth.cos(a1) * 0.5F,
-                    0.5F + Mth.sin(a1) * 0.5F, sign, 0, 0, shade, light, overlay);
+            float mid = (a0 + a1) * 0.5F;
+            float ny = Mth.cos(mid);
+            float nz = Mth.sin(mid);
+            float shade = Mth.clamp(0.75F + ny * 0.20F, 0.52F, 0.96F);
+            vertex(consumer, pose, x0, y0, z0, 0.0F, 0.0F, 0, ny, nz, shade, light, overlay);
+            vertex(consumer, pose, x0, y1, z1, 0.0F, 1.0F, 0, ny, nz, shade, light, overlay);
+            vertex(consumer, pose, x1, y1, z1, 1.0F, 1.0F, 0, ny, nz, shade, light, overlay);
+            vertex(consumer, pose, x1, y0, z0, 1.0F, 0.0F, 0, ny, nz, shade, light, overlay);
+        }
+    }
+
+    private static void renderDomedEnd(VertexConsumer consumer, PoseStack.Pose pose, int sign, int light, int overlay) {
+        float[] xs = {28.0F, 30.2F, 32.2F, 33.8F, 34.8F};
+        float[] rs = {BARREL_R, 13.6F, 11.2F, 7.6F, 3.4F};
+        for (int s = 0; s < xs.length - 1; s++) {
+            float xA = sign * xs[s];
+            float xB = sign * xs[s + 1];
+            float rA = rs[s];
+            float rB = rs[s + 1];
+            for (int i = 0; i < BARREL_SEGMENTS; i++) {
+                float a0 = (float) (Math.PI * 2.0D * i / BARREL_SEGMENTS);
+                float a1 = (float) (Math.PI * 2.0D * (i + 1) / BARREL_SEGMENTS);
+                float yA0 = CENTER_Y + rA * Mth.cos(a0), zA0 = rA * Mth.sin(a0);
+                float yA1 = CENTER_Y + rA * Mth.cos(a1), zA1 = rA * Mth.sin(a1);
+                float yB0 = CENTER_Y + rB * Mth.cos(a0), zB0 = rB * Mth.sin(a0);
+                float yB1 = CENTER_Y + rB * Mth.cos(a1), zB1 = rB * Mth.sin(a1);
+                float mid = (a0 + a1) * 0.5F;
+                float ny = Mth.cos(mid) * 0.65F;
+                float nz = Mth.sin(mid) * 0.65F;
+                float nx = sign * 0.76F;
+                float shade = Mth.clamp(0.78F + ny * 0.20F, 0.58F, 0.96F);
+                // 整体平面投影 UV，整面封头无缝一体，绝不按扇区重复拼贴
+                vertex(consumer, pose, xA, yA0, zA0, endU(zA0), endV(yA0), nx, ny, nz, shade, light, overlay);
+                vertex(consumer, pose, xA, yA1, zA1, endU(zA1), endV(yA1), nx, ny, nz, shade, light, overlay);
+                vertex(consumer, pose, xB, yB1, zB1, endU(zB1), endV(yB1), nx, ny, nz, shade, light, overlay);
+                vertex(consumer, pose, xB, yB0, zB0, endU(zB0), endV(yB0), nx, ny, nz, shade, light, overlay);
+            }
+        }
+        float tipX = sign * xs[xs.length - 1];
+        float tipR = rs[rs.length - 1];
+        for (int i = 0; i < BARREL_SEGMENTS; i++) {
+            float a0 = (float) (Math.PI * 2.0D * i / BARREL_SEGMENTS);
+            float a1 = (float) (Math.PI * 2.0D * (i + 1) / BARREL_SEGMENTS);
+            float y0 = CENTER_Y + tipR * Mth.cos(a0), z0 = tipR * Mth.sin(a0);
+            float y1 = CENTER_Y + tipR * Mth.cos(a1), z1 = tipR * Mth.sin(a1);
+            float shade = sign < 0 ? 0.84F : 0.88F;
+            vertex(consumer, pose, tipX, CENTER_Y, 0.0F, 0.5F, 0.5F, sign, 0, 0, shade, light, overlay);
+            vertex(consumer, pose, tipX, y0, z0, endU(z0), endV(y0), sign, 0, 0, shade, light, overlay);
+            vertex(consumer, pose, tipX, y1, z1, endU(z1), endV(y1), sign, 0, 0, shade, light, overlay);
+            vertex(consumer, pose, tipX, y1, z1, endU(z1), endV(y1), sign, 0, 0, shade, light, overlay);
+        }
+    }
+
+    private static float endU(float z) {
+        return Mth.clamp(0.5F + z / (BARREL_R * 2.0F), 0.02F, 0.98F);
+    }
+
+    private static float endV(float y) {
+        return Mth.clamp(0.5F - (y - CENTER_Y) / (BARREL_R * 2.0F), 0.02F, 0.98F);
+    }
+
+    private static void verticalCylinder(VertexConsumer consumer, PoseStack.Pose pose, float cx, float cz,
+                                         float y0, float y1, float radius, int segs, int light, int overlay) {
+        for (int i = 0; i < segs; i++) {
+            float a0 = (float) (Math.PI * 2.0D * i / segs);
+            float a1 = (float) (Math.PI * 2.0D * (i + 1) / segs);
+            float x0 = cx + radius * Mth.cos(a0), z0 = cz + radius * Mth.sin(a0);
+            float x1 = cx + radius * Mth.cos(a1), z1 = cz + radius * Mth.sin(a1);
+            float mid = (a0 + a1) * 0.5F;
+            float nx = Mth.cos(mid), nz = Mth.sin(mid);
+            float shade = Mth.clamp(0.80F + nx * 0.10F + nz * 0.06F, 0.68F, 0.94F);
+            vertex(consumer, pose, x0, y0, z0, 0.0F, 1.0F, nx, 0, nz, shade, light, overlay);
+            vertex(consumer, pose, x1, y0, z1, 1.0F, 1.0F, nx, 0, nz, shade, light, overlay);
+            vertex(consumer, pose, x1, y1, z1, 1.0F, 0.0F, nx, 0, nz, shade, light, overlay);
+            vertex(consumer, pose, x0, y1, z0, 0.0F, 0.0F, nx, 0, nz, shade, light, overlay);
+        }
+    }
+
+    private static void verticalDisk(VertexConsumer consumer, PoseStack.Pose pose, float cx, float cz,
+                                     float y, float radius, int signY, int segs, int light, int overlay) {
+        float shade = signY > 0 ? 0.95F : 0.60F;
+        for (int i = 0; i < segs; i++) {
+            float a0 = (float) (Math.PI * 2.0D * i / segs);
+            float a1 = (float) (Math.PI * 2.0D * (i + 1) / segs);
+            vertex(consumer, pose, cx, y, cz, 0.5F, 0.5F, 0, signY, 0, shade, light, overlay);
+            vertex(consumer, pose, cx + radius * Mth.cos(a0), y, cz + radius * Mth.sin(a0),
+                    0.5F + 0.5F * Mth.cos(a0), 0.5F + 0.5F * Mth.sin(a0), 0, signY, 0, shade, light, overlay);
+            vertex(consumer, pose, cx + radius * Mth.cos(a1), y, cz + radius * Mth.sin(a1),
+                    0.5F + 0.5F * Mth.cos(a1), 0.5F + 0.5F * Mth.sin(a1), 0, signY, 0, shade, light, overlay);
+            vertex(consumer, pose, cx + radius * Mth.cos(a1), y, cz + radius * Mth.sin(a1),
+                    0.5F + 0.5F * Mth.cos(a1), 0.5F + 0.5F * Mth.sin(a1), 0, signY, 0, shade, light, overlay);
         }
     }
 
     private static void box(VertexConsumer consumer, PoseStack.Pose pose,
                             float x0, float y0, float z0, float x1, float y1, float z1,
                             int light, int overlay) {
-        quad(consumer, pose, x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0,
-                0, 0, -1, 0.78F, light, overlay);
-        quad(consumer, pose, x1, y0, z1, x0, y0, z1, x0, y1, z1, x1, y1, z1,
-                0, 0, 1, 0.70F, light, overlay);
-        quad(consumer, pose, x0, y0, z1, x0, y0, z0, x0, y1, z0, x0, y1, z1,
-                -1, 0, 0, 0.76F, light, overlay);
-        quad(consumer, pose, x1, y0, z0, x1, y0, z1, x1, y1, z1, x1, y1, z0,
-                1, 0, 0, 0.76F, light, overlay);
-        quad(consumer, pose, x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1,
-                0, 1, 0, 1.0F, light, overlay);
-        quad(consumer, pose, x0, y0, z1, x1, y0, z1, x1, y0, z0, x0, y0, z0,
-                0, -1, 0, 0.52F, light, overlay);
+        quad(consumer, pose, x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, 0, 0, -1, 0.80F, light, overlay);
+        quad(consumer, pose, x1, y0, z1, x0, y0, z1, x0, y1, z1, x1, y1, z1, 0, 0, 1, 0.72F, light, overlay);
+        quad(consumer, pose, x0, y0, z1, x0, y0, z0, x0, y1, z0, x0, y1, z1, -1, 0, 0, 0.76F, light, overlay);
+        quad(consumer, pose, x1, y0, z0, x1, y0, z1, x1, y1, z1, x1, y1, z0, 1, 0, 0, 0.76F, light, overlay);
+        quad(consumer, pose, x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1, 0, 1, 0, 0.96F, light, overlay);
+        quad(consumer, pose, x0, y0, z1, x1, y0, z1, x1, y0, z0, x0, y0, z0, 0, -1, 0, 0.52F, light, overlay);
     }
 
     private static void quad(VertexConsumer consumer, PoseStack.Pose pose,
@@ -192,11 +329,33 @@ public final class IndustrialTankRenderer implements BlockEntityRenderer<Industr
         vertex(consumer, pose, dx, dy, dz, 0.0F, 0.0F, nx, ny, nz, shade, light, overlay);
     }
 
+    private static void tintedQuad(VertexConsumer consumer, PoseStack.Pose pose,
+                                   float ax, float ay, float az, float bx, float by, float bz,
+                                   float cx, float cy, float cz, float dx, float dy, float dz,
+                                   float nx, float ny, float nz, float r, float g, float b, int light, int overlay) {
+        tintedVertex(consumer, pose, ax, ay, az, 0.25F, 0.75F, nx, ny, nz, r, g, b, light, overlay);
+        tintedVertex(consumer, pose, bx, by, bz, 0.75F, 0.75F, nx, ny, nz, r, g, b, light, overlay);
+        tintedVertex(consumer, pose, cx, cy, cz, 0.75F, 0.25F, nx, ny, nz, r, g, b, light, overlay);
+        tintedVertex(consumer, pose, dx, dy, dz, 0.25F, 0.25F, nx, ny, nz, r, g, b, light, overlay);
+    }
+
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose,
                                float x, float y, float z, float u, float v,
                                float nx, float ny, float nz, float shade, int light, int overlay) {
         consumer.addVertex(pose, x / 16.0F, y / 16.0F, z / 16.0F)
                 .setColor(shade, shade, shade, 1.0F)
+                .setUv(u, v)
+                .setOverlay(overlay)
+                .setLight(light)
+                .setNormal(pose, nx, ny, nz);
+    }
+
+    private static void tintedVertex(VertexConsumer consumer, PoseStack.Pose pose,
+                                     float x, float y, float z, float u, float v,
+                                     float nx, float ny, float nz, float r, float g, float b,
+                                     int light, int overlay) {
+        consumer.addVertex(pose, x / 16.0F, y / 16.0F, z / 16.0F)
+                .setColor(r, g, b, 1.0F)
                 .setUv(u, v)
                 .setOverlay(overlay)
                 .setLight(light)

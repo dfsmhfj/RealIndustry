@@ -1,5 +1,9 @@
 package df;
 
+import df.io.MachinePortConfig;
+import df.io.MachinePortSlot;
+import df.io.PortItemHandler;
+import df.io.PortMode;
 import df.registry.ModRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -55,12 +60,15 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
     private static final int[] SLOTS_TOP = new int[]{SLOT_INPUT_1, SLOT_INPUT_2};
     private static final int[] SLOTS_SIDES = new int[]{SLOT_FUEL};
     private static final int[] SLOTS_BOTTOM = new int[]{SLOT_OUTPUT, SLOT_SLAG};
+    private static final int[] SLOTS_PORT_INPUT = new int[]{SLOT_FUEL, SLOT_INPUT_1, SLOT_INPUT_2};
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
+    private final MachinePortConfig portConfig = new MachinePortConfig(false);
     private int burnTime = 0;
     private int burnDuration = 0;
     private int progress = 0;
     private int totalTime = DEFAULT_SMELT_TIME;
+    private boolean portsSynced = false;
 
     // 燃烧比例以 0..1000 同步，彻底避免焦煤块 64000t 触发 ContainerData 16-bit 溢出
     private final ContainerData dataAccess = new ContainerData() {
@@ -71,6 +79,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
                 case 1 -> 1000;
                 case 2 -> BlastFurnaceBlockEntity.this.progress;
                 case 3 -> BlastFurnaceBlockEntity.this.totalTime;
+                case 4 -> BlastFurnaceBlockEntity.this.portConfig.pack();
                 default -> 0;
             };
         }
@@ -82,17 +91,50 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
                 case 1 -> BlastFurnaceBlockEntity.this.burnDuration = value;
                 case 2 -> BlastFurnaceBlockEntity.this.progress = value;
                 case 3 -> BlastFurnaceBlockEntity.this.totalTime = value;
+                case 4 -> BlastFurnaceBlockEntity.this.portConfig.unpack(value);
             }
         }
 
         @Override
         public int getCount() {
-            return 4;
+            return 5;
         }
     };
 
     public BlastFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(RealIndustry.BLAST_FURNACE_BE.get(), pos, state);
+    }
+
+    public MachinePortConfig getPortConfig() {
+        return this.portConfig;
+    }
+
+    public boolean handlePortConfigButton(int buttonId) {
+        if (!this.portConfig.handleButtonClick(buttonId)) {
+            return false;
+        }
+        this.setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            Direction front = this.getBlockState().getValue(BlastFurnaceControllerBlock.FACING);
+            BlastFurnaceMultiblock.syncPortBlocks(this.level, this.worldPosition, front, this.portConfig);
+        }
+        return true;
+    }
+
+    @Nullable
+    public IItemHandler getPortItemHandler(MachinePortSlot slot) {
+        PortMode mode = this.portConfig.getMode(slot);
+        if (mode == PortMode.ITEM_INPUT) {
+            return PortItemHandler.forInput(this, SLOTS_PORT_INPUT, (realSlot, stack) -> {
+                if (realSlot == SLOT_FUEL) return isFuel(stack);
+                if (realSlot == SLOT_INPUT_1 || realSlot == SLOT_INPUT_2) return !isFuel(stack);
+                return false;
+            });
+        }
+        if (mode == PortMode.ITEM_OUTPUT) {
+            return PortItemHandler.forOutput(this, SLOTS_BOTTOM);
+        }
+        return null;
     }
 
     public static boolean isFuel(ItemStack stack) {
@@ -106,6 +148,10 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, BlastFurnaceBlockEntity be) {
+        if (!be.portsSynced) {
+            be.portsSynced = true;
+            BlastFurnaceMultiblock.syncPortBlocks(level, pos, state.getValue(BlastFurnaceControllerBlock.FACING), be.portConfig);
+        }
         boolean wasLit = be.burnTime > 0;
         boolean dirty = false;
 
@@ -152,6 +198,18 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
             level.setBlock(pos, state.setValue(BlastFurnaceControllerBlock.LIT, isLit), Block.UPDATE_ALL);
             syncChimneyLit(level, pos, state.getValue(BlastFurnaceControllerBlock.FACING), isLit);
             dirty = true;
+        }
+
+        if (be.portConfig.isAutoEject() && level.getGameTime() % 10L == 0L) {
+            Direction front = state.getValue(BlastFurnaceControllerBlock.FACING);
+            for (MachinePortSlot slot : MachinePortSlot.values()) {
+                if (be.portConfig.getMode(slot) == PortMode.ITEM_OUTPUT) {
+                    BlockPos portPos = BlastFurnaceMultiblock.portWorldPos(pos, front, slot);
+                    if (PortItemHandler.autoEjectFromSlots(level, portPos, slot.outwardDirection(front), be, SLOTS_BOTTOM)) {
+                        dirty = true;
+                    }
+                }
+            }
         }
 
         if (dirty) {
@@ -209,6 +267,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
         tag.putInt("BurnDuration", this.burnDuration);
         tag.putInt("Progress", this.progress);
         tag.putInt("TotalTime", this.totalTime);
+        this.portConfig.save(tag);
     }
 
     @Override
@@ -221,6 +280,7 @@ public class BlastFurnaceBlockEntity extends BlockEntity implements WorldlyConta
         this.progress = tag.getInt("Progress");
         int savedTotal = tag.getInt("TotalTime");
         this.totalTime = savedTotal > 0 ? savedTotal : DEFAULT_SMELT_TIME;
+        this.portConfig.load(tag);
     }
 
     @Override

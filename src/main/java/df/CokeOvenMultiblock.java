@@ -1,5 +1,9 @@
 package df;
 
+import df.block.KilnPortBlock;
+import df.io.MachinePortConfig;
+import df.io.MachinePortSlot;
+import df.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,6 +43,7 @@ public final class CokeOvenMultiblock {
                 .setValue(CokeOvenControllerBlock.FACING, front)
                 .setValue(CokeOvenControllerBlock.LIT, false);
         BlockState shellState = RealIndustry.COKE_OVEN_BRICK.get().defaultBlockState();
+        MachinePortConfig defaultCfg = new MachinePortConfig(false);
 
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
@@ -55,6 +60,7 @@ public final class CokeOvenMultiblock {
                 }
             }
         }
+        syncPortBlocks(level, controllerPos, front, defaultCfg);
 
         level.playSound(null, controllerPos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.7F, 1.05F);
         level.sendParticles(
@@ -108,6 +114,7 @@ public final class CokeOvenMultiblock {
                 }
             }
         }
+        syncPortBlocks(level, controllerPos, front, new MachinePortConfig(false));
 
         level.playSound(null, controllerPos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.7F, 1.05F);
         level.sendParticles(
@@ -228,7 +235,38 @@ public final class CokeOvenMultiblock {
         return parts == 25;
     }
 
+    public static BlockPos portWorldPos(BlockPos controllerPos, Direction front, MachinePortSlot slot) {
+        BlockPos center = controllerPos.relative(front.getOpposite());
+        return center.relative(slot.outwardDirection(front));
+    }
+
+    /**
+     * 将焦炉中层左/右/后 3 格耐火砖同步为带状态显示与物品 Capability 转发的窑炉接口方块（兼容旧存档热升级）。
+     */
+    public static void syncPortBlocks(Level level, BlockPos controllerPos, Direction front, MachinePortConfig config) {
+        for (MachinePortSlot slot : MachinePortSlot.values()) {
+            BlockPos wp = portWorldPos(controllerPos, front, slot);
+            BlockState st = level.getBlockState(wp);
+            if (!st.is(RealIndustry.COKE_OVEN_BRICK.get()) && !KilnPortBlock.isCokeOvenPort(st)) {
+                continue;
+            }
+            Direction outDir = slot.outwardDirection(front);
+            KilnPortBlock.KilnMode km = KilnPortBlock.KilnMode.fromPortMode(config.getMode(slot));
+            BlockState target = ModBlocks.KILN_PORT.get().defaultBlockState()
+                    .setValue(KilnPortBlock.FACING, outDir)
+                    .setValue(KilnPortBlock.MODE, km)
+                    .setValue(KilnPortBlock.KIND, KilnPortBlock.KilnKind.COKE_OVEN);
+            if (!st.equals(target)) {
+                level.setBlock(wp, target, Block.UPDATE_ALL);
+            }
+            level.invalidateCapabilities(wp);
+            level.updateNeighborsAt(wp, ModBlocks.KILN_PORT.get());
+        }
+    }
+
     public static boolean isCokeOvenPart(BlockState state) {
-        return state.is(RealIndustry.COKE_OVEN_CONTROLLER.get()) || state.is(RealIndustry.COKE_OVEN_BRICK.get());
+        return state.is(RealIndustry.COKE_OVEN_CONTROLLER.get())
+                || state.is(RealIndustry.COKE_OVEN_BRICK.get())
+                || KilnPortBlock.isCokeOvenPort(state);
     }
 }

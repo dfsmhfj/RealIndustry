@@ -1,5 +1,6 @@
 package df.multiblock;
 
+import df.io.MachinePortSlot;
 import df.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -22,21 +23,33 @@ public class MultiblockPartBlockEntity extends BlockEntity {
     @Nullable
     private BlockPos controllerPos;
     private String originalBlockId = "";
+    @Nullable
+    private MachinePortSlot portSlot;
 
     public MultiblockPartBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.MULTIBLOCK_PART_BE.get(), pos, state);
     }
 
     public void configure(BlockPos controllerPos, Block originalBlock) {
+        configure(controllerPos, originalBlock, null);
+    }
+
+    public void configure(BlockPos controllerPos, Block originalBlock, @Nullable MachinePortSlot portSlot) {
         this.controllerPos = controllerPos.immutable();
         ResourceLocation key = BuiltInRegistries.BLOCK.getKey(originalBlock);
         this.originalBlockId = key != null ? key.toString() : "";
+        this.portSlot = portSlot;
         this.setChanged();
     }
 
     @Nullable
     public BlockPos getControllerPos() {
         return this.controllerPos;
+    }
+
+    @Nullable
+    public MachinePortSlot getPortSlot() {
+        return this.portSlot;
     }
 
     public Block getOriginalBlock() {
@@ -62,6 +75,9 @@ public class MultiblockPartBlockEntity extends BlockEntity {
         if (this.originalBlockId != null && !this.originalBlockId.isEmpty()) {
             tag.putString("OrigBlock", this.originalBlockId);
         }
+        if (this.portSlot != null) {
+            tag.putString("PortSlot", this.portSlot.getSerializedName());
+        }
     }
 
     @Override
@@ -73,5 +89,6 @@ public class MultiblockPartBlockEntity extends BlockEntity {
             this.controllerPos = null;
         }
         this.originalBlockId = tag.getString("OrigBlock");
+        this.portSlot = tag.contains("PortSlot") ? MachinePortSlot.byName(tag.getString("PortSlot")) : null;
     }
 }

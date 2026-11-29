@@ -1,0 +1,107 @@
+{
+  "credit": "Made with Blockbench",
+  "render_type": "realindustry:emissive_cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "fire": "minecraft:block/campfire_fire",
+    "particle": "minecraft:block/campfire_log"
+  },
+  "elements": [
+    {
+      "name": "火焰_1",
+      "from": [
+        0.5,
+        3.5,
+        8
+      ],
+      "to": [
+        15.5,
+        18.5,
+        8
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          11,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fire"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fire"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "name": "火焰_2",
+      "from": [
+        0.5,
+        3.5,
+        8
+      ],
+      "to": [
+        15.5,
+        18.5,
+        8
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          11,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fire"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fire"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

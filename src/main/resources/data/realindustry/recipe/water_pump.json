@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PBP",
+    "GLG",
+    "PFP"
+  ],
+  "key": {
+    "P": { "tag": "c:plates/iron" },
+    "B": { "item": "minecraft:bucket" },
+    "G": { "tag": "c:gears/iron" },
+    "L": { "item": "realindustry:light_engineering_block" },
+    "F": { "item": "realindustry:iron_pipe" }
+  },
+  "result": {
+    "id": "realindustry:water_pump",
+    "count": 1
+  }
+}

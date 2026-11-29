@@ -1,5 +1,8 @@
 package df.multiblock;
 
+import df.io.MachinePortConfig;
+import df.io.MachinePortSlot;
+import df.io.PortMode;
 import df.registry.ModBlocks;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +41,8 @@ public final class MultiblockPattern {
 
     public static boolean isMultiblockBlock(BlockState state) {
         return state.getBlock() instanceof MultiblockControllerBlock
-                || state.getBlock() instanceof MultiblockPartBlock;
+                || state.getBlock() instanceof MultiblockPartBlock
+                || state.getBlock() instanceof MultiblockPortBlock;
     }
 
     /**
@@ -202,6 +206,8 @@ public final class MultiblockPattern {
         BlockState ctrlState = type.controllerBlock().defaultBlockState()
                 .setValue(MultiblockControllerBlock.FACING, facing)
                 .setValue(MultiblockControllerBlock.LIT, false);
+        MachinePortConfig defaultPorts = new MachinePortConfig(true);
+        MultiblockPortBlock.PortStyle portStyle = MultiblockPortBlock.PortStyle.forMachine(type);
 
         for (int ry = 0; ry < type.height(); ry++) {
             for (int rz = 0; rz < type.depth(); rz++) {
@@ -215,15 +221,27 @@ public final class MultiblockPattern {
                         level.setBlock(wp, ctrlState, Block.UPDATE_ALL);
                     } else {
                         Block origBlock = MultiblockType.blockForSymbol(c);
-                        MultiblockPartRole role = type.roleAt(rx, ry, rz);
-                        Direction partFacing = type.partFacingAt(facing, rx, ry, rz);
-                        BlockState partState = ModBlocks.MULTIBLOCK_PART.get().defaultBlockState()
-                                .setValue(MultiblockPartBlock.FACING, partFacing)
-                                .setValue(MultiblockPartBlock.LIT, false)
-                                .setValue(MultiblockPartBlock.ROLE, role);
-                        level.setBlock(wp, partState, Block.UPDATE_ALL);
-                        if (level.getBlockEntity(wp) instanceof MultiblockPartBlockEntity partBe && origBlock != null) {
-                            partBe.configure(anchorPos, origBlock);
+                        MachinePortSlot portSlot = type.portSlotAt(rx, ry, rz);
+                        if (portSlot != null) {
+                            BlockState portState = ModBlocks.MULTIBLOCK_PORT.get().defaultBlockState()
+                                    .setValue(MultiblockPortBlock.FACING, portSlot.outwardDirection(facing))
+                                    .setValue(MultiblockPortBlock.MODE, defaultPorts.getMode(portSlot))
+                                    .setValue(MultiblockPortBlock.STYLE, portStyle);
+                            level.setBlock(wp, portState, Block.UPDATE_ALL);
+                            if (level.getBlockEntity(wp) instanceof MultiblockPartBlockEntity partBe && origBlock != null) {
+                                partBe.configure(anchorPos, origBlock, portSlot);
+                            }
+                        } else {
+                            MultiblockPartRole role = type.roleAt(rx, ry, rz);
+                            Direction partFacing = type.partFacingAt(facing, rx, ry, rz);
+                            BlockState partState = ModBlocks.MULTIBLOCK_PART.get().defaultBlockState()
+                                    .setValue(MultiblockPartBlock.FACING, partFacing)
+                                    .setValue(MultiblockPartBlock.LIT, false)
+                                    .setValue(MultiblockPartBlock.ROLE, role);
+                            level.setBlock(wp, partState, Block.UPDATE_ALL);
+                            if (level.getBlockEntity(wp) instanceof MultiblockPartBlockEntity partBe && origBlock != null) {
+                                partBe.configure(anchorPos, origBlock);
+                            }
                         }
                     }
                 }
@@ -248,9 +266,11 @@ public final class MultiblockPattern {
     }
 
     /**
-     * 同步刷新旧存档已成型多方块部件的 ROLE 外观角色（仅更改同方块状态属性，绝不触发解体，保留原还原方块与数据）。
+     * 同步刷新旧存档已成型多方块部件的 ROLE 外观角色与专属接口方块（绝不触发解体，保留原还原方块与数据）。
      */
-    public static void syncPartsRoles(Level level, BlockPos controllerPos, Direction facing, MultiblockType type) {
+    public static void syncPartsRoles(Level level, BlockPos controllerPos, Direction facing, MultiblockType type,
+                                      MachinePortConfig portConfig) {
+        MultiblockPortBlock.PortStyle portStyle = MultiblockPortBlock.PortStyle.forMachine(type);
         for (int ry = 0; ry < type.height(); ry++) {
             for (int rz = 0; rz < type.depth(); rz++) {
                 for (int rx = 0; rx < type.width(); rx++) {
@@ -260,6 +280,36 @@ public final class MultiblockPattern {
                     }
                     BlockPos wp = localToWorld(controllerPos, facing, type, rx, ry, rz);
                     BlockState st = level.getBlockState(wp);
+                    MachinePortSlot portSlot = type.portSlotAt(rx, ry, rz);
+                    if (portSlot != null) {
+                        Block origBlock = MultiblockType.blockForSymbol(c);
+                        Direction outDir = portSlot.outwardDirection(facing);
+                        PortMode mode = portConfig.getMode(portSlot);
+                        BlockState targetPort = ModBlocks.MULTIBLOCK_PORT.get().defaultBlockState()
+                                .setValue(MultiblockPortBlock.FACING, outDir)
+                                .setValue(MultiblockPortBlock.MODE, mode)
+                                .setValue(MultiblockPortBlock.STYLE, portStyle);
+                        if (st.is(ModBlocks.MULTIBLOCK_PART.get())) {
+                            Block preserved = origBlock != null ? origBlock : Blocks.AIR;
+                            if (level.getBlockEntity(wp) instanceof MultiblockPartBlockEntity oldBe && oldBe.getOriginalBlock() != Blocks.AIR) {
+                                preserved = oldBe.getOriginalBlock();
+                            }
+                            level.setBlock(wp, targetPort, Block.UPDATE_ALL);
+                            if (level.getBlockEntity(wp) instanceof MultiblockPartBlockEntity newBe) {
+                                newBe.configure(controllerPos, preserved, portSlot);
+                            }
+                            level.invalidateCapabilities(wp);
+                        } else if (st.is(ModBlocks.MULTIBLOCK_PORT.get())) {
+                            if (st.getValue(MultiblockPortBlock.FACING) != outDir
+                                    || st.getValue(MultiblockPortBlock.MODE) != mode
+                                    || st.getValue(MultiblockPortBlock.STYLE) != portStyle) {
+                                level.setBlock(wp, targetPort, Block.UPDATE_ALL);
+                                level.invalidateCapabilities(wp);
+                            }
+                        }
+                        continue;
+                    }
+
                     MultiblockPartRole expected = type.roleAt(rx, ry, rz);
                     Direction expectedFacing = type.partFacingAt(facing, rx, ry, rz);
                     if (st.is(ModBlocks.MULTIBLOCK_PART.get())) {
@@ -270,7 +320,6 @@ public final class MultiblockPattern {
                                     .setValue(MultiblockPartBlock.FACING, expectedFacing), Block.UPDATE_CLIENTS);
                         }
                     } else if (st.isAir() && type == MultiblockType.JAW_CRUSHER && expected == MultiblockPartRole.CRUSHER_JAW) {
-                        // 兼容旧存档已成型粉碎机：自动补全中心 3D 颚板（解体不额外赠送轻型零件块）
                         BlockState jawState = ModBlocks.MULTIBLOCK_PART.get().defaultBlockState()
                                 .setValue(MultiblockPartBlock.FACING, expectedFacing)
                                 .setValue(MultiblockPartBlock.LIT, false)
@@ -281,6 +330,32 @@ public final class MultiblockPattern {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * 立即同步 3 个物理接口方块的显示模式并失效其 Capability 缓存，促使相邻管道/线缆实时重连或断开。
+     */
+    public static void syncPortBlocks(Level level, BlockPos controllerPos, Direction facing, MultiblockType type,
+                                      MachinePortConfig portConfig) {
+        MultiblockPortBlock.PortStyle portStyle = MultiblockPortBlock.PortStyle.forMachine(type);
+        for (MachinePortSlot slot : MachinePortSlot.values()) {
+            BlockPos wp = type.portWorldPos(controllerPos, facing, slot);
+            BlockState st = level.getBlockState(wp);
+            if (st.is(ModBlocks.MULTIBLOCK_PORT.get())) {
+                PortMode mode = portConfig.getMode(slot);
+                Direction outDir = slot.outwardDirection(facing);
+                if (st.getValue(MultiblockPortBlock.MODE) != mode
+                        || st.getValue(MultiblockPortBlock.FACING) != outDir
+                        || st.getValue(MultiblockPortBlock.STYLE) != portStyle) {
+                    level.setBlock(wp, st
+                            .setValue(MultiblockPortBlock.FACING, outDir)
+                            .setValue(MultiblockPortBlock.MODE, mode)
+                            .setValue(MultiblockPortBlock.STYLE, portStyle), Block.UPDATE_ALL);
+                }
+                level.invalidateCapabilities(wp);
+                level.updateNeighborsAt(wp, ModBlocks.MULTIBLOCK_PORT.get());
             }
         }
     }
@@ -345,7 +420,8 @@ public final class MultiblockPattern {
                             if (current.getBlock() instanceof MultiblockControllerBlock) {
                                 level.setBlock(wp, orig.defaultBlockState(), Block.UPDATE_ALL);
                             }
-                        } else if (current.is(ModBlocks.MULTIBLOCK_PART.get())) {
+                        } else if (current.is(ModBlocks.MULTIBLOCK_PART.get())
+                                || current.is(ModBlocks.MULTIBLOCK_PORT.get())) {
                             if (level.getBlockEntity(wp) instanceof MultiblockPartBlockEntity partBe) {
                                 if (!controllerPos.equals(partBe.getControllerPos())) {
                                     continue;

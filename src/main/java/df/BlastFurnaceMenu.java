@@ -1,5 +1,9 @@
 package df;
 
+import df.io.IPortConfigurableMenu;
+import df.io.MachinePortConfig;
+import df.io.MachinePortSlot;
+import df.io.PortMode;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -10,15 +14,16 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 多方块高炉容器菜单（双产物升级版）：
  * - 槽 0、1：双原料槽 (34, 17)、(56, 17)
  * - 槽 2：焦煤燃料槽 (45, 53)
  * - 槽 3：主产物槽 (112, 35)
- * - 槽 4：矿渣副产槽 (138, 35)
+ * - 槽 4：矿渣副产槽 (139, 35)
  */
-public class BlastFurnaceMenu extends AbstractContainerMenu {
+public class BlastFurnaceMenu extends AbstractContainerMenu implements IPortConfigurableMenu {
 
     private static final int SLOT_INPUT_1 = BlastFurnaceBlockEntity.SLOT_INPUT_1;
     private static final int SLOT_INPUT_2 = BlastFurnaceBlockEntity.SLOT_INPUT_2;
@@ -32,13 +37,16 @@ public class BlastFurnaceMenu extends AbstractContainerMenu {
 
     private final Container container;
     private final ContainerData data;
+    @Nullable
+    private final BlastFurnaceBlockEntity blockEntity;
 
     public BlastFurnaceMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
         super(RealIndustry.BLAST_FURNACE_MENU.get(), containerId);
         checkContainerSize(container, BlastFurnaceBlockEntity.SLOT_COUNT);
-        checkContainerDataCount(data, 4);
+        checkContainerDataCount(data, 5);
         this.container = container;
         this.data = data;
+        this.blockEntity = container instanceof BlastFurnaceBlockEntity be ? be : null;
 
         this.addSlot(new Slot(container, SLOT_INPUT_1, 34, 17));
         this.addSlot(new Slot(container, SLOT_INPUT_2, 56, 17));
@@ -77,7 +85,7 @@ public class BlastFurnaceMenu extends AbstractContainerMenu {
     }
 
     public BlastFurnaceMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
-        this(containerId, playerInventory, new SimpleContainer(BlastFurnaceBlockEntity.SLOT_COUNT), new SimpleContainerData(4));
+        this(containerId, playerInventory, new SimpleContainer(BlastFurnaceBlockEntity.SLOT_COUNT), new SimpleContainerData(5));
     }
 
     public boolean isLit() {
@@ -96,6 +104,29 @@ public class BlastFurnaceMenu extends AbstractContainerMenu {
         int total = this.data.get(3);
         if (total <= 0 || progress <= 0) return 0;
         return Math.min(width, progress * width / total);
+    }
+
+    @Override
+    public boolean supportsEnergyPort() {
+        return false;
+    }
+
+    @Override
+    public PortMode getPortMode(MachinePortSlot slot) {
+        return MachinePortConfig.unpackMode(this.data.get(4), slot, false);
+    }
+
+    @Override
+    public boolean isAutoEject() {
+        return MachinePortConfig.unpackAutoEject(this.data.get(4));
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (this.blockEntity != null) {
+            return this.blockEntity.handlePortConfigButton(id);
+        }
+        return false;
     }
 
     @Override

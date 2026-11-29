@@ -1,0 +1,8 @@
+{
+  "parent": "realindustry:block/mb_port_template",
+  "textures": {
+    "side": "realindustry:block/heavy_engineering_block",
+    "end": "realindustry:block/heavy_engineering_block",
+    "overlay": "realindustry:block/port_overlay_item_input"
+  }
+}

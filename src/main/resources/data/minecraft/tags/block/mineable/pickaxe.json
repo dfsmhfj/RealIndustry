@@ -49,6 +49,11 @@
     "realindustry:bof_converter_controller",
     "realindustry:rolling_mill_controller",
     "realindustry:hydraulic_press_controller",
-    "realindustry:plastic_block"
+    "realindustry:multiblock_port",
+    "realindustry:kiln_port",
+    "realindustry:water_pump",
+    "realindustry:industrial_tank",
+    "realindustry:plastic_block",
+    "realindustry:gathering_place"
   ]
 }

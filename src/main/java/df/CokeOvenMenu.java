@@ -1,5 +1,9 @@
 package df;
 
+import df.io.IPortConfigurableMenu;
+import df.io.MachinePortConfig;
+import df.io.MachinePortSlot;
+import df.io.PortMode;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -10,11 +14,12 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * 焦炉容器菜单：左侧碳类输入槽 (56, 35) + 右侧焦煤输出槽 (116, 35) + 玩家物品栏。
+ * 焦炉容器菜单：左侧碳类输入槽 (56, 35) + 右侧焦煤输出槽 (116, 35) + 玩家物品栏 + 侧边接口配置。
  */
-public class CokeOvenMenu extends AbstractContainerMenu {
+public class CokeOvenMenu extends AbstractContainerMenu implements IPortConfigurableMenu {
 
     private static final int SLOT_INPUT = CokeOvenBlockEntity.SLOT_INPUT;
     private static final int SLOT_OUTPUT = CokeOvenBlockEntity.SLOT_OUTPUT;
@@ -25,14 +30,17 @@ public class CokeOvenMenu extends AbstractContainerMenu {
 
     private final Container container;
     private final ContainerData data;
+    @Nullable
+    private final CokeOvenBlockEntity blockEntity;
 
     /** 服务端构造 */
     public CokeOvenMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
         super(RealIndustry.COKE_OVEN_MENU.get(), containerId);
         checkContainerSize(container, CokeOvenBlockEntity.SLOT_COUNT);
-        checkContainerDataCount(data, 2);
+        checkContainerDataCount(data, 3);
         this.container = container;
         this.data = data;
+        this.blockEntity = container instanceof CokeOvenBlockEntity be ? be : null;
 
         // 0: 输入槽（只接受 #realindustry:carbon）
         this.addSlot(new Slot(container, SLOT_INPUT, 56, 35) {
@@ -67,7 +75,7 @@ public class CokeOvenMenu extends AbstractContainerMenu {
 
     /** 客户端构造 */
     public CokeOvenMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
-        this(containerId, playerInventory, new SimpleContainer(CokeOvenBlockEntity.SLOT_COUNT), new SimpleContainerData(2));
+        this(containerId, playerInventory, new SimpleContainer(CokeOvenBlockEntity.SLOT_COUNT), new SimpleContainerData(3));
     }
 
     public int getProgressScaled(int width) {
@@ -77,6 +85,29 @@ public class CokeOvenMenu extends AbstractContainerMenu {
             return 0;
         }
         return Math.min(width, progress * width / total);
+    }
+
+    @Override
+    public boolean supportsEnergyPort() {
+        return false;
+    }
+
+    @Override
+    public PortMode getPortMode(MachinePortSlot slot) {
+        return MachinePortConfig.unpackMode(this.data.get(2), slot, false);
+    }
+
+    @Override
+    public boolean isAutoEject() {
+        return MachinePortConfig.unpackAutoEject(this.data.get(2));
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (this.blockEntity != null) {
+            return this.blockEntity.handlePortConfigButton(id);
+        }
+        return false;
     }
 
     @Override

@@ -1,0 +1,8 @@
+{
+  "parent": "realindustry:block/mb_port_template",
+  "textures": {
+    "side": "realindustry:block/firebrick_block",
+    "end": "realindustry:block/firebrick_block",
+    "overlay": "realindustry:block/port_overlay_item_output"
+  }
+}

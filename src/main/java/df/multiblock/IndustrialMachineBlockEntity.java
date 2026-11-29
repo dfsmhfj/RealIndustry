@@ -1,5 +1,9 @@
 package df.multiblock;
 
+import df.io.MachinePortConfig;
+import df.io.MachinePortSlot;
+import df.io.PortItemHandler;
+import df.io.PortMode;
 import df.item.BatteryItem;
 import df.registry.ModBlocks;
 import df.registry.ModMaterials;
@@ -28,8 +32,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -60,9 +68,11 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
     private static final int[] SLOTS_TOP = new int[]{SLOT_IN_0, SLOT_IN_1, SLOT_IN_2};
     private static final int[] SLOTS_SIDES = new int[]{SLOT_BATTERY, SLOT_AUX};
     private static final int[] SLOTS_BOTTOM = new int[]{SLOT_OUT_MAIN, SLOT_OUT_BY};
+    private static final int[] SLOTS_PORT_INPUT = new int[]{SLOT_IN_0, SLOT_IN_1, SLOT_IN_2, SLOT_AUX, SLOT_BATTERY};
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private final MachineEnergyStorage energyStorage = new MachineEnergyStorage(MAX_ENERGY, MAX_ENERGY_RECEIVE);
+    private final MachinePortConfig portConfig = new MachinePortConfig(true);
     private int progress = 0;
     private int totalTime = 80;
     private int waterMb = 0;
@@ -78,6 +88,7 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
      * 3 = 水量 mB (0..4000)
      * 4 = 运行状态 (0/1)
      * 5 = 最大电量 FE (MAX_ENERGY)
+     * 6 = 接口配置位掩码（7-bit）
      */
     private final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -89,6 +100,7 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
                 case 3 -> waterMb;
                 case 4 -> running ? 1 : 0;
                 case 5 -> energyStorage.getMaxEnergyStored();
+                case 6 -> portConfig.pack();
                 default -> 0;
             };
         }
@@ -101,12 +113,13 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
                 case 2 -> totalTime = value;
                 case 3 -> waterMb = value;
                 case 4 -> running = (value != 0);
+                case 6 -> portConfig.unpack(value);
             }
         }
 
         @Override
         public int getCount() {
-            return 6;
+            return 7;
         }
     };
 
@@ -145,6 +158,110 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
         return this.energyStorage;
     }
 
+    public MachinePortConfig getPortConfig() {
+        return this.portConfig;
+    }
+
+    public boolean handlePortConfigButton(int buttonId) {
+        if (!this.portConfig.handleButtonClick(buttonId)) {
+            return false;
+        }
+        this.setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            Direction facing = this.getBlockState().getValue(MultiblockControllerBlock.FACING);
+            MultiblockPattern.syncPortBlocks(this.level, this.worldPosition, facing, getMachineType(), this.portConfig);
+        }
+        return true;
+    }
+
+    @Nullable
+    public IItemHandler getPortItemHandler(MachinePortSlot slot) {
+        PortMode mode = this.portConfig.getMode(slot);
+        if (mode == PortMode.ITEM_INPUT) {
+            MultiblockType type = getMachineType();
+            return PortItemHandler.forInput(this, SLOTS_PORT_INPUT, (realSlot, stack) -> {
+                if (realSlot == SLOT_BATTERY) return BatteryItem.isDischargeableBattery(stack);
+                if (realSlot == SLOT_AUX) {
+                    if (type.usesMold()) return isMold(stack);
+                    if (type.usesWater()) return stack.is(Items.WATER_BUCKET);
+                    return false;
+                }
+                if (realSlot >= SLOT_IN_0 && realSlot <= SLOT_IN_2) {
+                    if (BatteryItem.isDischargeableBattery(stack)) return false;
+                    if (type.usesMold() && isMold(stack)) return false;
+                    if (type.usesWater() && stack.is(Items.WATER_BUCKET)) return false;
+                    return true;
+                }
+                return false;
+            });
+        }
+        if (mode == PortMode.ITEM_OUTPUT) {
+            return PortItemHandler.forOutput(this, SLOTS_BOTTOM);
+        }
+        return null;
+    }
+
+    @Nullable
+    public IEnergyStorage getPortEnergyStorage(MachinePortSlot slot) {
+        return this.portConfig.getMode(slot) == PortMode.ENERGY_INPUT ? this.energyStorage : null;
+    }
+
+    /** 需水机器（洗矿机）的「物品输入」接口同时接受通过流体管道自动注水。 */
+    @Nullable
+    public IFluidHandler getPortFluidHandler(MachinePortSlot slot) {
+        if (!getMachineType().usesWater() || this.portConfig.getMode(slot) != PortMode.ITEM_INPUT) {
+            return null;
+        }
+        return new IFluidHandler() {
+            @Override
+            public int getTanks() {
+                return 1;
+            }
+
+            @Override
+            public FluidStack getFluidInTank(int tank) {
+                return waterMb > 0 ? new FluidStack(Fluids.WATER, waterMb) : FluidStack.EMPTY;
+            }
+
+            @Override
+            public int getTankCapacity(int tank) {
+                return MAX_WATER_MB;
+            }
+
+            @Override
+            public boolean isFluidValid(int tank, FluidStack stack) {
+                return stack.is(Fluids.WATER);
+            }
+
+            @Override
+            public int fill(FluidStack resource, FluidAction action) {
+                if (resource.isEmpty() || !resource.is(Fluids.WATER)) {
+                    return 0;
+                }
+                int space = MAX_WATER_MB - waterMb;
+                if (space <= 0) {
+                    return 0;
+                }
+                int accepted = Math.min(space, resource.getAmount());
+                if (action.execute() && accepted > 0) {
+                    waterMb += accepted;
+                    setChanged();
+                }
+                return accepted;
+            }
+
+            @Override
+            public FluidStack drain(FluidStack resource, FluidAction action) {
+                return FluidStack.EMPTY;
+            }
+
+            @Override
+            public FluidStack drain(int maxDrain, FluidAction action) {
+                return FluidStack.EMPTY;
+            }
+        };
+    }
+
     public MultiblockType getMachineType() {
         if (this.getBlockState().getBlock() instanceof MultiblockControllerBlock ctrl) {
             return ctrl.getMachineType();
@@ -178,7 +295,7 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
         MultiblockType type = be.getMachineType();
         if (!be.rolesSynced) {
             be.rolesSynced = true;
-            MultiblockPattern.syncPartsRoles(level, pos, state.getValue(MultiblockControllerBlock.FACING), type);
+            MultiblockPattern.syncPartsRoles(level, pos, state.getValue(MultiblockControllerBlock.FACING), type, be.portConfig);
         }
         boolean wasActive = state.getValue(MultiblockControllerBlock.LIT);
         boolean dirty = false;
@@ -250,6 +367,19 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
             level.setBlock(pos, state.setValue(MultiblockControllerBlock.LIT, nowActive), Block.UPDATE_ALL);
             MultiblockPattern.syncPartsLit(level, pos, facing, type, nowActive);
             dirty = true;
+        }
+
+        // 5. 自动弹出：将输出槽成品推送至所有「物品输出」接口紧邻的容器或管道
+        if (be.portConfig.isAutoEject() && level.getGameTime() % 10L == 0L) {
+            Direction facing = state.getValue(MultiblockControllerBlock.FACING);
+            for (MachinePortSlot slot : MachinePortSlot.values()) {
+                if (be.portConfig.getMode(slot) == PortMode.ITEM_OUTPUT) {
+                    BlockPos portPos = type.portWorldPos(pos, facing, slot);
+                    if (PortItemHandler.autoEjectFromSlots(level, portPos, slot.outwardDirection(facing), be, SLOTS_BOTTOM)) {
+                        dirty = true;
+                    }
+                }
+            }
         }
 
         if (dirty) {
@@ -339,6 +469,7 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
         tag.putInt("Progress", this.progress);
         tag.putInt("TotalTime", this.totalTime);
         tag.putInt("WaterMb", this.waterMb);
+        this.portConfig.save(tag);
     }
 
     @Override
@@ -351,6 +482,7 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
         int savedTotal = tag.getInt("TotalTime");
         this.totalTime = savedTotal > 0 ? savedTotal : 80;
         this.waterMb = Math.min(MAX_WATER_MB, Math.max(0, tag.getInt("WaterMb")));
+        this.portConfig.load(tag);
     }
 
     @Override

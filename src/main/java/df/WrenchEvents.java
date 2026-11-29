@@ -44,16 +44,27 @@ public final class WrenchEvents {
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
 
-        // 普通右键：调整管道点击面的流体模式，或组装多方块结构
+        // 普通右键：MEK 风格精准切换管道连接处（抽取变大 / 注入变小 / 不连接删除），或组装多方块结构
         if (!player.isShiftKeyDown()) {
-            if (level.getBlockEntity(pos) instanceof df.block.IndustrialPipeBlockEntity pipe) {
+            if (state.getBlock() instanceof df.block.IndustrialPipeBlock
+                    && level.getBlockEntity(pos) instanceof df.block.IndustrialPipeBlockEntity pipe) {
+                net.minecraft.core.Direction targetDir = df.block.IndustrialPipeBlock.resolveHitConnectionDirection(
+                        state, pos, event.getHitVec().getLocation(), event.getFace());
                 if (level instanceof ServerLevel serverLevel) {
-                    df.block.PipeMode mode = pipe.cycleMode(event.getFace());
-                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                            "hint.realindustry.pipe_mode_changed",
-                            net.minecraft.network.chat.Component.translatable("direction.realindustry." + event.getFace().getSerializedName()),
-                            net.minecraft.network.chat.Component.translatable(mode.translationKey())), true);
-                    serverLevel.playSound(null, pos, SoundEvents.COPPER_HIT, SoundSource.BLOCKS, 0.55F, 1.25F);
+                    df.block.PipeConnection next = pipe.wrenchToggleSide(serverLevel, targetDir);
+                    if (next != null) {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                                "hint.realindustry.pipe_mode_changed",
+                                net.minecraft.network.chat.Component.translatable("direction.realindustry." + targetDir.getSerializedName()),
+                                net.minecraft.network.chat.Component.translatable(next.translationKey())), true);
+                        float pitch = switch (next) {
+                            case PULL -> 1.35F;
+                            case PUSH -> 1.05F;
+                            case NONE -> 0.72F;
+                            default -> 1.2F;
+                        };
+                        serverLevel.playSound(null, pos, SoundEvents.COPPER_HIT, SoundSource.BLOCKS, 0.55F, pitch);
+                    }
                 }
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
@@ -134,6 +145,7 @@ public final class WrenchEvents {
 
     private static boolean isWrenchDismantleable(BlockState state) {
         return state.is(RealIndustry.OIL_PUMP.get())
+                || state.is(ModBlocks.WATER_PUMP.get())
                 || state.is(ModBlocks.IRON_PIPE.get())
                 || state.is(ModBlocks.BRONZE_PIPE.get())
                 || state.is(ModBlocks.STEEL_PIPE.get());

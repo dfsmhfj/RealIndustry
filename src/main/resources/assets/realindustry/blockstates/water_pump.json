@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,lit=false": { "model": "realindustry:block/water_pump", "y": 0 },
+    "facing=east,lit=false":  { "model": "realindustry:block/water_pump", "y": 90 },
+    "facing=south,lit=false": { "model": "realindustry:block/water_pump", "y": 180 },
+    "facing=west,lit=false":  { "model": "realindustry:block/water_pump", "y": 270 },
+    "facing=north,lit=true":  { "model": "realindustry:block/water_pump_lit", "y": 0 },
+    "facing=east,lit=true":   { "model": "realindustry:block/water_pump_lit", "y": 90 },
+    "facing=south,lit=true":  { "model": "realindustry:block/water_pump_lit", "y": 180 },
+    "facing=west,lit=true":   { "model": "realindustry:block/water_pump_lit", "y": 270 }
+  }
+}

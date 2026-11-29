@@ -1,5 +1,9 @@
 package df;
 
+import df.io.MachinePortConfig;
+import df.io.MachinePortSlot;
+import df.io.PortItemHandler;
+import df.io.PortMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -19,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -36,7 +41,9 @@ public class CokeOvenBlockEntity extends BlockEntity implements WorldlyContainer
     private static final int[] SLOTS_OUTPUT = new int[]{SLOT_OUTPUT};
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
+    private final MachinePortConfig portConfig = new MachinePortConfig(false);
     private int progress = 0;
+    private boolean portsSynced = false;
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -44,6 +51,7 @@ public class CokeOvenBlockEntity extends BlockEntity implements WorldlyContainer
             return switch (index) {
                 case 0 -> CokeOvenBlockEntity.this.progress;
                 case 1 -> PROCESS_TIME;
+                case 2 -> CokeOvenBlockEntity.this.portConfig.pack();
                 default -> 0;
             };
         }
@@ -52,12 +60,14 @@ public class CokeOvenBlockEntity extends BlockEntity implements WorldlyContainer
         public void set(int index, int value) {
             if (index == 0) {
                 CokeOvenBlockEntity.this.progress = value;
+            } else if (index == 2) {
+                CokeOvenBlockEntity.this.portConfig.unpack(value);
             }
         }
 
         @Override
         public int getCount() {
-            return 2;
+            return 3;
         }
     };
 
@@ -65,11 +75,43 @@ public class CokeOvenBlockEntity extends BlockEntity implements WorldlyContainer
         super(RealIndustry.COKE_OVEN_BE.get(), pos, state);
     }
 
+    public MachinePortConfig getPortConfig() {
+        return this.portConfig;
+    }
+
+    public boolean handlePortConfigButton(int buttonId) {
+        if (!this.portConfig.handleButtonClick(buttonId)) {
+            return false;
+        }
+        this.setChanged();
+        if (this.level != null && !this.level.isClientSide) {
+            Direction front = this.getBlockState().getValue(CokeOvenControllerBlock.FACING);
+            CokeOvenMultiblock.syncPortBlocks(this.level, this.worldPosition, front, this.portConfig);
+        }
+        return true;
+    }
+
+    @Nullable
+    public IItemHandler getPortItemHandler(MachinePortSlot slot) {
+        PortMode mode = this.portConfig.getMode(slot);
+        if (mode == PortMode.ITEM_INPUT) {
+            return PortItemHandler.forInput(this, SLOTS_INPUT, (realSlot, stack) -> realSlot == SLOT_INPUT && isCarbonInput(stack));
+        }
+        if (mode == PortMode.ITEM_OUTPUT) {
+            return PortItemHandler.forOutput(this, SLOTS_OUTPUT);
+        }
+        return null;
+    }
+
     public static boolean isCarbonInput(ItemStack stack) {
         return !stack.isEmpty() && stack.is(ItemTags.COALS);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, CokeOvenBlockEntity be) {
+        if (!be.portsSynced) {
+            be.portsSynced = true;
+            CokeOvenMultiblock.syncPortBlocks(level, pos, state.getValue(CokeOvenControllerBlock.FACING), be.portConfig);
+        }
         boolean wasLit = state.getValue(CokeOvenControllerBlock.LIT);
         boolean dirty = false;
         boolean working = false;
@@ -90,6 +132,18 @@ public class CokeOvenBlockEntity extends BlockEntity implements WorldlyContainer
         if (wasLit != working) {
             level.setBlock(pos, state.setValue(CokeOvenControllerBlock.LIT, working), Block.UPDATE_ALL);
             dirty = true;
+        }
+
+        if (be.portConfig.isAutoEject() && level.getGameTime() % 10L == 0L) {
+            Direction front = state.getValue(CokeOvenControllerBlock.FACING);
+            for (MachinePortSlot slot : MachinePortSlot.values()) {
+                if (be.portConfig.getMode(slot) == PortMode.ITEM_OUTPUT) {
+                    BlockPos portPos = CokeOvenMultiblock.portWorldPos(pos, front, slot);
+                    if (PortItemHandler.autoEjectFromSlots(level, portPos, slot.outwardDirection(front), be, SLOTS_OUTPUT)) {
+                        dirty = true;
+                    }
+                }
+            }
         }
 
         if (dirty) {
@@ -127,6 +181,7 @@ public class CokeOvenBlockEntity extends BlockEntity implements WorldlyContainer
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, this.items, registries);
         tag.putInt("Progress", this.progress);
+        this.portConfig.save(tag);
     }
 
     @Override
@@ -135,6 +190,7 @@ public class CokeOvenBlockEntity extends BlockEntity implements WorldlyContainer
         this.items.clear();
         ContainerHelper.loadAllItems(tag, this.items, registries);
         this.progress = Math.max(0, Math.min(PROCESS_TIME, tag.getInt("Progress")));
+        this.portConfig.load(tag);
     }
 
     @Override

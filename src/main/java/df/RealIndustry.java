@@ -460,11 +460,15 @@ public class RealIndustry {
                         output.accept(df.registry.ModMaterials.CREATIVE_BOF_CONVERTER_PLACER.get());
                         output.accept(df.registry.ModMaterials.CREATIVE_ROLLING_MILL_PLACER.get());
                         output.accept(df.registry.ModMaterials.CREATIVE_HYDRAULIC_PRESS_PLACER.get());
-                        // 石油采集设备
+                        // 石油与流体采集设备
                         output.accept(OIL_PUMP_ITEM.get());
+                        output.accept(df.registry.ModBlocks.WATER_PUMP.get());
                         output.accept(df.registry.ModFluids.CRUDE_OIL_BUCKET.get());
                         output.accept(df.registry.ModBlocks.INDUSTRIAL_TANK.get());
                         output.accept(CRUDE_OIL_BEDROCK_ITEM.get());
+                        // 城镇与据点设施
+                        output.accept(df.registry.ModBlocks.CITYHALL.get());
+                        output.accept(df.registry.ModBlocks.GATHERING_PLACE.get());
                     }).build());
 
     public RealIndustry(IEventBus modEventBus, ModContainer modContainer) {
@@ -496,33 +500,59 @@ public class RealIndustry {
     }
 
     /**
-     * 为多方块外壳部件与主控方块注册 NeoForge ItemHandler Capability：
-     * 允许原版漏斗及任意科技模组管道从机器顶部进料斗、侧面或底座任意位置自动上下料。
+     * 为多方块专属物理接口方块注册 NeoForge ItemHandler / EnergyStorage Capability：
+     * - 5 台电动机器：仅在 MULTIBLOCK_PORT 物理接口位置按 MEK 接口配置精准暴露物品输入、物品输出或 FE 能源输入；
+     * - 焦炉与高炉：仅在 KILN_PORT 物理接口位置按配置暴露物品输入/输出（严禁能源）。
      */
     private void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(
-                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
-                df.registry.ModBlocks.INDUSTRIAL_MACHINE_BE.get(),
-                (be, side) -> new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(
-                        be, side != null ? side : net.minecraft.core.Direction.NORTH)
-        );
+        // 5 台电动多方块机器的专属物理接口物品 Capability（仅限接口块，按当前模式分流）
         event.registerBlockEntity(
                 net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
                 df.registry.ModBlocks.MULTIBLOCK_PART_BE.get(),
                 (partBe, side) -> {
+                    if (!partBe.getBlockState().is(df.registry.ModBlocks.MULTIBLOCK_PORT.get()) || partBe.getLevel() == null) {
+                        return null;
+                    }
                     BlockPos ctrlPos = partBe.getControllerPos();
-                    if (ctrlPos != null && partBe.getLevel() != null
+                    if (ctrlPos != null
                             && partBe.getLevel().getBlockEntity(ctrlPos) instanceof df.multiblock.IndustrialMachineBlockEntity machine) {
-                        var role = partBe.getBlockState().getValue(df.multiblock.MultiblockPartBlock.ROLE);
-                        net.minecraft.core.Direction effective = (role == df.multiblock.MultiblockPartRole.HOPPER_TOP
-                                || role == df.multiblock.MultiblockPartRole.HOPPER_CORNER
-                                || role == df.multiblock.MultiblockPartRole.CRUSHER_JAW)
-                                ? net.minecraft.core.Direction.UP
-                                : (side != null ? side : net.minecraft.core.Direction.NORTH);
-                        return new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(machine, effective);
+                        df.io.MachinePortSlot slot = df.multiblock.MultiblockPortBlock.resolvePortSlot(
+                                partBe.getLevel(), partBe.getBlockPos(), partBe);
+                        if (slot != null) {
+                            return machine.getPortItemHandler(slot);
+                        }
                     }
                     return null;
                 }
+        );
+        // 焦炉与高炉的专属耐火砖物理接口物品 Capability（仅物品输入/输出，无能源）
+        event.registerBlock(
+                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                (level, pos, state, blockEntity, side) -> {
+                    if (df.block.KilnPortBlock.isCokeOvenPort(state)) {
+                        CokeOvenBlockEntity coke = df.block.KilnPortBlock.findCokeOvenController(level, pos, state);
+                        if (coke != null) {
+                            net.minecraft.core.Direction front = coke.getBlockState().getValue(CokeOvenControllerBlock.FACING);
+                            df.io.MachinePortSlot slot = df.block.KilnPortBlock.resolveSlot(
+                                    front, state.getValue(df.block.KilnPortBlock.FACING));
+                            if (slot != null) {
+                                return coke.getPortItemHandler(slot);
+                            }
+                        }
+                    } else if (df.block.KilnPortBlock.isBlastFurnacePort(state)) {
+                        BlastFurnaceBlockEntity bf = df.block.KilnPortBlock.findBlastFurnaceController(level, pos, state);
+                        if (bf != null) {
+                            net.minecraft.core.Direction front = bf.getBlockState().getValue(BlastFurnaceControllerBlock.FACING);
+                            df.io.MachinePortSlot slot = df.block.KilnPortBlock.resolveSlot(
+                                    front, state.getValue(df.block.KilnPortBlock.FACING));
+                            if (slot != null) {
+                                return bf.getPortItemHandler(slot);
+                            }
+                        }
+                    }
+                    return null;
+                },
+                df.registry.ModBlocks.KILN_PORT.get()
         );
         // 工业管道按侧面开放流体输入/输出 Capability，具体行为由扳手设置决定
         event.registerBlockEntity(
@@ -534,6 +564,31 @@ public class RealIndustry {
                 net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
                 OIL_PUMP_BE.get(),
                 (pump, side) -> pump.getFluidTank()
+        );
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                df.registry.ModBlocks.WATER_PUMP_BE.get(),
+                (pump, side) -> pump.getOutputFluidHandler()
+        );
+        // 洗矿机物理接口支持通过流体管道自动注水
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                df.registry.ModBlocks.MULTIBLOCK_PART_BE.get(),
+                (partBe, side) -> {
+                    if (!partBe.getBlockState().is(df.registry.ModBlocks.MULTIBLOCK_PORT.get()) || partBe.getLevel() == null) {
+                        return null;
+                    }
+                    BlockPos ctrlPos = partBe.getControllerPos();
+                    if (ctrlPos != null
+                            && partBe.getLevel().getBlockEntity(ctrlPos) instanceof df.multiblock.IndustrialMachineBlockEntity machine) {
+                        df.io.MachinePortSlot slot = df.multiblock.MultiblockPortBlock.resolvePortSlot(
+                                partBe.getLevel(), partBe.getBlockPos(), partBe);
+                        if (slot != null) {
+                            return machine.getPortFluidHandler(slot);
+                        }
+                    }
+                    return null;
+                }
         );
         event.registerBlockEntity(
                 net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
@@ -551,20 +606,22 @@ public class RealIndustry {
                 },
                 df.registry.ModBlocks.INDUSTRIAL_TANK_PART.get()
         );
-        // 注册 5 台电动多方块机器（控制器 + 任意外壳部件）及抽油机的标准 FE 能量接口
-        event.registerBlockEntity(
-                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
-                df.registry.ModBlocks.INDUSTRIAL_MACHINE_BE.get(),
-                (be, side) -> be.getEnergyStorage()
-        );
+        // 5 台电动多方块机器的专属物理接口 FE 能源输入 Capability（仅限配置为能源输入的接口块）
         event.registerBlockEntity(
                 net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
                 df.registry.ModBlocks.MULTIBLOCK_PART_BE.get(),
                 (partBe, side) -> {
+                    if (!partBe.getBlockState().is(df.registry.ModBlocks.MULTIBLOCK_PORT.get()) || partBe.getLevel() == null) {
+                        return null;
+                    }
                     BlockPos ctrlPos = partBe.getControllerPos();
-                    if (ctrlPos != null && partBe.getLevel() != null
+                    if (ctrlPos != null
                             && partBe.getLevel().getBlockEntity(ctrlPos) instanceof df.multiblock.IndustrialMachineBlockEntity machine) {
-                        return machine.getEnergyStorage();
+                        df.io.MachinePortSlot slot = df.multiblock.MultiblockPortBlock.resolvePortSlot(
+                                partBe.getLevel(), partBe.getBlockPos(), partBe);
+                        if (slot != null) {
+                            return machine.getPortEnergyStorage(slot);
+                        }
                     }
                     return null;
                 }
@@ -572,6 +629,11 @@ public class RealIndustry {
         event.registerBlockEntity(
                 net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
                 OIL_PUMP_BE.get(),
+                (be, side) -> be.getEnergyStorage()
+        );
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                df.registry.ModBlocks.WATER_PUMP_BE.get(),
                 (be, side) -> be.getEnergyStorage()
         );
         event.registerItem(

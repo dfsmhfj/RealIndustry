@@ -1,5 +1,9 @@
 package df.multiblock;
 
+import df.io.IPortConfigurableMenu;
+import df.io.MachinePortConfig;
+import df.io.MachinePortSlot;
+import df.io.PortMode;
 import df.item.BatteryItem;
 import df.registry.ModBlocks;
 import net.minecraft.network.FriendlyByteBuf;
@@ -13,6 +17,7 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 通用多方块电动工业机器菜单（新版深钢对称工业控制台布局）：
@@ -24,7 +29,7 @@ import net.minecraft.world.item.Items;
  * - 槽 5,6：右侧主产物 (115,35) + 副产物 (137,35)
  * - 最右侧洗矿机玻璃水槽液位柱：(157, 17, 12x52)
  */
-public class IndustrialMachineMenu extends AbstractContainerMenu {
+public class IndustrialMachineMenu extends AbstractContainerMenu implements IPortConfigurableMenu {
 
     private static final int INV_START = IndustrialMachineBlockEntity.SLOT_COUNT;
     private static final int INV_END = INV_START + 27;
@@ -33,15 +38,18 @@ public class IndustrialMachineMenu extends AbstractContainerMenu {
     private final Container container;
     private final ContainerData data;
     private final MultiblockType machineType;
+    @Nullable
+    private final IndustrialMachineBlockEntity blockEntity;
 
     public IndustrialMachineMenu(int containerId, Inventory playerInventory, Container container,
                                  ContainerData data, MultiblockType machineType) {
         super(ModBlocks.INDUSTRIAL_MACHINE_MENU.get(), containerId);
         checkContainerSize(container, IndustrialMachineBlockEntity.SLOT_COUNT);
-        checkContainerDataCount(data, 6);
+        checkContainerDataCount(data, 7);
         this.container = container;
         this.data = data;
         this.machineType = machineType;
+        this.blockEntity = container instanceof IndustrialMachineBlockEntity be ? be : null;
 
         // 0, 1, 2: 三原料输入槽
         this.addSlot(new Slot(container, IndustrialMachineBlockEntity.SLOT_IN_0, 28, 18));
@@ -112,7 +120,7 @@ public class IndustrialMachineMenu extends AbstractContainerMenu {
     public IndustrialMachineMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
         this(containerId, playerInventory,
                 new SimpleContainer(IndustrialMachineBlockEntity.SLOT_COUNT),
-                new SimpleContainerData(6),
+                new SimpleContainerData(7),
                 readTypeFromBuf(buf));
     }
 
@@ -160,6 +168,29 @@ public class IndustrialMachineMenu extends AbstractContainerMenu {
         int w = this.data.get(3);
         if (w <= 0) return 0;
         return Math.min(height, Math.max(1, w * height / IndustrialMachineBlockEntity.MAX_WATER_MB));
+    }
+
+    @Override
+    public boolean supportsEnergyPort() {
+        return true;
+    }
+
+    @Override
+    public PortMode getPortMode(MachinePortSlot slot) {
+        return MachinePortConfig.unpackMode(this.data.get(6), slot, true);
+    }
+
+    @Override
+    public boolean isAutoEject() {
+        return MachinePortConfig.unpackAutoEject(this.data.get(6));
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (this.blockEntity != null) {
+            return this.blockEntity.handlePortConfigButton(id);
+        }
+        return false;
     }
 
     @Override

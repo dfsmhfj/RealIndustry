@@ -6,11 +6,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,10 +30,13 @@ public class IndustrialTankBlockEntity extends BlockEntity implements MenuProvid
     public static final int CAPACITY = 30_000_000;
     public static final int OUTPUT_PER_OPERATION = 250;
 
+    private int lastSyncedBucketStep = -1;
+
     private final FluidTank tank = new FluidTank(CAPACITY) {
         @Override
         protected void onContentsChanged() {
             setChanged();
+            syncVisualFluidIfNeeded();
         }
     };
     private final IFluidHandler inputHandler = new InputHandler();
@@ -101,6 +108,18 @@ public class IndustrialTankBlockEntity extends BlockEntity implements MenuProvid
         this.partsFacing = facing;
     }
 
+    private void syncVisualFluidIfNeeded() {
+        if (this.level == null || this.level.isClientSide) {
+            return;
+        }
+        int step = this.tank.isEmpty() ? 0 : Math.max(1, (int) ((long) this.tank.getFluidAmount() * 100L / CAPACITY));
+        if (step != this.lastSyncedBucketStep) {
+            this.lastSyncedBucketStep = step;
+            BlockState state = getBlockState();
+            this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS);
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -114,7 +133,22 @@ public class IndustrialTankBlockEntity extends BlockEntity implements MenuProvid
         super.loadAdditional(tag, registries);
         if (tag.contains("FluidTank")) {
             this.tank.readFromNBT(registries, tag.getCompound("FluidTank"));
+        } else {
+            this.tank.setFluid(FluidStack.EMPTY);
         }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        saveAdditional(tag, registries);
+        return tag;
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

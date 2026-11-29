@@ -28,6 +28,7 @@ public class IndustrialMachineScreen extends AbstractContainerScreen<IndustrialM
 
     private static final int COL_TITLE = 0xFFE6ECF5;
     private static final int COL_INV_LABEL = 0xFF9AA5B5;
+    private final PortConfigPanel portPanel = new PortConfigPanel();
 
     public IndustrialMachineScreen(IndustrialMachineMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -80,6 +81,26 @@ public class IndustrialMachineScreen extends AbstractContainerScreen<IndustrialM
                         mouseX, mouseY);
             }
         }
+
+        // 3. MEK 风格侧边接口管理面板悬停提示
+        this.portPanel.renderTooltip(graphics, this.font, this.leftPos, this.topPos, this.menu, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (this.minecraft != null && this.portPanel.mouseClicked(
+                this.minecraft, this.menu, this.leftPos, this.topPos, mouseX, mouseY, button)) {
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
+        if (this.portPanel.isPointInside(guiLeft, guiTop, mouseX, mouseY)) {
+            return false;
+        }
+        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, mouseButton);
     }
 
     @Override
@@ -126,5 +147,8 @@ public class IndustrialMachineScreen extends AbstractContainerScreen<IndustrialM
         if (prog > 0) {
             graphics.blit(TEXTURE, x + 87, y + 35, 176, 74, prog, 16);
         }
+
+        // 6. 左侧 MEK 风格接口配置管理面板
+        this.portPanel.render(graphics, this.font, x, y, this.menu, mouseX, mouseY);
     }
 }

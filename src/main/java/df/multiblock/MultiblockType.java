@@ -1,13 +1,16 @@
 package df.multiblock;
 
 import df.RealIndustry;
+import df.io.MachinePortSlot;
 import df.registry.ModBlocks;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 第一阶段 5 台真实比例沉浸多方块工业机器的“单一真相源”定义：
@@ -313,6 +316,60 @@ public enum MultiblockType {
             case 'F' -> MultiblockPartRole.KILN_BURNER;
             default -> MultiblockPartRole.SHEETMETAL;
         };
+    }
+
+    /**
+     * 返回每台电动机器 3 个可配置接口槽位（左 / 后 / 右）的局部坐标 {rx, ry, rz}：
+     * - 粉碎机：左 (2,1,1)、右 (0,1,1) 为两侧中层正中，后 (1,0,2) 为背面底层两钢架之间；
+     * - 洗矿机：左 (3,1,1)、右 (0,1,1) 为两侧中层正中，后 (1,0,2) 为背面底层主控正后方；
+     * - 氧气转炉：左 (2,1,1)、右 (0,1,1) 为两侧中层正中，后 (1,0,2) 为背面底层正中（避开中层窑窗）；
+     * - 工业轧钢机：左 (4,0,1)、右 (0,0,1) 为传送带两端正下方底座，后 (2,0,2) 为主控正后方底座；
+     * - 冲压机：左 (2,0,1)、右 (0,0,1)、后 (1,0,2) 为底层重型基座三侧正中（保持立柱空腔完整）。
+     */
+    public int[] portLocalCoords(MachinePortSlot slot) {
+        return switch (this) {
+            case JAW_CRUSHER -> switch (slot) {
+                case LEFT -> new int[]{2, 1, 1};
+                case BACK -> new int[]{1, 0, 2};
+                case RIGHT -> new int[]{0, 1, 1};
+            };
+            case ORE_WASHER -> switch (slot) {
+                case LEFT -> new int[]{3, 1, 1};
+                case BACK -> new int[]{1, 0, 2};
+                case RIGHT -> new int[]{0, 1, 1};
+            };
+            case BOF_CONVERTER -> switch (slot) {
+                case LEFT -> new int[]{2, 1, 1};
+                case BACK -> new int[]{1, 0, 2};
+                case RIGHT -> new int[]{0, 1, 1};
+            };
+            case ROLLING_MILL -> switch (slot) {
+                case LEFT -> new int[]{4, 0, 1};
+                case BACK -> new int[]{2, 0, 2};
+                case RIGHT -> new int[]{0, 0, 1};
+            };
+            case HYDRAULIC_PRESS -> switch (slot) {
+                case LEFT -> new int[]{2, 0, 1};
+                case BACK -> new int[]{1, 0, 2};
+                case RIGHT -> new int[]{0, 0, 1};
+            };
+        };
+    }
+
+    @Nullable
+    public MachinePortSlot portSlotAt(int rx, int ry, int rz) {
+        for (MachinePortSlot slot : MachinePortSlot.values()) {
+            int[] c = portLocalCoords(slot);
+            if (c[0] == rx && c[1] == ry && c[2] == rz) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    public BlockPos portWorldPos(BlockPos controllerPos, Direction facing, MachinePortSlot slot) {
+        int[] c = portLocalCoords(slot);
+        return MultiblockPattern.localToWorld(controllerPos, facing, this, c[0], c[1], c[2]);
     }
 
     public static MultiblockType byId(String id) {

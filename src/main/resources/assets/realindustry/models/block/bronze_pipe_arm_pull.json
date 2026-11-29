@@ -1,0 +1,29 @@
+{
+  "textures": {
+    "pipe": "realindustry:block/bronze_pipe",
+    "flange": "realindustry:block/bronze_pipe_flange",
+    "particle": "realindustry:block/bronze_pipe"
+  },
+  "elements": [
+    {
+      "from": [3, 3, 0], "to": [13, 13, 3],
+      "faces": {
+        "north": { "texture": "#flange", "uv": [3, 3, 13, 13], "cullface": "north" },
+        "south": { "texture": "#flange", "uv": [3, 3, 13, 13] },
+        "west":  { "texture": "#flange", "uv": [3, 3, 6, 13] },
+        "east":  { "texture": "#flange", "uv": [10, 3, 13, 13] },
+        "up":    { "texture": "#flange", "uv": [3, 3, 13, 6] },
+        "down":  { "texture": "#flange", "uv": [3, 10, 13, 13] }
+      }
+    },
+    {
+      "from": [5, 5, 3], "to": [11, 11, 5],
+      "faces": {
+        "west": { "texture": "#pipe", "uv": [5, 3, 11, 5], "rotation": 90 },
+        "east": { "texture": "#pipe", "uv": [5, 3, 11, 5], "rotation": 90 },
+        "up":   { "texture": "#pipe", "uv": [5, 3, 11, 5] },
+        "down": { "texture": "#pipe", "uv": [5, 3, 11, 5] }
+      }
+    }
+  ]
+}

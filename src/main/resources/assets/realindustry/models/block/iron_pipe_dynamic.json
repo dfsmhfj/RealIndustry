@@ -1,0 +1,7 @@
+{
+  "loader": "realindustry:industrial_pipe",
+  "material": "iron",
+  "textures": {
+    "particle": "realindustry:block/iron_pipe"
+  }
+}

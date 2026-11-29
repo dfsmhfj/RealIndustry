@@ -1,0 +1,644 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "realindustry:block/cityhall_top",
+		"top": "realindustry:block/cityhall_top",
+		"front": "realindustry:block/cityhall_front",
+		"side": "realindustry:block/cityhall_side",
+		"bottom": "realindustry:block/cityhall_bottom",
+		"props": "realindustry:block/cityhall_props",
+		"paper_bottom": "realindustry:block/cityhall_paper_bottom"
+	},
+	"elements": [
+		{
+			"name": "桌板",
+			"from": [
+				0,
+				14,
+				0
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					0,
+					14,
+					0
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						2
+					],
+					"texture": "#side"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						16,
+						2
+					],
+					"texture": "#side"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						2
+					],
+					"texture": "#front"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						16,
+						2
+					],
+					"texture": "#side"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#top"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#bottom"
+				}
+			}
+		},
+		{
+			"name": "背板",
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				14,
+				2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						2,
+						16,
+						16
+					],
+					"texture": "#side"
+				},
+				"east": {
+					"uv": [
+						14,
+						2,
+						16,
+						16
+					],
+					"texture": "#side"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						16,
+						16
+					],
+					"texture": "#front"
+				},
+				"west": {
+					"uv": [
+						0,
+						2,
+						2,
+						16
+					],
+					"texture": "#side"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						2
+					],
+					"texture": "#top"
+				},
+				"down": {
+					"uv": [
+						0,
+						14,
+						16,
+						16
+					],
+					"texture": "#bottom"
+				}
+			}
+		},
+		{
+			"name": "左腿",
+			"from": [
+				0,
+				0,
+				2
+			],
+			"to": [
+				2,
+				14,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					2,
+					0,
+					0
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						2,
+						2,
+						16
+					],
+					"texture": "#side"
+				},
+				"east": {
+					"uv": [
+						0,
+						2,
+						14,
+						16
+					],
+					"texture": "#bottom"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						2,
+						16
+					],
+					"texture": "#front"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						16,
+						16
+					],
+					"texture": "#side"
+				},
+				"up": {
+					"uv": [
+						2,
+						0,
+						16,
+						2
+					],
+					"rotation": 90,
+					"texture": "#top"
+				},
+				"down": {
+					"uv": [
+						2,
+						14,
+						16,
+						16
+					],
+					"rotation": 270,
+					"texture": "#bottom"
+				}
+			}
+		},
+		{
+			"name": "右腿",
+			"from": [
+				14,
+				0,
+				2
+			],
+			"to": [
+				16,
+				14,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					16,
+					0,
+					0
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						2,
+						2,
+						16
+					],
+					"texture": "#side"
+				},
+				"east": {
+					"uv": [
+						0,
+						2,
+						14,
+						16
+					],
+					"texture": "#side"
+				},
+				"south": {
+					"uv": [
+						14,
+						2,
+						16,
+						16
+					],
+					"texture": "#front"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						16,
+						16
+					],
+					"texture": "#bottom"
+				},
+				"up": {
+					"uv": [
+						2,
+						0,
+						16,
+						2
+					],
+					"rotation": 90,
+					"texture": "#top"
+				},
+				"down": {
+					"uv": [
+						2,
+						14,
+						16,
+						16
+					],
+					"rotation": 270,
+					"texture": "#bottom"
+				}
+			}
+		},
+		{
+			"name": "抽屉",
+			"from": [
+				2,
+				9,
+				2
+			],
+			"to": [
+				14,
+				14,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					0,
+					14,
+					0
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						2,
+						14,
+						7
+					],
+					"texture": "#side"
+				},
+				"east": {
+					"uv": [
+						0,
+						2,
+						14,
+						7
+					],
+					"texture": "#side"
+				},
+				"south": {
+					"uv": [
+						2,
+						2,
+						14,
+						7
+					],
+					"texture": "#front"
+				},
+				"west": {
+					"uv": [
+						2,
+						2,
+						16,
+						7
+					],
+					"texture": "#side"
+				},
+				"up": {
+					"uv": [
+						2,
+						2,
+						14,
+						16
+					],
+					"texture": "#top"
+				},
+				"down": {
+					"uv": [
+						2,
+						0,
+						14,
+						14
+					],
+					"texture": "#bottom"
+				}
+			}
+		},
+		{
+			"name": "笔筒",
+			"from": [
+				13,
+				16,
+				0
+			],
+			"to": [
+				16,
+				21,
+				3
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					13,
+					16,
+					1
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						3,
+						3,
+						8
+					],
+					"texture": "#props"
+				},
+				"east": {
+					"uv": [
+						0,
+						3,
+						3,
+						8
+					],
+					"texture": "#props"
+				},
+				"south": {
+					"uv": [
+						0,
+						3,
+						3,
+						8
+					],
+					"texture": "#props"
+				},
+				"west": {
+					"uv": [
+						0,
+						3,
+						3,
+						8
+					],
+					"texture": "#props"
+				},
+				"up": {
+					"uv": [
+						0,
+						9,
+						3,
+						12
+					],
+					"texture": "#props"
+				},
+				"down": {
+					"uv": [
+						0,
+						13,
+						3,
+						16
+					],
+					"texture": "#props"
+				}
+			}
+		},
+		{
+			"name": "纸",
+			"from": [
+				4,
+				17,
+				2
+			],
+			"to": [
+				12,
+				18,
+				13
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					17,
+					7.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						8,
+						1
+					],
+					"texture": "#props"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						11,
+						1
+					],
+					"texture": "#props"
+				},
+				"south": {
+					"uv": [
+						4,
+						0,
+						12,
+						1
+					],
+					"texture": "#props"
+				},
+				"west": {
+					"uv": [
+						3,
+						0,
+						14,
+						1
+					],
+					"texture": "#props"
+				},
+				"up": {
+					"uv": [
+						4,
+						3,
+						12,
+						14
+					],
+					"texture": "#props"
+				},
+				"down": {
+					"uv": [
+						4,
+						3,
+						12,
+						14
+					],
+					"texture": "#props"
+				}
+			}
+		},
+		{
+			"name": "纸",
+			"from": [
+				4,
+				16,
+				3
+			],
+			"to": [
+				12,
+				17,
+				14
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "y",
+				"origin": [
+					8,
+					17,
+					8.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						8,
+						1
+					],
+					"texture": "#paper_bottom"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						11,
+						1
+					],
+					"texture": "#paper_bottom"
+				},
+				"south": {
+					"uv": [
+						4,
+						0,
+						12,
+						1
+					],
+					"texture": "#paper_bottom"
+				},
+				"west": {
+					"uv": [
+						3,
+						0,
+						14,
+						1
+					],
+					"texture": "#paper_bottom"
+				},
+				"up": {
+					"uv": [
+						4,
+						3,
+						12,
+						14
+					],
+					"texture": "#paper_bottom"
+				},
+				"down": {
+					"uv": [
+						4,
+						3,
+						12,
+						14
+					],
+					"texture": "#paper_bottom"
+				}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"scale": [
+				0.3,
+				0.3,
+				0.3
+			]
+		}
+	}
+}

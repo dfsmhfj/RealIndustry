@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "realindustry:block/water_pump_front_lit",
+    "side": "realindustry:block/water_pump_side",
+    "top": "realindustry:block/water_pump_top",
+    "bottom": "realindustry:block/water_pump_bottom"
+  }
+}

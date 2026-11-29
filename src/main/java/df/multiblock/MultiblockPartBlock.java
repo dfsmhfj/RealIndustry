@@ -261,7 +261,9 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         BlockPos ctrlPos = null;
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof MultiblockPartBlockEntity partBe) {
+        if (!state.is(newState.getBlock())
+                && !MultiblockPattern.isMultiblockBlock(newState)
+                && level.getBlockEntity(pos) instanceof MultiblockPartBlockEntity partBe) {
             ctrlPos = partBe.getControllerPos();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

@@ -1,6 +1,10 @@
 package df;
 
 import com.mojang.logging.LogUtils;
+import df.block.KilnPortBlock;
+import df.io.MachinePortConfig;
+import df.io.MachinePortSlot;
+import df.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -101,6 +105,7 @@ public final class BlastFurnaceMultiblock {
         // 替换顶部 2 块烟囱砖（dy = 4, 5）
         level.setBlock(baseCenter.offset(0, 4, 0), chimneyState, Block.UPDATE_ALL);
         level.setBlock(baseCenter.offset(0, 5, 0), chimneyState, Block.UPDATE_ALL);
+        syncPortBlocks(level, furnacePos, front, new MachinePortConfig(false));
 
         level.playSound(null, furnacePos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 0.95F);
         level.sendParticles(
@@ -180,6 +185,7 @@ public final class BlastFurnaceMultiblock {
         }
         level.setBlock(baseCenter.offset(0, 4, 0), chimneyState, Block.UPDATE_ALL);
         level.setBlock(baseCenter.offset(0, 5, 0), chimneyState, Block.UPDATE_ALL);
+        syncPortBlocks(level, controllerPos, front, new MachinePortConfig(false));
 
         level.playSound(null, controllerPos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 0.95F);
         level.sendParticles(
@@ -230,7 +236,7 @@ public final class BlastFurnaceMultiblock {
                     BlockState s = serverLevel.getBlockState(p);
                     if (p.equals(controllerPos) && s.is(RealIndustry.BLAST_FURNACE_CONTROLLER.get())) {
                         serverLevel.setBlock(p, furnaceState, Block.UPDATE_ALL);
-                    } else if (s.is(RealIndustry.BLAST_FURNACE_BRICK.get())) {
+                    } else if (s.is(RealIndustry.BLAST_FURNACE_BRICK.get()) || KilnPortBlock.isBlastFurnacePort(s)) {
                         serverLevel.setBlock(p, firebrickState, Block.UPDATE_ALL);
                     }
                 }
@@ -392,7 +398,7 @@ public final class BlastFurnaceMultiblock {
                             return false;
                         }
                     } else {
-                        if (!s.is(RealIndustry.BLAST_FURNACE_BRICK.get())) {
+                        if (!s.is(RealIndustry.BLAST_FURNACE_BRICK.get()) && !KilnPortBlock.isBlastFurnacePort(s)) {
                             return false;
                         }
                     }
@@ -414,10 +420,40 @@ public final class BlastFurnaceMultiblock {
         return brokenBelongsToStructure;
     }
 
+    public static BlockPos portWorldPos(BlockPos controllerPos, Direction front, MachinePortSlot slot) {
+        BlockPos baseCenter = controllerPos.relative(front.getOpposite());
+        return baseCenter.relative(slot.outwardDirection(front));
+    }
+
+    /**
+     * 将高炉底层左/右/后 3 格耐火砖同步为带状态显示与纯物品 Capability 转发的窑炉接口方块（兼容旧存档热升级）。
+     */
+    public static void syncPortBlocks(Level level, BlockPos controllerPos, Direction front, MachinePortConfig config) {
+        for (MachinePortSlot slot : MachinePortSlot.values()) {
+            BlockPos wp = portWorldPos(controllerPos, front, slot);
+            BlockState st = level.getBlockState(wp);
+            if (!st.is(RealIndustry.BLAST_FURNACE_BRICK.get()) && !KilnPortBlock.isBlastFurnacePort(st)) {
+                continue;
+            }
+            Direction outDir = slot.outwardDirection(front);
+            KilnPortBlock.KilnMode km = KilnPortBlock.KilnMode.fromPortMode(config.getMode(slot));
+            BlockState target = ModBlocks.KILN_PORT.get().defaultBlockState()
+                    .setValue(KilnPortBlock.FACING, outDir)
+                    .setValue(KilnPortBlock.MODE, km)
+                    .setValue(KilnPortBlock.KIND, KilnPortBlock.KilnKind.BLAST_FURNACE);
+            if (!st.equals(target)) {
+                level.setBlock(wp, target, Block.UPDATE_ALL);
+            }
+            level.invalidateCapabilities(wp);
+            level.updateNeighborsAt(wp, ModBlocks.KILN_PORT.get());
+        }
+    }
+
     public static boolean isBlastFurnacePart(BlockState state) {
         return state.is(RealIndustry.BLAST_FURNACE_CONTROLLER.get())
                 || state.is(RealIndustry.BLAST_FURNACE_BRICK.get())
-                || state.is(RealIndustry.BLAST_FURNACE_CHIMNEY.get());
+                || state.is(RealIndustry.BLAST_FURNACE_CHIMNEY.get())
+                || KilnPortBlock.isBlastFurnacePort(state);
     }
 
     private record AssembledMatch(BlockPos baseCenter, Direction front) {

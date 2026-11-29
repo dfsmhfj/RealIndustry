@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,kind=coke_oven,mode=none": { "model": "realindustry:block/kiln_port_coke_oven_none", "y": 0 },
+    "facing=east,kind=coke_oven,mode=none": { "model": "realindustry:block/kiln_port_coke_oven_none", "y": 90 },
+    "facing=south,kind=coke_oven,mode=none": { "model": "realindustry:block/kiln_port_coke_oven_none", "y": 180 },
+    "facing=west,kind=coke_oven,mode=none": { "model": "realindustry:block/kiln_port_coke_oven_none", "y": 270 },
+    "facing=north,kind=coke_oven,mode=item_input": { "model": "realindustry:block/kiln_port_coke_oven_item_input", "y": 0 },
+    "facing=east,kind=coke_oven,mode=item_input": { "model": "realindustry:block/kiln_port_coke_oven_item_input", "y": 90 },
+    "facing=south,kind=coke_oven,mode=item_input": { "model": "realindustry:block/kiln_port_coke_oven_item_input", "y": 180 },
+    "facing=west,kind=coke_oven,mode=item_input": { "model": "realindustry:block/kiln_port_coke_oven_item_input", "y": 270 },
+    "facing=north,kind=coke_oven,mode=item_output": { "model": "realindustry:block/kiln_port_coke_oven_item_output", "y": 0 },
+    "facing=east,kind=coke_oven,mode=item_output": { "model": "realindustry:block/kiln_port_coke_oven_item_output", "y": 90 },
+    "facing=south,kind=coke_oven,mode=item_output": { "model": "realindustry:block/kiln_port_coke_oven_item_output", "y": 180 },
+    "facing=west,kind=coke_oven,mode=item_output": { "model": "realindustry:block/kiln_port_coke_oven_item_output", "y": 270 },
+    "facing=north,kind=blast_furnace,mode=none": { "model": "realindustry:block/kiln_port_blast_furnace_none", "y": 0 },
+    "facing=east,kind=blast_furnace,mode=none": { "model": "realindustry:block/kiln_port_blast_furnace_none", "y": 90 },
+    "facing=south,kind=blast_furnace,mode=none": { "model": "realindustry:block/kiln_port_blast_furnace_none", "y": 180 },
+    "facing=west,kind=blast_furnace,mode=none": { "model": "realindustry:block/kiln_port_blast_furnace_none", "y": 270 },
+    "facing=north,kind=blast_furnace,mode=item_input": { "model": "realindustry:block/kiln_port_blast_furnace_item_input", "y": 0 },
+    "facing=east,kind=blast_furnace,mode=item_input": { "model": "realindustry:block/kiln_port_blast_furnace_item_input", "y": 90 },
+    "facing=south,kind=blast_furnace,mode=item_input": { "model": "realindustry:block/kiln_port_blast_furnace_item_input", "y": 180 },
+    "facing=west,kind=blast_furnace,mode=item_input": { "model": "realindustry:block/kiln_port_blast_furnace_item_input", "y": 270 },
+    "facing=north,kind=blast_furnace,mode=item_output": { "model": "realindustry:block/kiln_port_blast_furnace_item_output", "y": 0 },
+    "facing=east,kind=blast_furnace,mode=item_output": { "model": "realindustry:block/kiln_port_blast_furnace_item_output", "y": 90 },
+    "facing=south,kind=blast_furnace,mode=item_output": { "model": "realindustry:block/kiln_port_blast_furnace_item_output", "y": 180 },
+    "facing=west,kind=blast_furnace,mode=item_output": { "model": "realindustry:block/kiln_port_blast_furnace_item_output", "y": 270 }
+  }
+}

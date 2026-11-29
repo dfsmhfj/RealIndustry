@@ -1,17 +1,23 @@
 package df.registry;
 
 import df.RealIndustry;
+import df.block.CityhallBlock;
+import df.block.GatheringPlaceBlock;
 import df.block.IndustrialPipeBlock;
 import df.block.IndustrialPipeBlockEntity;
 import df.block.IndustrialTankBlock;
 import df.block.IndustrialTankBlockEntity;
 import df.block.IndustrialTankPartBlock;
+import df.block.KilnPortBlock;
 import df.block.SteelScaffoldingBlock;
+import df.block.WaterPumpBlock;
+import df.block.WaterPumpBlockEntity;
 import df.multiblock.IndustrialMachineBlockEntity;
 import df.multiblock.IndustrialMachineMenu;
 import df.multiblock.MultiblockControllerBlock;
 import df.multiblock.MultiblockPartBlock;
 import df.multiblock.MultiblockPartBlockEntity;
+import df.multiblock.MultiblockPortBlock;
 import df.multiblock.MultiblockType;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.inventory.MenuType;
@@ -249,6 +255,24 @@ public final class ModBlocks {
                     .strength(4.0f, 18.0f)
                     .requiresCorrectToolForDrops()));
 
+    // === 3.5 城镇与据点设施方块 ===
+    public static final DeferredBlock<Block> CITYHALL = registerWithItem("cityhall",
+            () -> new CityhallBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .instrument(NoteBlockInstrument.BASS)
+                    .sound(SoundType.WOOD)
+                    .strength(2.5f, 6.0f)
+                    .noOcclusion()));
+
+    public static final DeferredBlock<Block> GATHERING_PLACE = registerWithItem("gathering_place",
+            () -> new GatheringPlaceBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(2.0f, 6.0f)
+                    .lightLevel(state -> 15)
+                    .noOcclusion()));
+
     // === 4. 多方块通用工业工程方块 ===
     public static final DeferredBlock<Block> STEEL_SCAFFOLDING = registerWithItem("steel_scaffolding",
             () -> new SteelScaffoldingBlock(BlockBehaviour.Properties.of()
@@ -331,6 +355,22 @@ public final class ModBlocks {
     public static final DeferredHolder<MenuType<?>, MenuType<df.IndustrialTankMenu>> INDUSTRIAL_TANK_MENU =
             RealIndustry.MENUS.register("industrial_tank", () -> IMenuTypeExtension.create(df.IndustrialTankMenu::new));
 
+    // === 5.5 电动工业抽水泵 ===
+    public static final DeferredBlock<Block> WATER_PUMP = registerWithItem("water_pump",
+            () -> new WaterPumpBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .sound(SoundType.METAL)
+                    .strength(3.0f, 6.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterPumpBlockEntity>> WATER_PUMP_BE =
+            RealIndustry.BLOCK_ENTITIES.register("water_pump", () -> BlockEntityType.Builder.of(
+                    WaterPumpBlockEntity::new, WATER_PUMP.get()
+            ).build(null));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<df.WaterPumpMenu>> WATER_PUMP_MENU =
+            RealIndustry.MENUS.register("water_pump", () -> IMenuTypeExtension.create(df.WaterPumpMenu::new));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialPipeBlockEntity>> INDUSTRIAL_PIPE_BE =
             RealIndustry.BLOCK_ENTITIES.register("industrial_pipe", () -> BlockEntityType.Builder.of(
                     IndustrialPipeBlockEntity::new,
@@ -346,6 +386,21 @@ public final class ModBlocks {
                     .noOcclusion()
                     .lightLevel(state -> state.getValue(MultiblockPartBlock.LIT)
                             && state.getValue(MultiblockPartBlock.ROLE).isEmissiveWhenLit() ? 14 : 0)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> MULTIBLOCK_PORT = RealIndustry.BLOCKS.register("multiblock_port",
+            () -> new MultiblockPortBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(4.0f, 10.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> KILN_PORT = RealIndustry.BLOCKS.register("kiln_port",
+            () -> new KilnPortBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE)
+                    .strength(2.5f, 8.0f)
                     .requiresCorrectToolForDrops()));
 
     public static final DeferredBlock<Block> JAW_CRUSHER_CONTROLLER = registerController("jaw_crusher_controller", MultiblockType.JAW_CRUSHER);
@@ -370,7 +425,8 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MultiblockPartBlockEntity>> MULTIBLOCK_PART_BE =
             RealIndustry.BLOCK_ENTITIES.register("multiblock_part", () -> BlockEntityType.Builder.of(
                     MultiblockPartBlockEntity::new,
-                    MULTIBLOCK_PART.get()
+                    MULTIBLOCK_PART.get(),
+                    MULTIBLOCK_PORT.get()
             ).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialMachineBlockEntity>> INDUSTRIAL_MACHINE_BE =
