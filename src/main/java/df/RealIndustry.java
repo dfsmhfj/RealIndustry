@@ -462,6 +462,8 @@ public class RealIndustry {
                         output.accept(df.registry.ModMaterials.CREATIVE_HYDRAULIC_PRESS_PLACER.get());
                         // 石油采集设备
                         output.accept(OIL_PUMP_ITEM.get());
+                        output.accept(df.registry.ModFluids.CRUDE_OIL_BUCKET.get());
+                        output.accept(df.registry.ModBlocks.INDUSTRIAL_TANK.get());
                         output.accept(CRUDE_OIL_BEDROCK_ITEM.get());
                     }).build());
 
@@ -470,9 +472,12 @@ public class RealIndustry {
         df.registry.ModMaterials.init();
         df.registry.ModBlocks.init();
         df.registry.ModPlastics.init();
+        df.registry.ModFluids.init();
 
         // 注册到事件总线
         BLOCK_ENTITIES.register(modEventBus);
+        df.registry.ModFluids.FLUID_TYPES.register(modEventBus);
+        df.registry.ModFluids.FLUIDS.register(modEventBus);
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         ARMOR_MATERIALS.register(modEventBus);
@@ -518,6 +523,33 @@ public class RealIndustry {
                     }
                     return null;
                 }
+        );
+        // 工业管道按侧面开放流体输入/输出 Capability，具体行为由扳手设置决定
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                df.registry.ModBlocks.INDUSTRIAL_PIPE_BE.get(),
+                (pipe, side) -> pipe.getFluidHandler(side)
+        );
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                OIL_PUMP_BE.get(),
+                (pump, side) -> pump.getFluidTank()
+        );
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                df.registry.ModBlocks.INDUSTRIAL_TANK_BE.get(),
+                (tank, side) -> tank.getFluidHandler(side)
+        );
+        // 储罐体积内的占位格同样转发流体接口：管道贴着罐体任意一格都能正常接入
+        event.registerBlock(
+                net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                (level, pos, state, blockEntity, side) -> {
+                    net.minecraft.core.BlockPos controller = df.block.IndustrialTankPartBlock.findController(level, pos);
+                    return controller != null
+                            && level.getBlockEntity(controller) instanceof df.block.IndustrialTankBlockEntity tank
+                            ? tank.getFluidHandler(side) : null;
+                },
+                df.registry.ModBlocks.INDUSTRIAL_TANK_PART.get()
         );
         // 注册 5 台电动多方块机器（控制器 + 任意外壳部件）及抽油机的标准 FE 能量接口
         event.registerBlockEntity(
@@ -580,6 +612,7 @@ public class RealIndustry {
             event.accept(df.registry.ModBlocks.INDUSTRIAL_CONCRETE_SLAB);
             event.accept(df.registry.ModBlocks.STEEL_SCAFFOLDING);
             event.accept(df.registry.ModBlocks.STEEL_SHEETMETAL);
+            event.accept(df.registry.ModBlocks.INDUSTRIAL_TANK);
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(df.registry.ModBlocks.LIMESTONE);
             event.accept(df.registry.ModBlocks.GYPSUM_ORE);
@@ -610,6 +643,7 @@ public class RealIndustry {
             event.accept(df.registry.ModMaterials.TITANIUM_INGOT);
             event.accept(df.registry.ModMaterials.PLATINUM_INGOT);
             event.accept(df.registry.ModMaterials.CEMENT.get());
+            event.accept(df.registry.ModFluids.CRUDE_OIL_BUCKET.get());
             event.accept(df.registry.ModMaterials.STEEL_PLATE);
             event.accept(df.registry.ModMaterials.STEEL_ROD);
             event.accept(df.registry.ModMaterials.STEEL_GEAR);

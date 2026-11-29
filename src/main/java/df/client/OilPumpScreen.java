@@ -52,6 +52,16 @@ public class OilPumpScreen extends AbstractContainerScreen<OilPumpMenu> {
 
         int ex = this.leftPos + 8;
         int ey = this.topPos + 18;
+        int fx = this.leftPos + 54;
+        int fy = this.topPos + 64;
+        if (mouseX >= fx && mouseX < fx + 108 && mouseY >= fy && mouseY < fy + 5) {
+            graphics.renderComponentTooltip(this.font, List.of(
+                    Component.translatable("gui.realindustry.oil_pump.internal_tank",
+                            String.format(Locale.ROOT, "%,d", this.menu.getFluidAmount()),
+                            String.format(Locale.ROOT, "%,d", this.menu.getFluidCapacity()))
+                            .withStyle(ChatFormatting.AQUA)
+            ), mouseX, mouseY);
+        }
         if (mouseX >= ex && mouseX < ex + 12 && mouseY >= ey && mouseY < ey + 52) {
             graphics.renderComponentTooltip(this.font, List.of(
                     Component.translatable("gui.realindustry.energy_bar",
@@ -85,6 +95,10 @@ public class OilPumpScreen extends AbstractContainerScreen<OilPumpMenu> {
         }
 
         // 油田储量进度条填充
+        int fluidWidth = this.menu.getFluidScaled(108);
+        if (fluidWidth > 0) {
+            graphics.fill(x + 54, y + 64, x + 54 + fluidWidth, y + 69, 0xFF40372C);
+        }
         int capacity = this.menu.capacity();
         int remaining = this.menu.remaining();
         if (capacity > 0 && remaining > 0) {
@@ -127,6 +141,9 @@ public class OilPumpScreen extends AbstractContainerScreen<OilPumpMenu> {
         int statusCol;
         if (remaining <= 0) {
             status = Component.translatable("gui.realindustry.oil_pump.depleted");
+            statusCol = COL_WARN;
+        } else if (this.menu.isFluidFull()) {
+            status = Component.translatable("gui.realindustry.oil_pump.fluid_full");
             statusCol = COL_WARN;
         } else if (!this.menu.isPowered() && this.menu.getEnergy() < OilPumpBlockEntity.FE_PER_TICK) {
             status = Component.translatable("gui.realindustry.oil_pump.no_power");

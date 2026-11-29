@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "realindustry:block/industrial_tank_block" },
+    "facing=east": { "model": "realindustry:block/industrial_tank_block", "y": 90 },
+    "facing=south": { "model": "realindustry:block/industrial_tank_block", "y": 180 },
+    "facing=west": { "model": "realindustry:block/industrial_tank_block", "y": 270 }
+  }
+}

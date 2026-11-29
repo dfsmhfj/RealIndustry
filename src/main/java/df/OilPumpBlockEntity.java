@@ -1,7 +1,9 @@
 package df;
 
 import df.item.BatteryItem;
+import df.registry.ModFluids;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -19,13 +21,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
  * 电动工业抽油机方块实体：
  * - 内置 10,000 FE 能量缓存（对外暴露 Capabilities.EnergyStorage.BLOCK）与 1 格电池插槽；
- * - 区块内仍有原油储量且电力充足（5 FE/t）时持续抽取原油，断电自动停机。
+ * - 内置 3,000 mB 原油缓存，通过邻接流体接口自动输出；缓存满时停止抽采，电力充足时按 200 mB/s 产出。
  */
 public class OilPumpBlockEntity extends BlockEntity implements Container, MenuProvider {
 
@@ -35,11 +41,20 @@ public class OilPumpBlockEntity extends BlockEntity implements Container, MenuPr
     public static final int MAX_RECEIVE = 200;
     public static final int BATTERY_TRANSFER_PER_TICK = 100;
     public static final int FE_PER_TICK = 5;
+    public static final int FLUID_CAPACITY = 3_000;
+    public static final int FLUID_OUTPUT_PER_TICK = 200;
 
     private static final int TICK_INTERVAL = 10;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private final PumpEnergyStorage energyStorage = new PumpEnergyStorage(MAX_ENERGY, MAX_RECEIVE);
+    private final FluidTank fluidTank = new FluidTank(FLUID_CAPACITY,
+            stack -> stack.is(ModFluids.CRUDE_OIL.get())) {
+        @Override
+        protected void onContentsChanged() {
+            setChanged();
+        }
+    };
     private int ticks;
     private boolean powered;
 
@@ -78,6 +93,14 @@ public class OilPumpBlockEntity extends BlockEntity implements Container, MenuPr
         return this.energyStorage;
     }
 
+    public FluidTank getFluidTank() {
+        return this.fluidTank;
+    }
+
+    public int getFluidAmount() {
+        return this.fluidTank.getFluidAmount();
+    }
+
     public int getEnergyStored() {
         return this.energyStorage.getEnergyStored();
     }
@@ -104,6 +127,18 @@ public class OilPumpBlockEntity extends BlockEntity implements Container, MenuPr
             }
         }
 
+        // 2. 将实际原油推入任意邻接流体接口；输入侧需由管道扳手设为输入。
+        if (!be.fluidTank.isEmpty()) {
+            for (Direction direction : Direction.values()) {
+                IFluidHandler target = level.getCapability(
+                        net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                        pos.relative(direction), direction.getOpposite());
+                if (target != null) {
+                    FluidUtil.tryFluidTransfer(target, be.fluidTank, FLUID_OUTPUT_PER_TICK, true);
+                }
+            }
+        }
+
         ChunkPos chunkPos = new ChunkPos(pos);
         if (!serverLevel.hasChunk(chunkPos.x, chunkPos.z)) {
             if (dirty) be.setChanged();
@@ -118,24 +153,35 @@ public class OilPumpBlockEntity extends BlockEntity implements Container, MenuPr
             chunk.setData(RealIndustry.OIL_FIELD.get(), field);
         }
 
-        if (field.hasOil()) {
-            if (be.energyStorage.consumeInternal(FE_PER_TICK)) {
-                be.powered = true;
-                dirty = true;
-                if (++be.ticks % TICK_INTERVAL == 0) {
-                    int next = field.remaining() - OilField.PUMP_PER_SECOND / 2;
+        // 3. 内置储罐满后不再抽油，也不再消耗抽采电力；外接管道/容器持续输出后会自动恢复。
+        boolean poweredNow = false;
+        if (field.hasOil() && be.fluidTank.getSpace() > 0
+                && be.energyStorage.consumeInternal(FE_PER_TICK)) {
+            poweredNow = true;
+            dirty = true;
+            if (++be.ticks >= TICK_INTERVAL) {
+                be.ticks = 0;
+                int amount = Math.min(OilField.PUMP_PER_SECOND / 2,
+                        Math.min(field.remaining(), be.fluidTank.getSpace()));
+                int produced = be.fluidTank.fill(
+                        new FluidStack(ModFluids.CRUDE_OIL.get(), amount), IFluidHandler.FluidAction.EXECUTE);
+                if (produced > 0) {
+                    int next = field.remaining() - produced;
                     chunk.setData(RealIndustry.OIL_FIELD.get(), field.withRemaining(next));
+                    dirty = true;
                     if (next <= 0) {
                         OilField.deplete(serverLevel, chunk);
                     }
                 }
-            } else {
-                be.powered = false;
             }
         } else {
-            be.powered = false;
+            be.ticks = 0;
         }
 
+        if (be.powered != poweredNow) {
+            be.powered = poweredNow;
+            dirty = true;
+        }
         if (dirty) {
             be.setChanged();
         }
@@ -173,6 +219,9 @@ public class OilPumpBlockEntity extends BlockEntity implements Container, MenuPr
         ContainerHelper.saveAllItems(tag, this.items, registries);
         tag.putInt("Energy", this.energyStorage.getEnergyStored());
         tag.putInt("Ticks", this.ticks);
+        CompoundTag oilTag = new CompoundTag();
+        this.fluidTank.writeToNBT(registries, oilTag);
+        tag.put("OilTank", oilTag);
     }
 
     @Override
@@ -182,6 +231,9 @@ public class OilPumpBlockEntity extends BlockEntity implements Container, MenuPr
         ContainerHelper.loadAllItems(tag, this.items, registries);
         this.energyStorage.setEnergyDirect(tag.getInt("Energy"));
         this.ticks = tag.getInt("Ticks");
+        if (tag.contains("OilTank")) {
+            this.fluidTank.readFromNBT(registries, tag.getCompound("OilTank"));
+        }
     }
 
     // --- Container (电池槽) ---

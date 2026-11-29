@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PSP",
+    "QTQ",
+    "PSP"
+  ],
+  "key": {
+    "P": { "item": "realindustry:steel_plate" },
+    "S": { "item": "realindustry:steel_scaffolding" },
+    "Q": { "item": "realindustry:steel_pipe" },
+    "T": { "item": "realindustry:steel_block" }
+  },
+  "result": { "id": "realindustry:industrial_tank", "count": 1 }
+}

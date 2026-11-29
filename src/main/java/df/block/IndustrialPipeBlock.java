@@ -4,9 +4,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -17,8 +23,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * 3D 六向自动连接工业金属管道（铁管 / 青铜管 / 钢管）：
  * 直管段无缝平滑贯通，仅在拐角/三通/多通交汇点或接入机器时生成立体法兰接头。
+ * 每个侧面可用扳手在无操作、输入、输出之间切换，实际流体逻辑位于 IndustrialPipeBlockEntity。
  */
-public class IndustrialPipeBlock extends Block {
+public class IndustrialPipeBlock extends Block implements EntityBlock {
 
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
@@ -54,9 +61,24 @@ public class IndustrialPipeBlock extends Block {
         builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, JUNCTION);
     }
 
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new IndustrialPipeBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return !level.isClientSide && type == df.registry.ModBlocks.INDUSTRIAL_PIPE_BE.get()
+                ? IndustrialPipeBlockEntity.ticker() : null;
+    }
+
     private boolean isMachine(BlockGetter level, BlockPos neighborPos) {
         Block b = level.getBlockState(neighborPos).getBlock();
         return b instanceof df.OilPumpBlock
+                || b instanceof IndustrialTankBlock
+                || b instanceof IndustrialTankPartBlock
                 || b instanceof df.multiblock.MultiblockControllerBlock
                 || b instanceof df.multiblock.MultiblockPartBlock
                 || b instanceof df.BlastFurnaceControllerBlock

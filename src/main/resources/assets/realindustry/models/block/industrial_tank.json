@@ -1,0 +1,40 @@
+{
+  "loader": "realindustry:industrial_tank_elements",
+  "textures": {
+    "shell": "realindustry:block/industrial_tank_shell",
+    "end": "realindustry:block/industrial_tank_end",
+    "support": "realindustry:block/industrial_tank_support",
+    "trim": "realindustry:block/industrial_tank_trim",
+    "input": "realindustry:block/industrial_tank_input",
+    "output": "realindustry:block/industrial_tank_output",
+    "particle": "realindustry:block/industrial_tank_shell"
+  },
+  "tank_elements": [
+    { "from": [-20, 6, -4], "to": [40, 42, 20], "faces": { "all": { "texture": "#shell" } } },
+    { "from": [-20, 12, -9], "to": [40, 36, -4], "faces": { "all": { "texture": "#shell" } } },
+    { "from": [-20, 12, 20], "to": [40, 36, 25], "faces": { "all": { "texture": "#shell" } } },
+    { "from": [-20, 16, -12], "to": [40, 32, -9], "faces": { "all": { "texture": "#shell" } } },
+    { "from": [-20, 16, 25], "to": [40, 32, 28], "faces": { "all": { "texture": "#shell" } } },
+
+    { "from": [-26, 12, -8], "to": [-20, 36, 24], "faces": { "all": { "texture": "#end" } } },
+    { "from": [-32, 16, -4], "to": [-26, 32, 20], "faces": { "all": { "texture": "#end" } } },
+    { "from": [40, 12, -8], "to": [44, 36, 24], "faces": { "all": { "texture": "#end" } } },
+    { "from": [44, 16, -4], "to": [48, 32, 20], "faces": { "all": { "texture": "#end" } } },
+
+    { "from": [-19, 0, -15], "to": [-7, 5, 31], "faces": { "all": { "texture": "#support" } } },
+    { "from": [29, 0, -15], "to": [41, 5, 31], "faces": { "all": { "texture": "#support" } } },
+    { "from": [-16, 4, -10], "to": [-10, 14, 26], "faces": { "all": { "texture": "#support" } } },
+    { "from": [32, 4, -10], "to": [38, 14, 26], "faces": { "all": { "texture": "#support" } } },
+
+    { "from": [4, 42, 3], "to": [16, 44, 15], "faces": { "all": { "texture": "#support" } } },
+    { "from": [6, 44, 5], "to": [14, 47, 13], "faces": { "all": { "texture": "#trim" } } },
+    { "from": [4, 46, 7], "to": [16, 48, 11], "faces": { "all": { "texture": "#support" } } },
+
+    { "from": [6, 8, -14], "to": [14, 22, -10], "faces": { "all": { "texture": "#trim" } } },
+    { "from": [5, 5, -16], "to": [15, 11, -10], "faces": { "all": { "texture": "#input" } } },
+    { "from": [3, 3, -16], "to": [17, 6, -13], "faces": { "all": { "texture": "#trim" } } },
+    { "from": [6, 8, 26], "to": [14, 22, 30], "faces": { "all": { "texture": "#trim" } } },
+    { "from": [5, 5, 26], "to": [15, 11, 32], "faces": { "all": { "texture": "#output" } } },
+    { "from": [3, 3, 29], "to": [17, 6, 32], "faces": { "all": { "texture": "#trim" } } }
+  ]
+}

@@ -44,8 +44,21 @@ public final class WrenchEvents {
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
 
-        // 普通右键：组装多方块结构
+        // 普通右键：调整管道点击面的流体模式，或组装多方块结构
         if (!player.isShiftKeyDown()) {
+            if (level.getBlockEntity(pos) instanceof df.block.IndustrialPipeBlockEntity pipe) {
+                if (level instanceof ServerLevel serverLevel) {
+                    df.block.PipeMode mode = pipe.cycleMode(event.getFace());
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                            "hint.realindustry.pipe_mode_changed",
+                            net.minecraft.network.chat.Component.translatable("direction.realindustry." + event.getFace().getSerializedName()),
+                            net.minecraft.network.chat.Component.translatable(mode.translationKey())), true);
+                    serverLevel.playSound(null, pos, SoundEvents.COPPER_HIT, SoundSource.BLOCKS, 0.55F, 1.25F);
+                }
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+                return;
+            }
             if (state.is(RealIndustry.FIREBRICK_BLOCK.get())) {
                 if (level instanceof ServerLevel serverLevel) {
                     BlockPos belowPos = pos.below();

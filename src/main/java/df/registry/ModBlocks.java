@@ -2,6 +2,10 @@ package df.registry;
 
 import df.RealIndustry;
 import df.block.IndustrialPipeBlock;
+import df.block.IndustrialPipeBlockEntity;
+import df.block.IndustrialTankBlock;
+import df.block.IndustrialTankBlockEntity;
+import df.block.IndustrialTankPartBlock;
 import df.block.SteelScaffoldingBlock;
 import df.multiblock.IndustrialMachineBlockEntity;
 import df.multiblock.IndustrialMachineMenu;
@@ -299,6 +303,39 @@ public final class ModBlocks {
                     .strength(4.0f, 9.0f)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> INDUSTRIAL_TANK = registerWithItem("industrial_tank",
+            () -> new IndustrialTankBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .sound(SoundType.METAL)
+                    .strength(4.0f, 10.0f)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()));
+
+    /** 储罐 5×3×3 体积内的实体占位方块：不可见、无掉落，只提供碰撞与交互转发。 */
+    public static final DeferredBlock<Block> INDUSTRIAL_TANK_PART = RealIndustry.BLOCKS.register("industrial_tank_part",
+            () -> new IndustrialTankPartBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .sound(SoundType.METAL)
+                    .strength(4.0f, 10.0f)
+                    .noOcclusion()
+                    .noLootTable()
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false)));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialTankBlockEntity>> INDUSTRIAL_TANK_BE =
+            RealIndustry.BLOCK_ENTITIES.register("industrial_tank", () -> BlockEntityType.Builder.of(
+                    IndustrialTankBlockEntity::new, INDUSTRIAL_TANK.get()
+            ).build(null));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<df.IndustrialTankMenu>> INDUSTRIAL_TANK_MENU =
+            RealIndustry.MENUS.register("industrial_tank", () -> IMenuTypeExtension.create(df.IndustrialTankMenu::new));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialPipeBlockEntity>> INDUSTRIAL_PIPE_BE =
+            RealIndustry.BLOCK_ENTITIES.register("industrial_pipe", () -> BlockEntityType.Builder.of(
+                    IndustrialPipeBlockEntity::new,
+                    IRON_PIPE.get(), BRONZE_PIPE.get(), STEEL_PIPE.get()
+            ).build(null));
 
     // === 6. 多方块成型结构方块（不注册独立物品，解体后无损还原原材料） ===
     public static final DeferredBlock<Block> MULTIBLOCK_PART = RealIndustry.BLOCKS.register("multiblock_part",

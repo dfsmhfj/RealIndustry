@@ -16,7 +16,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 @EventBusSubscriber(modid = RealIndustry.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
@@ -31,11 +35,42 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlocks.INDUSTRIAL_TANK_BE.get(), IndustrialTankRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
+        event.register(IndustrialTankModelLoader.ID, new IndustrialTankModelLoader());
+    }
+
+    @SubscribeEvent
+    public static void registerFluidExtensions(RegisterClientExtensionsEvent event) {
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override
+            public net.minecraft.resources.ResourceLocation getStillTexture() {
+                return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "block/crude_oil_still");
+            }
+
+            @Override
+            public net.minecraft.resources.ResourceLocation getFlowingTexture() {
+                return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "block/crude_oil_flow");
+            }
+
+            @Override
+            public int getTintColor() {
+                return 0xFF4A3C2C;
+            }
+        }, df.registry.ModFluids.CRUDE_OIL_TYPE.get());
+    }
+
+    @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(RealIndustry.OIL_PUMP_MENU.get(), OilPumpScreen::new);
         event.register(RealIndustry.COKE_OVEN_MENU.get(), CokeOvenScreen::new);
         event.register(RealIndustry.BLAST_FURNACE_MENU.get(), BlastFurnaceScreen::new);
         event.register(ModBlocks.INDUSTRIAL_MACHINE_MENU.get(), IndustrialMachineScreen::new);
+        event.register(ModBlocks.INDUSTRIAL_TANK_MENU.get(), IndustrialTankScreen::new);
     }
 
     @SubscribeEvent

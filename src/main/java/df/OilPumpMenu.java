@@ -33,7 +33,9 @@ public class OilPumpMenu extends AbstractContainerMenu {
     public static final int DATA_ENERGY = 8;
     public static final int DATA_MAX_ENERGY = 9;
     public static final int DATA_POWERED = 10;
-    public static final int DATA_COUNT = 11;
+    public static final int DATA_FLUID = 11;
+    public static final int DATA_FLUID_CAPACITY = 12;
+    public static final int DATA_COUNT = 13;
 
     private static final int INV_START = OilPumpBlockEntity.SLOT_COUNT;
     private static final int INV_END = INV_START + 27;
@@ -62,6 +64,8 @@ public class OilPumpMenu extends AbstractContainerMenu {
                     case DATA_ENERGY -> blockEntity.getEnergyStored();
                     case DATA_MAX_ENERGY -> blockEntity.getMaxEnergyStored();
                     case DATA_POWERED -> blockEntity.isPowered() ? 1 : 0;
+                    case DATA_FLUID -> blockEntity.getFluidAmount();
+                    case DATA_FLUID_CAPACITY -> OilPumpBlockEntity.FLUID_CAPACITY;
                     default -> 0;
                 };
             }
@@ -202,5 +206,25 @@ public class OilPumpMenu extends AbstractContainerMenu {
 
     public boolean isPowered() {
         return this.data.get(DATA_POWERED) != 0;
+    }
+
+    public int getFluidAmount() {
+        return this.data.get(DATA_FLUID);
+    }
+
+    public int getFluidCapacity() {
+        int capacity = this.data.get(DATA_FLUID_CAPACITY);
+        return capacity > 0 ? capacity : OilPumpBlockEntity.FLUID_CAPACITY;
+    }
+
+    public int getFluidScaled(int width) {
+        int amount = getFluidAmount();
+        int capacity = getFluidCapacity();
+        return amount <= 0 || capacity <= 0 ? 0
+                : Math.min(width, Math.max(1, (int) ((long) amount * width / capacity)));
+    }
+
+    public boolean isFluidFull() {
+        return getFluidAmount() >= getFluidCapacity();
     }
 }
