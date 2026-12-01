@@ -262,10 +262,10 @@ public final class ModRecipes {
                 new ItemStack(Items.IRON_NUGGET, 2), 0.45F, 60));
 
         // ============================================================
-        // 3. 碱性氧气转炉（BOF Converter）：吹氧放热零燃料高速炼钢！
+        // 3. 电弧炉（Electric Arc Furnace）：三相石墨电极超高温炼钢、熔粉与特种金属精炼
         // ============================================================
-        var bof = machineRecipes.get(MultiblockType.BOF_CONVERTER);
-        bof.add(MachineRecipe.withByproduct(
+        var arc = machineRecipes.get(MultiblockType.ARC_FURNACE);
+        arc.add(MachineRecipe.withByproduct(
                 List.of(
                         new InputSpec(Ingredient.of(Items.IRON_INGOT), 2),
                         new InputSpec(Ingredient.of(ModMaterials.QUICKLIME.get()), 1),
@@ -273,26 +273,55 @@ public final class ModRecipes {
                 ), 0,
                 new ItemStack(RealIndustry.STEEL_INGOT.get(), 2),
                 new ItemStack(ModMaterials.BLAST_FURNACE_SLAG.get(), 1), 1.0F, 60));
-        bof.add(MachineRecipe.withByproduct(
+        arc.add(MachineRecipe.withByproduct(
+                List.of(
+                        new InputSpec(Ingredient.of(ModMaterials.IRON_DUST.get()), 2),
+                        new InputSpec(Ingredient.of(ModMaterials.QUICKLIME.get()), 1),
+                        new InputSpec(Ingredient.of(ModMaterials.COAL_DUST.get(), ModMaterials.COKE_DUST.get(), Items.COAL, Items.CHARCOAL), 1)
+                ), 0,
+                new ItemStack(RealIndustry.STEEL_INGOT.get(), 2),
+                new ItemStack(ModMaterials.BLAST_FURNACE_SLAG.get(), 1), 1.0F, 55));
+        arc.add(MachineRecipe.withByproduct(
                 List.of(
                         new InputSpec(Ingredient.of(ModMaterials.IRON_CONCENTRATE.get()), 2),
                         new InputSpec(Ingredient.of(ModMaterials.QUICKLIME.get()), 1)
                 ), 0,
                 new ItemStack(RealIndustry.STEEL_INGOT.get(), 3),
-                new ItemStack(ModMaterials.BLAST_FURNACE_SLAG.get(), 1), 1.0F, 70));
-        bof.add(MachineRecipe.withByproduct(
+                new ItemStack(ModMaterials.BLAST_FURNACE_SLAG.get(), 1), 1.0F, 65));
+        arc.add(MachineRecipe.withByproduct(
                 List.of(
                         new InputSpec(Ingredient.of(Items.COPPER_INGOT), 3),
                         new InputSpec(Ingredient.of(ModMaterials.TIN_INGOT.get()), 1)
                 ), 0,
                 new ItemStack(ModMaterials.BRONZE_INGOT.get(), 4), ItemStack.EMPTY, 0F, 45));
-        bof.add(MachineRecipe.withByproduct(
+        arc.add(MachineRecipe.withByproduct(
                 List.of(
                         new InputSpec(Ingredient.of(ModMaterials.COPPER_CONCENTRATE.get()), 2),
                         new InputSpec(Ingredient.of(ModMaterials.QUICKLIME.get()), 1)
                 ), 0,
                 new ItemStack(Items.COPPER_INGOT, 3),
-                new ItemStack(ModMaterials.BLAST_FURNACE_SLAG.get(), 1), 0.75F, 55));
+                new ItemStack(ModMaterials.BLAST_FURNACE_SLAG.get(), 1), 0.75F, 50));
+        arc.add(MachineRecipe.withByproduct(
+                List.of(
+                        new InputSpec(Ingredient.of(ModMaterials.ALUMINUM_DUST.get()), 2),
+                        new InputSpec(Ingredient.of(ModMaterials.COAL_DUST.get(), ModMaterials.COKE_DUST.get(), Items.COAL, Items.CHARCOAL), 1)
+                ), 0,
+                new ItemStack(ModMaterials.ALUMINUM_INGOT.get(), 2),
+                new ItemStack(ModMaterials.BLAST_FURNACE_SLAG.get(), 1), 0.50F, 60));
+        arc.add(MachineRecipe.withByproduct(
+                List.of(
+                        new InputSpec(Ingredient.of(ModMaterials.TITANIUM_DUST.get()), 2),
+                        new InputSpec(Ingredient.of(ModMaterials.QUICKLIME.get()), 1)
+                ), 0,
+                new ItemStack(ModMaterials.TITANIUM_INGOT.get(), 2),
+                new ItemStack(ModMaterials.BLAST_FURNACE_SLAG.get(), 1), 0.50F, 75));
+        arc.add(MachineRecipe.withByproduct(
+                List.of(
+                        new InputSpec(Ingredient.of(ModMaterials.PLATINUM_DUST.get()), 2),
+                        new InputSpec(Ingredient.of(ModMaterials.QUICKLIME.get()), 1)
+                ), 0,
+                new ItemStack(ModMaterials.PLATINUM_INGOT.get(), 2),
+                ItemStack.EMPTY, 0F, 75));
 
         // ============================================================
         // 4. 工业轧钢机（Rolling Mill）：零歧义高效轧板 -> 分条轧杆 -> 拔丝

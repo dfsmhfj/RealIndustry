@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=south": { "model": "realindustry:block/cityhall" },
-    "facing=west": { "model": "realindustry:block/cityhall", "y": 90 },
-    "facing=north": { "model": "realindustry:block/cityhall", "y": 180 },
-    "facing=east": { "model": "realindustry:block/cityhall", "y": 270 }
-  }
-}

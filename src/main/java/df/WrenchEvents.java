@@ -1,9 +1,14 @@
 package df;
 
+import df.block.IndustrialPipeBlock;
+import df.block.IndustrialPipeBlockEntity;
+import df.block.PipeConnection;
 import df.multiblock.MultiblockPattern;
 import df.registry.ModBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -22,9 +27,11 @@ import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * 通用扳手兼容事件：
- * - 普通右键：组装焦炉、高炉以及全部 8 台第一阶段真实比例多方块机器（缺块时触发精确坐标高亮粒子与极简 ActionBar 指引）；
- * - 潜行右键：无损拆卸单体机器（抽油机）与 3D 工业管道直收玩家背包。
+ * 通用扳手交互事件：
+ * - 普通右键管道连接臂（Sub-hitbox 射线检测）：仅循环该方向接口状态（普通连接 -> 主动抽取 -> 主动推入 -> 断开连接），
+ *   并在 ActionBar 显示 [方位]：[模式]；点击中心核心不触发模式切换；
+ * - 普通右键多方块锚点：组装焦炉、高炉及全部 5 台电动工业多方块机器；
+ * - 潜行右键：无损拆卸回收管道（任意部位）及单体机器（抽油机 / 抽水泵），连同管内暂存物品一并安全回收。
  */
 @EventBusSubscriber(modid = RealIndustry.MODID)
 public final class WrenchEvents {
@@ -44,19 +51,23 @@ public final class WrenchEvents {
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
 
-        // 普通右键：MEK 风格精准切换管道连接处（抽取变大 / 注入变小 / 不连接删除），或组装多方块结构
+        // 1. 普通右键：分部位射线检测管道连接臂，或组装多方块结构
         if (!player.isShiftKeyDown()) {
-            if (state.getBlock() instanceof df.block.IndustrialPipeBlock
-                    && level.getBlockEntity(pos) instanceof df.block.IndustrialPipeBlockEntity pipe) {
-                net.minecraft.core.Direction targetDir = df.block.IndustrialPipeBlock.resolveHitConnectionDirection(
-                        state, pos, event.getHitVec().getLocation(), event.getFace());
-                if (level instanceof ServerLevel serverLevel) {
-                    df.block.PipeConnection next = pipe.wrenchToggleSide(serverLevel, targetDir);
+            if (state.getBlock() instanceof IndustrialPipeBlock) {
+                Direction targetArm = IndustrialPipeBlock.rayTraceArm(
+                        state, level, pos, player, event.getHitVec().getLocation());
+                // 点击中心核心 -> 绝对不触发模式切换
+                if (targetArm == null) {
+                    return;
+                }
+                if (level instanceof ServerLevel serverLevel
+                        && serverLevel.getBlockEntity(pos) instanceof IndustrialPipeBlockEntity pipe) {
+                    PipeConnection next = pipe.wrenchCycleArm(serverLevel, targetArm);
                     if (next != null) {
-                        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                                "hint.realindustry.pipe_mode_changed",
-                                net.minecraft.network.chat.Component.translatable("direction.realindustry." + targetDir.getSerializedName()),
-                                net.minecraft.network.chat.Component.translatable(next.translationKey())), true);
+                        Component dirName = Component.translatable("direction.realindustry." + targetArm.getSerializedName());
+                        Component modeName = Component.translatable(next.translationKey()).withStyle(next.chatColor());
+                        player.displayClientMessage(Component.translatable(
+                                "hint.realindustry.pipe_mode_changed", dirName, modeName), true);
                         float pitch = switch (next) {
                             case PULL -> 1.35F;
                             case PUSH -> 1.05F;
@@ -108,14 +119,20 @@ public final class WrenchEvents {
             return;
         }
 
-        // 潜行右键：无损拆卸单体机器（抽油机）与工业管道
+        // 2. 潜行 + 右键任意部位：直接无损拆卸回收管道与单体机器
         if (!isWrenchDismantleable(state)) {
             return;
         }
 
         if (level instanceof ServerLevel serverLevel) {
+            BlockEntity be = serverLevel.getBlockEntity(pos);
+            if (be instanceof IndustrialPipeBlockEntity pipe) {
+                ItemStack buffered = pipe.extractBufferedItemForDismantle();
+                if (!buffered.isEmpty()) {
+                    player.getInventory().placeItemBackInInventory(buffered);
+                }
+            }
             if (!player.isCreative()) {
-                BlockEntity be = serverLevel.getBlockEntity(pos);
                 List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, be, player, held);
                 if (drops.isEmpty()) {
                     ItemStack fallback = new ItemStack(state.getBlock().asItem());

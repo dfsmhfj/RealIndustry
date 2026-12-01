@@ -3,6 +3,8 @@ package df.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import df.IndustrialTankMenu;
 import df.RealIndustry;
+import df.io.TankPortConfig;
+import df.io.TankPortSlot;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
@@ -10,8 +12,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluid;
@@ -19,9 +23,10 @@ import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtension
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
- * 全新深炭冷钢工业储罐监控终端界面：
- * - 左侧 30×48 宽幅工业玻璃液位视窗：实时平铺当前流体动态贴图 + 半透明玻璃高光与 25%/50%/75% 标尺刻度；
- * - 右侧嵌入式黑屏仪表舱：流体名、百分比、精确储量、动态着色横向进度条与底部双纯色进/排液状态胶囊。
+ * 重置版卧式工业储罐控制台界面（严格三栏布局）：
+ * - 左上：「接口管理」按钮（带实时 6 接口 LED 点阵，点击展开/收起左侧 MEK 风格 6 接口配置抽屉）+ 左下「自动排液」快捷开关；
+ * - 中央：72×47 宽幅居中动态玻璃量程视窗（真实动态流体贴图 + 对称刻度标尺 + 清晰居中流体名/百分比/紧凑量程读数）；
+ * - 右侧：右上蓝框「加注口」槽位（满桶入罐）与右下橙框「输出口」槽位（空桶出罐）。
  */
 public class IndustrialTankScreen extends AbstractContainerScreen<IndustrialTankMenu> {
 
@@ -31,20 +36,33 @@ public class IndustrialTankScreen extends AbstractContainerScreen<IndustrialTank
     private static final int COL_TITLE = 0xFFE6ECF5;
     private static final int COL_INV_LABEL = 0xFF9AA5B5;
     private static final int COL_TEXT = 0xFFE6ECF5;
-    private static final int COL_SUB = 0xFF9AA5B5;
+    private static final int COL_SUB = 0xFFBAC6D6;
     private static final int COL_PCT = 0xFFF3B64C;
-    private static final int COL_INPUT = 0xFF7CB8F5;
-    private static final int COL_OUTPUT = 0xFFF2B35A;
 
-    private static final int GLASS_X = 12;
-    private static final int GLASS_Y = 20;
-    private static final int GLASS_W = 30;
-    private static final int GLASS_H = 48;
+    // 左上「接口管理」按钮 & 左下「自动排液」快捷钮
+    private static final int PORT_BTN_X = 11;
+    private static final int PORT_BTN_Y = 21;
+    private static final int PORT_BTN_W = 30;
+    private static final int PORT_BTN_H = 24;
 
-    private static final int BAR_X = 55;
-    private static final int BAR_Y = 44;
-    private static final int BAR_W = 106;
-    private static final int BAR_H = 5;
+    private static final int EJECT_BTN_X = 11;
+    private static final int EJECT_BTN_Y = 47;
+    private static final int EJECT_BTN_W = 30;
+    private static final int EJECT_BTN_H = 21;
+
+    // 正中央 72×45 宽幅动态玻璃量程视窗（四边 3px 等厚倒角框内腔 y=22..66）
+    private static final int GAUGE_X = 52;
+    private static final int GAUGE_Y = 22;
+    private static final int GAUGE_W = 72;
+    private static final int GAUGE_H = 45;
+
+    // 右上加注口 & 右下输出口槽位坐标（垂直 1px/3px/1px/3px/1px 严格对称）
+    private static final int FILL_SLOT_X = 141;
+    private static final int FILL_SLOT_Y = 22;
+    private static final int DRAIN_SLOT_X = 141;
+    private static final int DRAIN_SLOT_Y = 49;
+
+    private final TankPortConfigPanel portPanel = new TankPortConfigPanel();
 
     public IndustrialTankScreen(IndustrialTankMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -63,15 +81,40 @@ public class IndustrialTankScreen extends AbstractContainerScreen<IndustrialTank
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        this.portPanel.render(graphics, this.font, this.leftPos, this.topPos, this.menu, mouseX, mouseY);
         this.renderTooltip(graphics, mouseX, mouseY);
 
         int lx = this.leftPos;
         int ty = this.topPos;
 
-        // 1. 左侧大玻璃液位视窗 / 右侧液量条悬停详尽提示
-        boolean hoverGlass = hit(mouseX, mouseY, lx + GLASS_X - 2, ty + GLASS_Y - 2, GLASS_W + 4, GLASS_H + 4);
-        boolean hoverBar = hit(mouseX, mouseY, lx + BAR_X - 1, ty + BAR_Y - 1, BAR_W + 2, BAR_H + 2);
-        if (hoverGlass || hoverBar) {
+        if (this.portPanel.isPointInside(lx, ty, mouseX, mouseY)) {
+            this.portPanel.renderTooltip(graphics, this.font, lx, ty, this.menu, mouseX, mouseY);
+            return;
+        }
+
+        // 1. 左上角「接口管理」按钮 Tooltip
+        if (hit(mouseX, mouseY, lx + PORT_BTN_X, ty + PORT_BTN_Y, PORT_BTN_W, PORT_BTN_H)) {
+            graphics.renderComponentTooltip(this.font, List.of(
+                    Component.translatable("gui.realindustry.port_config.title").withStyle(ChatFormatting.AQUA),
+                    Component.translatable("gui.realindustry.tank_port.btn_hint").withStyle(ChatFormatting.GRAY)
+            ), mouseX, mouseY);
+            return;
+        }
+
+        // 2. 左下角「自动排液」快捷按钮 Tooltip
+        if (hit(mouseX, mouseY, lx + EJECT_BTN_X, ty + EJECT_BTN_Y, EJECT_BTN_W, EJECT_BTN_H)) {
+            graphics.renderComponentTooltip(this.font, List.of(
+                    Component.translatable(this.menu.isAutoEject()
+                            ? "gui.realindustry.tank_port.eject_on"
+                            : "gui.realindustry.tank_port.eject_off")
+                            .withStyle(this.menu.isAutoEject() ? ChatFormatting.GREEN : ChatFormatting.GRAY),
+                    Component.translatable("gui.realindustry.tank_port.eject_hint").withStyle(ChatFormatting.GRAY)
+            ), mouseX, mouseY);
+            return;
+        }
+
+        // 3. 中央宽幅「量程」视窗详尽 Tooltip
+        if (hit(mouseX, mouseY, lx + GAUGE_X - 2, ty + GAUGE_Y - 2, GAUGE_W + 4, GAUGE_H + 4)) {
             int amount = this.menu.getAmount();
             int cap = Math.max(1, this.menu.getCapacity());
             String pct = String.format(Locale.ROOT, "%.2f%%", amount * 100.0D / cap);
@@ -85,10 +128,22 @@ public class IndustrialTankScreen extends AbstractContainerScreen<IndustrialTank
                             pct).withStyle(ChatFormatting.GOLD),
                     Component.translatable("gui.realindustry.tank.ports").withStyle(ChatFormatting.GRAY)
             ), mouseX, mouseY);
-        } else if (hit(mouseX, mouseY, lx + 54, ty + 56, 52, 11)) {
-            graphics.renderTooltip(this.font, Component.translatable("gui.realindustry.tank.input"), mouseX, mouseY);
-        } else if (hit(mouseX, mouseY, lx + 110, ty + 56, 52, 11)) {
-            graphics.renderTooltip(this.font, Component.translatable("gui.realindustry.tank.output"), mouseX, mouseY);
+            return;
+        }
+
+        // 4. 空槽悬停提示（右上加注口 / 右下输出口）
+        if (hit(mouseX, mouseY, lx + FILL_SLOT_X, ty + FILL_SLOT_Y, 18, 18)
+                && !this.menu.getSlot(IndustrialTankMenu.SLOT_FILL).hasItem()) {
+            graphics.renderComponentTooltip(this.font, List.of(
+                    Component.translatable("gui.realindustry.tank.slot_fill").withStyle(ChatFormatting.AQUA),
+                    Component.translatable("gui.realindustry.tank.slot_fill.hint").withStyle(ChatFormatting.GRAY)
+            ), mouseX, mouseY);
+        } else if (hit(mouseX, mouseY, lx + DRAIN_SLOT_X, ty + DRAIN_SLOT_Y, 18, 18)
+                && !this.menu.getSlot(IndustrialTankMenu.SLOT_DRAIN).hasItem()) {
+            graphics.renderComponentTooltip(this.font, List.of(
+                    Component.translatable("gui.realindustry.tank.slot_drain").withStyle(ChatFormatting.GOLD),
+                    Component.translatable("gui.realindustry.tank.slot_drain.hint").withStyle(ChatFormatting.GRAY)
+            ), mouseX, mouseY);
         }
     }
 
@@ -98,30 +153,52 @@ public class IndustrialTankScreen extends AbstractContainerScreen<IndustrialTank
         int y = this.topPos;
         graphics.blit(TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight);
 
-        int amount = this.menu.getAmount();
-        int cap = Math.max(1, this.menu.getCapacity());
-        int fillH = this.menu.getAmountScaled(GLASS_H);
+        // 1. 左上角「接口管理」按钮 + 实时 6 接口 LED 预览点阵
+        int bx = x + PORT_BTN_X;
+        int by = y + PORT_BTN_Y;
+        boolean portHover = hit(mouseX, mouseY, bx, by, PORT_BTN_W, PORT_BTN_H);
+        boolean open = this.portPanel.isExpanded();
+        graphics.fill(bx, by, bx + PORT_BTN_W, by + PORT_BTN_H, open ? 0xFF60A5FA : (portHover ? 0xFF93C5FD : 0xFF11151B));
+        graphics.fill(bx + 1, by + 1, bx + PORT_BTN_W - 1, by + PORT_BTN_H - 1,
+                open ? 0xFF283A52 : (portHover ? 0xFF353E4E : 0xFF252B35));
+        // 6 接口实时微型点阵（上 / 后左 后右 / 前左 前右 / 下）
+        drawMiniLed(graphics, bx + 12, by + 3, this.menu.getPortMode(TankPortSlot.TOP).borderColor());
+        drawMiniLed(graphics, bx + 4, by + 8, this.menu.getPortMode(TankPortSlot.BACK_LEFT).borderColor());
+        drawMiniLed(graphics, bx + 20, by + 8, this.menu.getPortMode(TankPortSlot.BACK_RIGHT).borderColor());
+        drawMiniLed(graphics, bx + 4, by + 13, this.menu.getPortMode(TankPortSlot.FRONT_LEFT).borderColor());
+        drawMiniLed(graphics, bx + 12, by + 13, 0xFF6C7686); // 中央罐体点
+        drawMiniLed(graphics, bx + 20, by + 13, this.menu.getPortMode(TankPortSlot.FRONT_RIGHT).borderColor());
+        drawMiniLed(graphics, bx + 12, by + 18, this.menu.getPortMode(TankPortSlot.BOTTOM).borderColor());
 
-        // 1. 左侧 30x48 大玻璃液位视窗：平铺真实流体贴图
+        // 2. 左下角「自动排液」快捷状态钮
+        int ex = x + EJECT_BTN_X;
+        int ey = y + EJECT_BTN_Y;
+        boolean ejectHover = hit(mouseX, mouseY, ex, ey, EJECT_BTN_W, EJECT_BTN_H);
+        boolean ejectOn = this.menu.isAutoEject();
+        graphics.fill(ex, ey, ex + EJECT_BTN_W, ey + EJECT_BTN_H, ejectHover ? 0xFF93C5FD : 0xFF11151B);
+        graphics.fill(ex + 1, ey + 1, ex + EJECT_BTN_W - 1, ey + EJECT_BTN_H - 1,
+                ejectOn ? (ejectHover ? 0xFF274A3F : 0xFF1E3B33) : (ejectHover ? 0xFF343C4A : 0xFF232831));
+        graphics.fill(ex + 3, ey + 7, ex + 7, ey + 13, ejectOn ? 0xFF34D399 : 0xFF6B7280);
+
+        // 3. 中央 72×45 大玻璃量程视窗：真实动态流体贴图
+        int fillH = this.menu.getAmountScaled(GAUGE_H);
         if (fillH > 0) {
-            renderTiledFluid(graphics, x + GLASS_X, y + GLASS_Y + (GLASS_H - fillH), GLASS_W, fillH);
-            // 顶部柔和液面反光线
-            int surfaceY = y + GLASS_Y + (GLASS_H - fillH);
-            graphics.fill(x + GLASS_X, surfaceY, x + GLASS_X + GLASS_W, Math.min(surfaceY + 1, y + GLASS_Y + GLASS_H), 0x66FFFFFF);
+            int fluidTop = y + GAUGE_Y + (GAUGE_H - fillH);
+            renderTiledFluid(graphics, x + GAUGE_X, fluidTop, GAUGE_W, fillH);
+            graphics.fill(x + GAUGE_X, fluidTop, x + GAUGE_X + GAUGE_W,
+                    Math.min(fluidTop + 1, y + GAUGE_Y + GAUGE_H), 0x70FFFFFF);
         }
 
-        // 2. 叠加半透明玻璃反光与 25%/50%/75% 标尺刻度精灵（精灵区 176, 0, 30x48）
+        // 4. 先绘制中央净空区窄幅半透明读数衬底（x=62..113, y=28..60），绝不压暗左右标尺刻度与玻璃反光
         RenderSystem.enableBlend();
-        graphics.blit(TEXTURE, x + GLASS_X, y + GLASS_Y, 176, 0, GLASS_W, GLASS_H);
+        graphics.fill(x + GAUGE_X + 10, y + GAUGE_Y + 6, x + GAUGE_X + GAUGE_W - 10, y + GAUGE_Y + 39, 0x9E0E131A);
+        // 5. 顶层叠加半透明玻璃反光与左右对称精密标尺刻度精灵 (176, 0, 72×45)
+        graphics.blit(TEXTURE, x + GAUGE_X, y + GAUGE_Y, 176, 0, GAUGE_W, GAUGE_H);
         RenderSystem.disableBlend();
+    }
 
-        // 3. 右侧横向液量进度条 (55, 44, 106x5)
-        if (amount > 0) {
-            int barW = Math.min(BAR_W, Math.max(2, (int) ((long) amount * BAR_W / cap)));
-            int barColor = getBrightBarColor();
-            graphics.fill(x + BAR_X, y + BAR_Y, x + BAR_X + barW, y + BAR_Y + BAR_H, barColor);
-            graphics.fill(x + BAR_X, y + BAR_Y, x + BAR_X + barW, y + BAR_Y + 1, 0x55FFFFFF);
-        }
+    private static void drawMiniLed(GuiGraphics g, int x, int y, int argb) {
+        g.fill(x, y, x + 6, y + 3, argb);
     }
 
     private void renderTiledFluid(GuiGraphics graphics, int x, int y, int width, int height) {
@@ -159,35 +236,74 @@ public class IndustrialTankScreen extends AbstractContainerScreen<IndustrialTank
         graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, COL_TITLE, false);
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_INV_LABEL, false);
 
+        // 左下角自动排液按钮内短文字
+        Component ejectWord = Component.translatable("gui.realindustry.tank_port.eject_btn");
+        graphics.drawString(this.font, ejectWord, EJECT_BTN_X + 9, EJECT_BTN_Y + 6,
+                this.menu.isAutoEject() ? 0xFFD1FAE5 : 0xFF9AA5B5, false);
+
+        // 中央量程视窗读数（流体名 / 百分比 / 紧凑储量）
+        int centerX = GAUGE_X + GAUGE_W / 2;
         int amount = this.menu.getAmount();
         int cap = Math.max(1, this.menu.getCapacity());
 
-        // 1. 流体名称（左）与装载百分比（右对齐 x=162）
-        Component fluidName = getFluidName();
-        String pctStr = String.format(Locale.ROOT, "%.1f%%", amount * 100.0F / cap);
-        int pctW = this.font.width(pctStr);
-        int maxNameW = 104 - pctW;
-        String nameStr = fluidName.getString();
-        if (this.font.width(nameStr) > maxNameW) {
-            nameStr = this.font.plainSubstrByWidth(nameStr, Math.max(12, maxNameW - 6)) + "..";
+        String nameStr = getFluidName().getString();
+        if (this.font.width(nameStr) > 50) {
+            nameStr = this.font.plainSubstrByWidth(nameStr, 44) + "..";
         }
-        graphics.drawString(this.font, nameStr, 54, 21, amount > 0 ? COL_TEXT : COL_SUB, false);
-        graphics.drawString(this.font, pctStr, 162 - pctW, 21, COL_PCT, false);
+        graphics.drawCenteredString(this.font, nameStr, centerX, GAUGE_Y + 8, amount > 0 ? COL_TEXT : COL_SUB);
 
-        // 2. 精确储量文字（紧凑格式防越界，悬停显示完整 mB 与桶数）
+        String pctStr = String.format(Locale.ROOT, "%.1f%%", amount * 100.0F / cap);
+        graphics.drawCenteredString(this.font, pctStr, centerX, GAUGE_Y + 18, COL_PCT);
+
         String volStr = formatCompactVolume(amount, cap);
-        graphics.drawString(this.font, volStr, 54, 34, COL_SUB, false);
+        graphics.drawCenteredString(this.font, volStr, centerX, GAUGE_Y + 29, COL_SUB);
+    }
 
-        // 3. 底部双纯色端口胶囊文字
-        graphics.drawString(this.font, Component.translatable("gui.realindustry.tank.in_short"), 64, 58, COL_INPUT, false);
-        graphics.drawString(this.font, Component.translatable("gui.realindustry.tank.out_short"), 120, 58, COL_OUTPUT, false);
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (this.portPanel.mouseClicked(this.minecraft, this.menu, this.leftPos, this.topPos, mouseX, mouseY, button)) {
+            return true;
+        }
+        int lx = this.leftPos;
+        int ty = this.topPos;
+        if (button == 0 && hit(mouseX, mouseY, lx + PORT_BTN_X, ty + PORT_BTN_Y, PORT_BTN_W, PORT_BTN_H)) {
+            this.portPanel.toggle();
+            playClick();
+            return true;
+        }
+        if (button == 0 && hit(mouseX, mouseY, lx + EJECT_BTN_X, ty + EJECT_BTN_Y, EJECT_BTN_W, EJECT_BTN_H)) {
+            if (this.minecraft != null && this.minecraft.gameMode != null) {
+                this.minecraft.gameMode.handleInventoryButtonClick(
+                        this.menu.containerId, TankPortConfig.BTN_TOGGLE_AUTO_EJECT);
+            }
+            playClick();
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
+        if (this.portPanel.isPointInside(guiLeft, guiTop, mouseX, mouseY)) {
+            return false;
+        }
+        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, mouseButton);
+    }
+
+    private void playClick() {
+        if (this.minecraft != null) {
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        }
     }
 
     private static String formatCompactVolume(int amount, int cap) {
         if (amount >= 1_000_000) {
-            return String.format(Locale.ROOT, "%.2fM / %.0fM mB", amount / 1_000_000.0D, cap / 1_000_000.0D);
+            return String.format(Locale.ROOT, "%.2fM/%.0fM", amount / 1_000_000.0D, cap / 1_000_000.0D);
         }
-        return String.format(Locale.ROOT, "%,d / %.0fM mB", amount, cap / 1_000_000.0D);
+        if (amount >= 10_000) {
+            return String.format(Locale.ROOT, "%.1fK/%.0fM", amount / 1_000.0D, cap / 1_000_000.0D);
+        }
+        return String.format(Locale.ROOT, "%,d/%.0fM", amount, cap / 1_000_000.0D);
     }
 
     private Component getFluidName() {
@@ -196,23 +312,7 @@ public class IndustrialTankScreen extends AbstractContainerScreen<IndustrialTank
                 : new FluidStack(this.menu.getFluid(), 1).getHoverName();
     }
 
-    private int getBrightBarColor() {
-        Fluid fluid = this.menu.getFluid();
-        if (fluid == null) {
-            return 0xFF5A9CE6;
-        }
-        int tint = IClientFluidTypeExtensions.of(fluid).getTintColor(new FluidStack(fluid, 1));
-        int r = (tint >> 16) & 0xFF;
-        int g = (tint >> 8) & 0xFF;
-        int b = tint & 0xFF;
-        int luma = (r * 3 + g * 6 + b) / 10;
-        if (luma < 90) {
-            return 0xFFD99A38; // 原油等极暗流体在黑屏进度条中改以清晰琥珀金显示
-        }
-        return 0xFF000000 | (r << 16) | (g << 8) | b;
-    }
-
-    private static boolean hit(int mx, int my, int x, int y, int w, int h) {
+    private static boolean hit(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 }

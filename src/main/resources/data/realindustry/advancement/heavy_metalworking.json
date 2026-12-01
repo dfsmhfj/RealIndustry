@@ -1,5 +1,5 @@
 {
-  "parent": "realindustry:bof_steel",
+  "parent": "realindustry:arc_steel",
   "display": {
     "icon": { "id": "realindustry:oil_pump" },
     "title": { "translate": "advancement.realindustry.heavy_metalworking.title" },

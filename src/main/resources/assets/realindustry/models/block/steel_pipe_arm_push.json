@@ -2,27 +2,38 @@
   "textures": {
     "pipe": "realindustry:block/steel_pipe",
     "flange": "realindustry:block/steel_pipe_flange",
+    "collar": "realindustry:block/pipe_collar_push",
     "particle": "realindustry:block/steel_pipe"
   },
   "elements": [
     {
-      "from": [6, 6, 0], "to": [10, 10, 4],
+      "from": [5, 5, 0], "to": [11, 11, 1.5],
       "faces": {
-        "north": { "texture": "#flange", "uv": [6, 6, 10, 10], "cullface": "north" },
-        "west":  { "texture": "#pipe",   "uv": [6, 0, 10, 4], "rotation": 90 },
-        "east":  { "texture": "#pipe",   "uv": [6, 0, 10, 4], "rotation": 90 },
-        "up":    { "texture": "#pipe",   "uv": [6, 0, 10, 4] },
-        "down":  { "texture": "#pipe",   "uv": [6, 0, 10, 4] }
+        "north": { "texture": "#flange", "uv": [5, 5, 11, 11], "cullface": "north" },
+        "west":  { "texture": "#pipe",   "uv": [5, 0, 11, 2], "rotation": 90 },
+        "east":  { "texture": "#pipe",   "uv": [5, 0, 11, 2], "rotation": 90 },
+        "up":    { "texture": "#pipe",   "uv": [5, 0, 11, 2] },
+        "down":  { "texture": "#pipe",   "uv": [5, 0, 11, 2] }
+      }
+    },
+    {
+      "from": [3.5, 3.5, 1.5], "to": [12.5, 12.5, 4],
+      "faces": {
+        "north": { "texture": "#collar", "uv": [0, 0, 16, 16] },
+        "south": { "texture": "#collar", "uv": [0, 0, 16, 16] },
+        "west":  { "texture": "#collar", "uv": [0, 0, 5, 16] },
+        "east":  { "texture": "#collar", "uv": [0, 0, 5, 16] },
+        "up":    { "texture": "#collar", "uv": [0, 0, 16, 5] },
+        "down":  { "texture": "#collar", "uv": [0, 0, 16, 5] }
       }
     },
     {
       "from": [5, 5, 4], "to": [11, 11, 5],
       "faces": {
-        "north": { "texture": "#flange", "uv": [5, 5, 11, 11] },
-        "west":  { "texture": "#flange", "uv": [5, 5, 6, 11] },
-        "east":  { "texture": "#flange", "uv": [10, 5, 11, 11] },
-        "up":    { "texture": "#flange", "uv": [5, 5, 11, 6] },
-        "down":  { "texture": "#flange", "uv": [5, 10, 11, 11] }
+        "west": { "texture": "#pipe", "uv": [5, 4, 11, 5], "rotation": 90 },
+        "east": { "texture": "#pipe", "uv": [5, 4, 11, 5], "rotation": 90 },
+        "up":   { "texture": "#pipe", "uv": [5, 4, 11, 5] },
+        "down": { "texture": "#pipe", "uv": [5, 4, 11, 5] }
       }
     }
   ]

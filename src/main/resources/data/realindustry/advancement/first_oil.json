@@ -1,0 +1,19 @@
+{
+  "parent": "realindustry:heavy_metalworking",
+  "display": {
+    "icon": { "id": "realindustry:crude_oil_bucket" },
+    "title": { "translate": "advancement.realindustry.first_oil.title" },
+    "description": { "translate": "advancement.realindustry.first_oil.desc" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_oil_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "realindustry:crude_oil_bucket" } ]
+      }
+    }
+  }
+}

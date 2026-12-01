@@ -46,14 +46,13 @@
     "realindustry:multiblock_part",
     "realindustry:jaw_crusher_controller",
     "realindustry:ore_washer_controller",
-    "realindustry:bof_converter_controller",
+    "realindustry:arc_furnace_controller",
     "realindustry:rolling_mill_controller",
     "realindustry:hydraulic_press_controller",
     "realindustry:multiblock_port",
     "realindustry:kiln_port",
     "realindustry:water_pump",
     "realindustry:industrial_tank",
-    "realindustry:plastic_block",
-    "realindustry:gathering_place"
+    "realindustry:plastic_block"
   ]
 }

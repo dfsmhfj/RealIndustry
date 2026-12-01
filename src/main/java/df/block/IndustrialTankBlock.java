@@ -80,6 +80,9 @@ public class IndustrialTankBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!level.isClientSide && !state.is(newState.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof IndustrialTankBlockEntity tank) {
+                tank.dropContainerItems(level, pos);
+            }
             IndustrialTankPartBlock.clear(level, pos, state);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

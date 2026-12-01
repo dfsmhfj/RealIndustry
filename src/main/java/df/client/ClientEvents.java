@@ -11,18 +11,14 @@ import df.registry.ModBlocks;
 import df.registry.ModPlastics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterNamedRenderTypesEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
@@ -47,15 +43,6 @@ public final class ClientEvents {
     public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
         event.register(IndustrialTankModelLoader.ID, new IndustrialTankModelLoader());
         event.register(IndustrialPipeModelLoader.ID, new IndustrialPipeModelLoader());
-    }
-
-    @SubscribeEvent
-    public static void registerNamedRenderTypes(RegisterNamedRenderTypesEvent event) {
-        event.register(
-                ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "emissive_cutout"),
-                RenderType.cutout(),
-                NeoForgeRenderTypes.ITEM_UNSORTED_UNLIT_TRANSLUCENT.get()
-        );
     }
 
     @SubscribeEvent

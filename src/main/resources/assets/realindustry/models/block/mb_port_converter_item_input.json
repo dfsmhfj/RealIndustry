@@ -1,8 +1,0 @@
-{
-  "parent": "realindustry:block/mb_port_template",
-  "textures": {
-    "side": "realindustry:block/mb_converter_shell",
-    "end": "realindustry:block/mb_converter_shell",
-    "overlay": "realindustry:block/port_overlay_item_input"
-  }
-}

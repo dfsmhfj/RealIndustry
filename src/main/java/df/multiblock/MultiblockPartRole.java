@@ -21,9 +21,11 @@ public enum MultiblockPartRole implements StringRepresentable {
     ROLLER_BED("roller_bed"),
     PRESS_PILLAR("press_pillar"),
     PRESS_HEAD("press_head"),
-    CONVERTER_MOUTH("converter_mouth"),
+    ARC_FURNACE_ELECTRODE("arc_furnace_electrode"),
+    ARC_FURNACE_GANTRY("arc_furnace_gantry"),
+    ARC_FURNACE_DOOR("arc_furnace_door"),
     KILN_BURNER("kiln_burner"),
-    CONVERTER_SHELL("converter_shell"),
+    ARC_FURNACE_SHELL("arc_furnace_shell"),
     PRESS_CASING("press_casing"),
     WASHER_CASING("washer_casing");
 
@@ -39,7 +41,11 @@ public enum MultiblockPartRole implements StringRepresentable {
     }
 
     public boolean isEmissiveWhenLit() {
-        return this == CONVERTER_MOUTH || this == KILN_BURNER || this == DRUM_BARREL;
+        return this == ARC_FURNACE_ELECTRODE
+                || this == ARC_FURNACE_GANTRY
+                || this == ARC_FURNACE_DOOR
+                || this == KILN_BURNER
+                || this == DRUM_BARREL;
     }
 
     public boolean isNonFullCube() {
@@ -53,6 +59,7 @@ public enum MultiblockPartRole implements StringRepresentable {
                 || this == ROLLER_BED
                 || this == PRESS_PILLAR
                 || this == PRESS_HEAD
-                || this == CONVERTER_MOUTH;
+                || this == ARC_FURNACE_ELECTRODE
+                || this == ARC_FURNACE_GANTRY;
     }
 }

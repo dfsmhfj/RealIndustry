@@ -1,5 +1,5 @@
 {
-  "textures": { "cyl": "realindustry:block/mb_press_casing", "piston": "realindustry:block/steel_sheetmetal", "die": "realindustry:block/mb_converter_shell", "particle": "realindustry:block/mb_press_casing" },
+  "textures": { "cyl": "realindustry:block/mb_press_casing", "piston": "realindustry:block/steel_sheetmetal", "die": "realindustry:block/heavy_engineering_block", "particle": "realindustry:block/mb_press_casing" },
   "elements": [
     { "from": [2, 10, 2], "to": [14, 16, 14], "faces": { "north":{"texture":"#cyl"},"south":{"texture":"#cyl"},"west":{"texture":"#cyl"},"east":{"texture":"#cyl"},"up":{"texture":"#cyl"},"down":{"texture":"#cyl"} } },
     { "from": [5, 5, 5], "to": [11, 10, 11], "faces": { "north":{"texture":"#piston"},"south":{"texture":"#piston"},"west":{"texture":"#piston"},"east":{"texture":"#piston"} } },

@@ -159,8 +159,8 @@ public final class ModMaterials {
             placer("creative_jaw_crusher_placer", MultiblockPlacerItem.Target.JAW_CRUSHER);
     public static final DeferredItem<Item> CREATIVE_ORE_WASHER_PLACER =
             placer("creative_ore_washer_placer", MultiblockPlacerItem.Target.ORE_WASHER);
-    public static final DeferredItem<Item> CREATIVE_BOF_CONVERTER_PLACER =
-            placer("creative_bof_converter_placer", MultiblockPlacerItem.Target.BOF_CONVERTER);
+    public static final DeferredItem<Item> CREATIVE_ARC_FURNACE_PLACER =
+            placer("creative_arc_furnace_placer", MultiblockPlacerItem.Target.ARC_FURNACE);
     public static final DeferredItem<Item> CREATIVE_ROLLING_MILL_PLACER =
             placer("creative_rolling_mill_placer", MultiblockPlacerItem.Target.ROLLING_MILL);
     public static final DeferredItem<Item> CREATIVE_HYDRAULIC_PRESS_PLACER =

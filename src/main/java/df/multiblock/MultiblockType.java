@@ -59,21 +59,21 @@ public enum MultiblockType {
             }
     ),
 
-    BOF_CONVERTER(
-            "bof_converter",
+    ARC_FURNACE(
+            "arc_furnace",
             3, 4, 3,
             1, 0, 0,
-            5, false, false,
-            () -> ModBlocks.BOF_CONVERTER_CONTROLLER.get(),
+            8, false, false,
+            () -> ModBlocks.ARC_FURNACE_CONTROLLER.get(),
             new String[][]{
-                    // y = 0
+                    // y = 0：重型倾动底座与四角钢架
                     {"SHS", "HSH", "SHS"},
-                    // y = 1
+                    // y = 1：耐火水冷炉门与左右接口（中空电弧熔池）
                     {"MFM", "H H", "MFM"},
-                    // y = 2
+                    // y = 2：水冷钢炉体上壳（中空高温熔膛）
                     {"MMM", "M M", "MMM"},
-                    // y = 3
-                    {"...", ".M.", "..."}
+                    // y = 3：双侧电极升降龙门架 + 居中三根石墨电极炉盖
+                    {"...", "MHM", "..."}
             }
     ),
 
@@ -263,10 +263,12 @@ public enum MultiblockType {
                 if (c == 'M' || c == 'L') yield MultiblockPartRole.WASHER_CASING;
                 yield defaultRoleForChar(c);
             }
-            case BOF_CONVERTER -> {
-                if (ry == 3) yield MultiblockPartRole.CONVERTER_MOUTH;
-                if (ry == 1 && c == 'F') yield MultiblockPartRole.KILN_BURNER;
-                if (c == 'M' || c == 'H') yield MultiblockPartRole.CONVERTER_SHELL;
+            case ARC_FURNACE -> {
+                if (ry == 3) {
+                    yield (rx == 1) ? MultiblockPartRole.ARC_FURNACE_ELECTRODE : MultiblockPartRole.ARC_FURNACE_GANTRY;
+                }
+                if (ry == 1 && c == 'F') yield MultiblockPartRole.ARC_FURNACE_DOOR;
+                if (c == 'M' || c == 'H') yield MultiblockPartRole.ARC_FURNACE_SHELL;
                 yield defaultRoleForChar(c);
             }
             case ROLLING_MILL -> {
@@ -305,6 +307,9 @@ public enum MultiblockType {
             }
             return dir;
         }
+        if (this == ARC_FURNACE && ry == 3 && rx == 2) {
+            return machineFacing.getOpposite();
+        }
         return machineFacing;
     }
 
@@ -322,7 +327,7 @@ public enum MultiblockType {
      * 返回每台电动机器 3 个可配置接口槽位（左 / 后 / 右）的局部坐标 {rx, ry, rz}：
      * - 粉碎机：左 (2,1,1)、右 (0,1,1) 为两侧中层正中，后 (1,0,2) 为背面底层两钢架之间；
      * - 洗矿机：左 (3,1,1)、右 (0,1,1) 为两侧中层正中，后 (1,0,2) 为背面底层主控正后方；
-     * - 氧气转炉：左 (2,1,1)、右 (0,1,1) 为两侧中层正中，后 (1,0,2) 为背面底层正中（避开中层窑窗）；
+     * - 电弧炉：左 (2,1,1)、右 (0,1,1) 为两侧中层正中，后 (1,0,2) 为背面底层正中（避开中层炉门）；
      * - 工业轧钢机：左 (4,0,1)、右 (0,0,1) 为传送带两端正下方底座，后 (2,0,2) 为主控正后方底座；
      * - 冲压机：左 (2,0,1)、右 (0,0,1)、后 (1,0,2) 为底层重型基座三侧正中（保持立柱空腔完整）。
      */
@@ -338,7 +343,7 @@ public enum MultiblockType {
                 case BACK -> new int[]{1, 0, 2};
                 case RIGHT -> new int[]{0, 1, 1};
             };
-            case BOF_CONVERTER -> switch (slot) {
+            case ARC_FURNACE -> switch (slot) {
                 case LEFT -> new int[]{2, 1, 1};
                 case BACK -> new int[]{1, 0, 2};
                 case RIGHT -> new int[]{0, 1, 1};

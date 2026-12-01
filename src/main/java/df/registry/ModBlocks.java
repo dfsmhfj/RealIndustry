@@ -1,8 +1,6 @@
 package df.registry;
 
 import df.RealIndustry;
-import df.block.CityhallBlock;
-import df.block.GatheringPlaceBlock;
 import df.block.IndustrialPipeBlock;
 import df.block.IndustrialPipeBlockEntity;
 import df.block.IndustrialTankBlock;
@@ -255,24 +253,6 @@ public final class ModBlocks {
                     .strength(4.0f, 18.0f)
                     .requiresCorrectToolForDrops()));
 
-    // === 3.5 城镇与据点设施方块 ===
-    public static final DeferredBlock<Block> CITYHALL = registerWithItem("cityhall",
-            () -> new CityhallBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BROWN)
-                    .instrument(NoteBlockInstrument.BASS)
-                    .sound(SoundType.WOOD)
-                    .strength(2.5f, 6.0f)
-                    .noOcclusion()));
-
-    public static final DeferredBlock<Block> GATHERING_PLACE = registerWithItem("gathering_place",
-            () -> new GatheringPlaceBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.STONE)
-                    .instrument(NoteBlockInstrument.BASEDRUM)
-                    .sound(SoundType.STONE)
-                    .strength(2.0f, 6.0f)
-                    .lightLevel(state -> 15)
-                    .noOcclusion()));
-
     // === 4. 多方块通用工业工程方块 ===
     public static final DeferredBlock<Block> STEEL_SCAFFOLDING = registerWithItem("steel_scaffolding",
             () -> new SteelScaffoldingBlock(BlockBehaviour.Properties.of()
@@ -405,7 +385,7 @@ public final class ModBlocks {
 
     public static final DeferredBlock<Block> JAW_CRUSHER_CONTROLLER = registerController("jaw_crusher_controller", MultiblockType.JAW_CRUSHER);
     public static final DeferredBlock<Block> ORE_WASHER_CONTROLLER = registerController("ore_washer_controller", MultiblockType.ORE_WASHER);
-    public static final DeferredBlock<Block> BOF_CONVERTER_CONTROLLER = registerController("bof_converter_controller", MultiblockType.BOF_CONVERTER);
+    public static final DeferredBlock<Block> ARC_FURNACE_CONTROLLER = registerController("arc_furnace_controller", MultiblockType.ARC_FURNACE);
     public static final DeferredBlock<Block> ROLLING_MILL_CONTROLLER = registerController("rolling_mill_controller", MultiblockType.ROLLING_MILL);
     public static final DeferredBlock<Block> HYDRAULIC_PRESS_CONTROLLER = registerController("hydraulic_press_controller", MultiblockType.HYDRAULIC_PRESS);
 
@@ -434,7 +414,7 @@ public final class ModBlocks {
                     IndustrialMachineBlockEntity::new,
                     JAW_CRUSHER_CONTROLLER.get(),
                     ORE_WASHER_CONTROLLER.get(),
-                    BOF_CONVERTER_CONTROLLER.get(),
+                    ARC_FURNACE_CONTROLLER.get(),
                     ROLLING_MILL_CONTROLLER.get(),
                     HYDRAULIC_PRESS_CONTROLLER.get()
             ).build(null));

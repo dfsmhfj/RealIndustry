@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "top": "realindustry:block/mb_converter_shell",
-    "front": "realindustry:block/bof_converter_front_lit",
-    "side": "realindustry:block/mb_converter_shell"
-  }
-}

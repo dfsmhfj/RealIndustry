@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 5 台电动多方块工业机器的专属可配置 I/O 接口方块：
  * - FACING 指向接口外露面，按 MODE 在外表面实时呈现禁用/物品输入/物品输出/能源输入工业法兰色环；
- * - STYLE 匹配所属机器单一漆面配色（粉碎机/洗矿机/氧气转炉/轧钢机/冲压机），5 个非接口面与机身无缝一体；
+ * - STYLE 匹配所属机器单一漆面配色（粉碎机/洗矿机/电弧炉/轧钢机/冲压机），5 个非接口面与机身无缝一体；
  * - 共享 MultiblockPartBlockEntity 保存主控坐标、原建筑方块与接口方位槽。
  */
 public class MultiblockPortBlock extends Block implements EntityBlock {
@@ -42,7 +42,7 @@ public class MultiblockPortBlock extends Block implements EntityBlock {
     public enum PortStyle implements StringRepresentable {
         CRUSHER("crusher"),
         WASHER("washer"),
-        CONVERTER("converter"),
+        ARC_FURNACE("arc_furnace"),
         ROLLING("rolling"),
         PRESS("press");
 
@@ -61,7 +61,7 @@ public class MultiblockPortBlock extends Block implements EntityBlock {
             return switch (type) {
                 case JAW_CRUSHER -> CRUSHER;
                 case ORE_WASHER -> WASHER;
-                case BOF_CONVERTER -> CONVERTER;
+                case ARC_FURNACE -> ARC_FURNACE;
                 case ROLLING_MILL -> ROLLING;
                 case HYDRAULIC_PRESS -> PRESS;
             };

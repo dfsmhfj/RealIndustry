@@ -1,0 +1,8 @@
+{
+  "parent": "realindustry:block/mb_port_template",
+  "textures": {
+    "side": "realindustry:block/mb_arc_furnace_shell",
+    "end": "realindustry:block/mb_arc_furnace_shell",
+    "overlay": "realindustry:block/port_overlay_none"
+  }
+}

@@ -6,6 +6,8 @@ import com.mojang.math.Axis;
 import df.RealIndustry;
 import df.block.IndustrialTankBlock;
 import df.block.IndustrialTankBlockEntity;
+import df.io.TankPortMode;
+import df.io.TankPortSlot;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -18,11 +20,9 @@ import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtension
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
- * 5×3×3 卧式工业储罐渲染器（借鉴铁路罐车罐体造型 + 双座落地鞍形工业钢支架）：
- * - 完整保留 5×3×3 占位尺度与单方块属性（局部范围 X∈[-40,40], Y∈[0,48], Z∈[-24,24]）；
- * - 保留经典卧罐本体：深炭黑带安全黄腰线的 16 边卧式圆筒、四阶饱满碟形封头、两道紧箍钢带、
- *   顶部圆柱膨胀圆顶 + 人孔盖与安全阀、顶部检修走台护栏、落地侧壁爬梯、罐侧实时动态液位视镜、
- *   前后纯色蓝/橙进出口法兰，底部由两座稳固通透的鞍形工业钢支架直接固定于地面。
+ * 5×3×3 卧式工业储罐渲染器（罐车圆筒本体 + 双座落地鞍形工业钢支架 + 6 个可自定义实时变色流体接口）：
+ * - 正面 2 接口（前左 x=+16 / 前右 x=-16）、背面 2 接口（后左/后右）、顶部 1 接口（穹顶正中 y=48）、底部 1 接口（正底中央 y=0）；
+ * - 每个接口法兰实时依据 TankPortConfig 模式切换为工业蓝（输入）/ 琥珀橙（输出）/ 暗灰盲板（禁用）。
  */
 public final class IndustrialTankRenderer implements BlockEntityRenderer<IndustrialTankBlockEntity> {
     private static final ResourceLocation SHELL =
@@ -33,10 +33,12 @@ public final class IndustrialTankRenderer implements BlockEntityRenderer<Industr
             ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "textures/block/industrial_tank_support.png");
     private static final ResourceLocation TRIM =
             ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "textures/block/industrial_tank_trim.png");
-    private static final ResourceLocation INPUT =
+    private static final ResourceLocation PORT_INPUT =
             ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "textures/block/industrial_tank_input.png");
-    private static final ResourceLocation OUTPUT =
+    private static final ResourceLocation PORT_OUTPUT =
             ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "textures/block/industrial_tank_output.png");
+    private static final ResourceLocation PORT_NONE =
+            ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "textures/block/industrial_tank_none.png");
 
     private static final int BARREL_SEGMENTS = 16;
     private static final int DOME_SEGMENTS = 12;
@@ -73,43 +75,48 @@ public final class IndustrialTankRenderer implements BlockEntityRenderer<Industr
         verticalCylinder(end, transform, 0.0F, 0.0F, 37.6F, 43.8F, 6.6F, DOME_SEGMENTS, packedLight, packedOverlay);
         verticalDisk(end, transform, 0.0F, 0.0F, 43.8F, 6.6F, 1, DOME_SEGMENTS, packedLight, packedOverlay);
 
-        // === 3. 两座落地鞍形工业钢支架 + 紧箍钢带 + 底部卸液阀箱 ===
+        // === 3. 两座落地鞍形工业钢支架（外移至 ±25.2 为正面/背面双接口留出宽敞工位） + 底部集液歧管 ===
         VertexConsumer support = buffers.getBuffer(RenderType.entityCutoutNoCull(SUPPORT));
-        for (float cx : new float[]{-21.0F, 21.0F}) {
+        for (float cx : new float[]{-25.2F, 25.2F}) {
             // 左右双锚固地脚板（稳稳贴合地面 Y = 0.0）
-            box(support, transform, cx - 3.8F, 0.0F, -14.5F, cx + 3.8F, 1.8F, -6.8F, packedLight, packedOverlay);
-            box(support, transform, cx - 3.8F, 0.0F, 6.8F, cx + 3.8F, 1.8F, 14.5F, packedLight, packedOverlay);
+            box(support, transform, cx - 3.4F, 0.0F, -14.5F, cx + 3.4F, 1.8F, -6.8F, packedLight, packedOverlay);
+            box(support, transform, cx - 3.4F, 0.0F, 6.8F, cx + 3.4F, 1.8F, 14.5F, packedLight, packedOverlay);
             // 左右两根主承重立柱（托住罐腹两侧弧面）
-            box(support, transform, cx - 2.8F, 1.8F, -13.2F, cx + 2.8F, 15.2F, -9.2F, packedLight, packedOverlay);
-            box(support, transform, cx - 2.8F, 1.8F, 9.2F, cx + 2.8F, 15.2F, 13.2F, packedLight, packedOverlay);
-            // 底部防倾拉梁（中间留空保持轻盈通透）
-            box(support, transform, cx - 1.3F, 2.2F, -9.2F, cx + 1.3F, 3.8F, 9.2F, packedLight, packedOverlay);
+            box(support, transform, cx - 2.5F, 1.8F, -13.2F, cx + 2.5F, 15.2F, -9.2F, packedLight, packedOverlay);
+            box(support, transform, cx - 2.5F, 1.8F, 9.2F, cx + 2.5F, 15.2F, 13.2F, packedLight, packedOverlay);
+            // 底部防倾拉梁
+            box(support, transform, cx - 1.2F, 2.2F, -9.2F, cx + 1.2F, 3.8F, 9.2F, packedLight, packedOverlay);
             // 上部鞍形托腹横梁与内阶梯弧托
-            box(support, transform, cx - 2.8F, 7.2F, -9.2F, cx + 2.8F, 9.8F, 9.2F, packedLight, packedOverlay);
-            box(support, transform, cx - 2.4F, 9.8F, -11.5F, cx + 2.4F, 12.8F, -7.8F, packedLight, packedOverlay);
-            box(support, transform, cx - 2.4F, 9.8F, 7.8F, cx + 2.4F, 12.8F, 11.5F, packedLight, packedOverlay);
+            box(support, transform, cx - 2.5F, 7.2F, -9.2F, cx + 2.5F, 9.8F, 9.2F, packedLight, packedOverlay);
+            box(support, transform, cx - 2.2F, 9.8F, -11.5F, cx + 2.2F, 12.8F, -7.8F, packedLight, packedOverlay);
+            box(support, transform, cx - 2.2F, 9.8F, 7.8F, cx + 2.2F, 12.8F, 11.5F, packedLight, packedOverlay);
             // 与支架垂直贯通的环罐紧箍钢带
             horizontalBarrelStrap(support, transform, cx - 1.1F, cx + 1.1F, BARREL_R + 0.45F, packedLight, packedOverlay);
         }
-        // 中央底部卸液阀箱与管路过渡颈（接地支墩承托，绝不悬空）
-        box(support, transform, -4.5F, 4.2F, -15.5F, 4.5F, 10.0F, 15.5F, packedLight, packedOverlay);
-        box(support, transform, -3.5F, 0.0F, -3.5F, 3.5F, 4.2F, 3.5F, packedLight, packedOverlay);
+        // 中央底阀箱与前后双分支集液总管（串联前左/前右/后左/后右/底部 5 路管道，稳固连至罐腹）
+        box(support, transform, -4.5F, 4.5F, -4.5F, 4.5F, 10.2F, 4.5F, packedLight, packedOverlay);
+        box(support, transform, -17.5F, 6.0F, -14.8F, 17.5F, 10.0F, -10.8F, packedLight, packedOverlay);
+        box(support, transform, -17.5F, 6.0F, 10.8F, 17.5F, 10.0F, 14.8F, packedLight, packedOverlay);
+        box(support, transform, -2.5F, 6.0F, -11.0F, 2.5F, 9.8F, 11.0F, packedLight, packedOverlay);
+        // 左右四个侧口接地小支墩，杜绝悬空感
+        for (float px : new float[]{-16.0F, 16.0F}) {
+            box(support, transform, px - 2.2F, 0.0F, -18.5F, px + 2.2F, 3.6F, -15.0F, packedLight, packedOverlay);
+            box(support, transform, px - 2.2F, 0.0F, 15.0F, px + 2.2F, 3.6F, 18.5F, packedLight, packedOverlay);
+        }
 
         // 罐侧双面液位视镜金属外框（正面 -Z / 背面 +Z）
         for (float sz : new float[]{-15.25F, 14.55F}) {
             box(support, transform, 8.5F, 16.0F, sz, 13.5F, 32.0F, sz + 0.7F, packedLight, packedOverlay);
         }
 
-        // === 4. 顶部人孔盖、安全阀、顶部走台护栏与落地侧壁钢爬梯 ===
+        // === 4. 顶部人孔盖环、安全阀、顶部走台护栏与正面居中落地钢爬梯 ===
         VertexConsumer trim = buffers.getBuffer(RenderType.entityCutoutNoCull(TRIM));
-        verticalCylinder(trim, transform, 0.0F, 0.0F, 43.8F, 44.8F, 7.25F, DOME_SEGMENTS, packedLight, packedOverlay);
-        verticalDisk(trim, transform, 0.0F, 0.0F, 44.8F, 7.25F, 1, DOME_SEGMENTS, packedLight, packedOverlay);
-        box(trim, transform, -4.5F, 44.8F, -1.2F, 4.5F, 46.0F, 1.2F, packedLight, packedOverlay);
-        box(trim, transform, -1.2F, 44.8F, -4.5F, 1.2F, 46.0F, 4.5F, packedLight, packedOverlay);
-        // 高压泄压安全阀立管
-        box(trim, transform, 3.6F, 43.8F, -3.2F, 5.4F, 46.5F, -1.4F, packedLight, packedOverlay);
+        verticalCylinder(trim, transform, 0.0F, 0.0F, 43.4F, 44.4F, 7.25F, DOME_SEGMENTS, packedLight, packedOverlay);
+        verticalDisk(trim, transform, 0.0F, 0.0F, 44.4F, 7.25F, 1, DOME_SEGMENTS, packedLight, packedOverlay);
+        // 高压泄压安全阀立管（移至圆顶偏侧，给中央顶部接口法兰留出正中位置）
+        box(trim, transform, 4.6F, 43.6F, -3.6F, 6.2F, 46.5F, -2.0F, packedLight, packedOverlay);
 
-        // 顶部检修走台板 + 安全护栏（最高 Y = 45.8，紧凑利落）
+        // 顶部检修走台板 + 安全护栏
         box(trim, transform, -24.0F, 39.0F, -6.2F, -6.5F, 40.0F, 6.2F, packedLight, packedOverlay);
         box(trim, transform, 6.5F, 39.0F, -6.2F, 24.0F, 40.0F, 6.2F, packedLight, packedOverlay);
         box(trim, transform, -7.2F, 39.0F, -7.4F, 7.2F, 40.0F, -5.8F, packedLight, packedOverlay);
@@ -125,25 +132,48 @@ public final class IndustrialTankRenderer implements BlockEntityRenderer<Industr
             box(trim, transform, ex, 45.0F, -6.0F, ex + 0.8F, 45.8F, 6.0F, packedLight, packedOverlay);
         }
 
-        // 正面左侧落地直通罐顶钢爬梯（Y = 0.0..40.0，8 级均匀横档）
-        box(trim, transform, -15.2F, 0.0F, -15.6F, -14.3F, 40.0F, -14.7F, packedLight, packedOverlay);
-        box(trim, transform, -10.8F, 0.0F, -15.6F, -9.9F, 40.0F, -14.7F, packedLight, packedOverlay);
+        // 正面正中央落地直通罐顶钢爬梯（位于左右双正面接口之间，对称利落不挡管道）
+        box(trim, transform, -2.6F, 0.0F, -15.6F, -1.7F, 40.0F, -14.7F, packedLight, packedOverlay);
+        box(trim, transform, 1.7F, 0.0F, -15.6F, 2.6F, 40.0F, -14.7F, packedLight, packedOverlay);
         for (int rung = 0; rung < 8; rung++) {
             float ry = 4.0F + rung * 4.5F;
-            box(trim, transform, -14.3F, ry, -15.5F, -10.8F, ry + 0.7F, -14.8F, packedLight, packedOverlay);
+            box(trim, transform, -1.7F, ry, -15.5F, 1.7F, ry + 0.7F, -14.8F, packedLight, packedOverlay);
         }
 
-        // === 5. 正面纯色钴蓝进液法兰 & 背面纯色琥珀橙出液法兰 ===
-        VertexConsumer input = buffers.getBuffer(RenderType.entityCutoutNoCull(INPUT));
-        box(input, transform, -4.5F, 4.0F, -24.0F, 4.5F, 11.0F, -15.5F, packedLight, packedOverlay);
-
-        VertexConsumer output = buffers.getBuffer(RenderType.entityCutoutNoCull(OUTPUT));
-        box(output, transform, -4.5F, 4.0F, 15.5F, 4.5F, 11.0F, 24.0F, packedLight, packedOverlay);
+        // === 5. 全部 6 个可自定义流体接口法兰（实时按当前模式呈现蓝/橙/暗灰盲板）===
+        // 正面左 (x=+16, z=-24..-14.5) & 正面右 (x=-16, z=-24..-14.5)
+        renderPortBox(buffers, transform, tank.getPortConfig().getMode(TankPortSlot.FRONT_LEFT),
+                11.5F, 3.5F, -24.0F, 20.5F, 12.5F, -14.5F, packedLight, packedOverlay);
+        renderPortBox(buffers, transform, tank.getPortConfig().getMode(TankPortSlot.FRONT_RIGHT),
+                -20.5F, 3.5F, -24.0F, -11.5F, 12.5F, -14.5F, packedLight, packedOverlay);
+        // 背面左 (x=+16, z=+14.5..+24) & 背面右 (x=-16, z=+14.5..+24)
+        renderPortBox(buffers, transform, tank.getPortConfig().getMode(TankPortSlot.BACK_LEFT),
+                11.5F, 3.5F, 14.5F, 20.5F, 12.5F, 24.0F, packedLight, packedOverlay);
+        renderPortBox(buffers, transform, tank.getPortConfig().getMode(TankPortSlot.BACK_RIGHT),
+                -20.5F, 3.5F, 14.5F, -11.5F, 12.5F, 24.0F, packedLight, packedOverlay);
+        // 顶部中央接口 (x=0, y=44.2..48.0, z=0，齐平顶面无缝对接顶部管道)
+        renderPortBox(buffers, transform, tank.getPortConfig().getMode(TankPortSlot.TOP),
+                -4.5F, 44.2F, -4.5F, 4.5F, 48.0F, 4.5F, packedLight, packedOverlay);
+        // 底部中央接口 (x=0, y=0.0..4.5, z=0，齐平底面无缝对接地下管道)
+        renderPortBox(buffers, transform, tank.getPortConfig().getMode(TankPortSlot.BOTTOM),
+                -4.5F, 0.0F, -4.5F, 4.5F, 4.5F, 4.5F, packedLight, packedOverlay);
 
         // === 6. 罐身前后双侧实时动态液位视镜内柱 ===
         renderSightGlassFluid(tank, transform, buffers, packedLight, packedOverlay);
 
         pose.popPose();
+    }
+
+    private static void renderPortBox(MultiBufferSource buffers, PoseStack.Pose transform, TankPortMode mode,
+                                      float x0, float y0, float z0, float x1, float y1, float z1,
+                                      int light, int overlay) {
+        ResourceLocation tex = switch (mode) {
+            case INPUT -> PORT_INPUT;
+            case OUTPUT -> PORT_OUTPUT;
+            case NONE -> PORT_NONE;
+        };
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(tex));
+        box(vc, transform, x0, y0, z0, x1, y1, z1, light, overlay);
     }
 
     private static void renderSightGlassFluid(IndustrialTankBlockEntity tank, PoseStack.Pose pose,

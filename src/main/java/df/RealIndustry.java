@@ -457,7 +457,7 @@ public class RealIndustry {
                         output.accept(df.registry.ModMaterials.CREATIVE_BLAST_FURNACE_PLACER.get());
                         output.accept(df.registry.ModMaterials.CREATIVE_JAW_CRUSHER_PLACER.get());
                         output.accept(df.registry.ModMaterials.CREATIVE_ORE_WASHER_PLACER.get());
-                        output.accept(df.registry.ModMaterials.CREATIVE_BOF_CONVERTER_PLACER.get());
+                        output.accept(df.registry.ModMaterials.CREATIVE_ARC_FURNACE_PLACER.get());
                         output.accept(df.registry.ModMaterials.CREATIVE_ROLLING_MILL_PLACER.get());
                         output.accept(df.registry.ModMaterials.CREATIVE_HYDRAULIC_PRESS_PLACER.get());
                         // 石油与流体采集设备
@@ -466,9 +466,6 @@ public class RealIndustry {
                         output.accept(df.registry.ModFluids.CRUDE_OIL_BUCKET.get());
                         output.accept(df.registry.ModBlocks.INDUSTRIAL_TANK.get());
                         output.accept(CRUDE_OIL_BEDROCK_ITEM.get());
-                        // 城镇与据点设施
-                        output.accept(df.registry.ModBlocks.CITYHALL.get());
-                        output.accept(df.registry.ModBlocks.GATHERING_PLACE.get());
                     }).build());
 
     public RealIndustry(IEventBus modEventBus, ModContainer modContainer) {
@@ -554,11 +551,16 @@ public class RealIndustry {
                 },
                 df.registry.ModBlocks.KILN_PORT.get()
         );
-        // 工业管道按侧面开放流体输入/输出 Capability，具体行为由扳手设置决定
+        // 工业管道按侧面开放流体 + 物品双通道 Capability，断开方向彻底切断
         event.registerBlockEntity(
                 net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
                 df.registry.ModBlocks.INDUSTRIAL_PIPE_BE.get(),
                 (pipe, side) -> pipe.getFluidHandler(side)
+        );
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                df.registry.ModBlocks.INDUSTRIAL_PIPE_BE.get(),
+                (pipe, side) -> pipe.getItemHandler(side)
         );
         event.registerBlockEntity(
                 net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
@@ -593,16 +595,16 @@ public class RealIndustry {
         event.registerBlockEntity(
                 net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
                 df.registry.ModBlocks.INDUSTRIAL_TANK_BE.get(),
-                (tank, side) -> tank.getFluidHandler(side)
+                (tank, side) -> tank.getFluidHandlerForPart(tank.getBlockPos(), side)
         );
-        // 储罐体积内的占位格同样转发流体接口：管道贴着罐体任意一格都能正常接入
+        // 储罐 6 接口精确坐标流体能力路由（前左/前右/后左/后右/顶部/底部）
         event.registerBlock(
                 net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
                 (level, pos, state, blockEntity, side) -> {
                     net.minecraft.core.BlockPos controller = df.block.IndustrialTankPartBlock.findController(level, pos);
                     return controller != null
                             && level.getBlockEntity(controller) instanceof df.block.IndustrialTankBlockEntity tank
-                            ? tank.getFluidHandler(side) : null;
+                            ? tank.getFluidHandlerForPart(pos, side) : null;
                 },
                 df.registry.ModBlocks.INDUSTRIAL_TANK_PART.get()
         );

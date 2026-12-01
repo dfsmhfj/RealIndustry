@@ -98,7 +98,26 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
     );
     private static final VoxelShape SHAPE_PILLAR = Block.box(3, 0, 3, 13, 16, 13);
     private static final VoxelShape SHAPE_PRESS_HEAD = Block.box(2, 4, 2, 14, 16, 14);
-    private static final VoxelShape SHAPE_MOUTH = Block.box(2, 0, 2, 14, 14, 14);
+    private static final VoxelShape SHAPE_ARC_ELECTRODE = Shapes.or(
+            Block.box(0.5, 0, 0.5, 15.5, 4.5, 15.5),
+            Block.box(2.5, 4.5, 2.5, 13.5, 16, 13.5)
+    );
+    private static final VoxelShape SHAPE_ARC_GANTRY_N = Shapes.or(
+            Block.box(2, 0, 5, 8, 15, 11),
+            Block.box(8, 9, 6, 16, 13, 10)
+    );
+    private static final VoxelShape SHAPE_ARC_GANTRY_E = Shapes.or(
+            Block.box(5, 0, 2, 11, 15, 8),
+            Block.box(6, 9, 8, 10, 13, 16)
+    );
+    private static final VoxelShape SHAPE_ARC_GANTRY_S = Shapes.or(
+            Block.box(8, 0, 5, 14, 15, 11),
+            Block.box(0, 9, 6, 8, 13, 10)
+    );
+    private static final VoxelShape SHAPE_ARC_GANTRY_W = Shapes.or(
+            Block.box(5, 0, 8, 11, 15, 14),
+            Block.box(6, 9, 0, 10, 13, 8)
+    );
 
     public MultiblockPartBlock(Properties properties) {
         super(properties);
@@ -126,7 +145,9 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
                 || role == MultiblockPartRole.HOPPER_TOP
                 || role == MultiblockPartRole.HOPPER_CORNER
                 || role == MultiblockPartRole.CRUSHER_JAW
-                || role == MultiblockPartRole.WATER_BASIN;
+                || role == MultiblockPartRole.WATER_BASIN
+                || role == MultiblockPartRole.ARC_FURNACE_ELECTRODE
+                || role == MultiblockPartRole.ARC_FURNACE_GANTRY;
     }
 
     private static boolean isConveyorLineRole(MultiblockPartRole role) {
@@ -155,7 +176,13 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
             };
             case PRESS_PILLAR -> SHAPE_PILLAR;
             case PRESS_HEAD -> SHAPE_PRESS_HEAD;
-            case CONVERTER_MOUTH -> SHAPE_MOUTH;
+            case ARC_FURNACE_ELECTRODE -> SHAPE_ARC_ELECTRODE;
+            case ARC_FURNACE_GANTRY -> switch (state.getValue(FACING)) {
+                case EAST -> SHAPE_ARC_GANTRY_E;
+                case SOUTH -> SHAPE_ARC_GANTRY_S;
+                case WEST -> SHAPE_ARC_GANTRY_W;
+                default -> SHAPE_ARC_GANTRY_N;
+            };
             default -> Shapes.block();
         };
     }
@@ -282,21 +309,38 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
         double cy = pos.getY() + 0.5;
         double cz = pos.getZ() + 0.5;
 
-        if (role == MultiblockPartRole.CONVERTER_MOUTH) {
-            for (int i = 0; i < 3; i++) {
-                level.addParticle(ParticleTypes.FLAME,
-                        cx + (random.nextDouble() - 0.5) * 0.35,
-                        pos.getY() + 0.92,
-                        cz + (random.nextDouble() - 0.5) * 0.35,
-                        (random.nextDouble() - 0.5) * 0.04,
-                        0.09 + random.nextDouble() * 0.08,
-                        (random.nextDouble() - 0.5) * 0.04);
+        if (role == MultiblockPartRole.ARC_FURNACE_ELECTRODE) {
+            for (int i = 0; i < 4; i++) {
+                level.addParticle(ParticleTypes.ELECTRIC_SPARK,
+                        cx + (random.nextDouble() - 0.5) * 0.55,
+                        pos.getY() + 0.35 + random.nextDouble() * 0.55,
+                        cz + (random.nextDouble() - 0.5) * 0.55,
+                        (random.nextDouble() - 0.5) * 0.08,
+                        0.05 + random.nextDouble() * 0.06,
+                        (random.nextDouble() - 0.5) * 0.08);
             }
-            if (random.nextFloat() < 0.6F) {
-                level.addParticle(ParticleTypes.LAVA, cx, pos.getY() + 0.95, cz, 0, 0.08, 0);
+            if (random.nextFloat() < 0.55F) {
+                level.addParticle(ParticleTypes.END_ROD,
+                        cx + (random.nextDouble() - 0.5) * 0.32,
+                        pos.getY() + 0.45,
+                        cz + (random.nextDouble() - 0.5) * 0.32,
+                        (random.nextDouble() - 0.5) * 0.02,
+                        0.03 + random.nextDouble() * 0.03,
+                        (random.nextDouble() - 0.5) * 0.02);
             }
-            if (random.nextFloat() < 0.45F) {
-                level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 1.15, cz, 0, 0.07, 0);
+            if (random.nextFloat() < 0.35F) {
+                level.addParticle(ParticleTypes.SMOKE, cx, pos.getY() + 1.05, cz, 0, 0.045, 0);
+            }
+        } else if (role == MultiblockPartRole.ARC_FURNACE_DOOR && random.nextFloat() < 0.5F) {
+            level.addParticle(ParticleTypes.ELECTRIC_SPARK,
+                    cx + (random.nextDouble() - 0.5) * 0.6,
+                    cy + (random.nextDouble() - 0.5) * 0.35,
+                    cz + (random.nextDouble() - 0.5) * 0.6,
+                    (random.nextDouble() - 0.5) * 0.05,
+                    0.02,
+                    (random.nextDouble() - 0.5) * 0.05);
+            if (random.nextFloat() < 0.4F) {
+                level.addParticle(ParticleTypes.LAVA, cx, cy, cz, 0, 0.04, 0);
             }
         } else if (role == MultiblockPartRole.KILN_BURNER && random.nextFloat() < 0.35F) {
             level.addParticle(ParticleTypes.SMOKE, cx, pos.getY() + 1.05, cz, 0, 0.04, 0);

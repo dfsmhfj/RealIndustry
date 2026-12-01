@@ -38,7 +38,7 @@ public class MultiblockPlacerItem extends Item {
         BLAST_FURNACE(null),
         JAW_CRUSHER(MultiblockType.JAW_CRUSHER),
         ORE_WASHER(MultiblockType.ORE_WASHER),
-        BOF_CONVERTER(MultiblockType.BOF_CONVERTER),
+        ARC_FURNACE(MultiblockType.ARC_FURNACE),
         ROLLING_MILL(MultiblockType.ROLLING_MILL),
         HYDRAULIC_PRESS(MultiblockType.HYDRAULIC_PRESS);
 

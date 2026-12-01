@@ -1,5 +1,9 @@
 package df;
 
+import df.block.IndustrialTankBlockEntity;
+import df.io.TankPortConfig;
+import df.io.TankPortMode;
+import df.io.TankPortSlot;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -10,9 +14,18 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import df.block.IndustrialTankBlockEntity;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 
-/** 储罐无物品槽监控菜单，六项 16-bit 数据同步流体类型、当前量和容量。 */
+/**
+ * 卧式工业储罐菜单：
+ * - 内置 2 个流体容器槽：0 = 加注口（含液容器入罐），1 = 输出口（空容器接液出罐）；
+ * - 7 项 16-bit 数据同步流体类型、当前量、容量以及 13-bit 打包的 6 接口配置与自动排液开关；
+ * - 复用 clickMenuButton 零自定义发包协议完成 6 接口实时切换。
+ */
 public class IndustrialTankMenu extends AbstractContainerMenu {
     public static final int DATA_AMOUNT_HI = 0;
     public static final int DATA_AMOUNT_LO = 1;
@@ -20,16 +33,20 @@ public class IndustrialTankMenu extends AbstractContainerMenu {
     public static final int DATA_CAPACITY_LO = 3;
     public static final int DATA_FLUID_HI = 4;
     public static final int DATA_FLUID_LO = 5;
-    public static final int DATA_COUNT = 6;
+    public static final int DATA_PORT_CFG = 6;
+    public static final int DATA_COUNT = 7;
 
-    private static final int INV_END = 27;
-    private static final int HOTBAR_END = 36;
+    public static final int SLOT_FILL = 0;
+    public static final int SLOT_DRAIN = 1;
+    private static final int PLAYER_INV_START = 2;
+    private static final int PLAYER_INV_END = 29;
+    private static final int HOTBAR_END = 38;
 
     private final IndustrialTankBlockEntity blockEntity;
     private final ContainerData data;
 
     public IndustrialTankMenu(int containerId, Inventory inventory, IndustrialTankBlockEntity blockEntity) {
-        this(containerId, inventory, blockEntity, new ContainerData() {
+        this(containerId, inventory, blockEntity, blockEntity.getContainerSlots(), new ContainerData() {
             @Override
             public int get(int index) {
                 FluidStackView fluid = new FluidStackView(blockEntity);
@@ -40,6 +57,7 @@ public class IndustrialTankMenu extends AbstractContainerMenu {
                     case DATA_CAPACITY_LO -> IndustrialTankBlockEntity.CAPACITY & 0xFFFF;
                     case DATA_FLUID_HI -> (fluid.fluidId() >>> 16) & 0xFFFF;
                     case DATA_FLUID_LO -> fluid.fluidId() & 0xFFFF;
+                    case DATA_PORT_CFG -> blockEntity.getPortConfig().pack();
                     default -> 0;
                 };
             }
@@ -56,14 +74,44 @@ public class IndustrialTankMenu extends AbstractContainerMenu {
     }
 
     public IndustrialTankMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
-        this(containerId, inventory, null, new SimpleContainerData(DATA_COUNT));
+        this(containerId, inventory, null, new ItemStackHandler(2), new SimpleContainerData(DATA_COUNT));
     }
 
     private IndustrialTankMenu(int containerId, Inventory playerInventory,
-                               IndustrialTankBlockEntity blockEntity, ContainerData data) {
+                               IndustrialTankBlockEntity blockEntity,
+                               IItemHandler containerSlots, ContainerData data) {
         super(df.registry.ModBlocks.INDUSTRIAL_TANK_MENU.get(), containerId);
         this.blockEntity = blockEntity;
         this.data = data;
+
+        // 0: 右上加注口 (142, 23)
+        this.addSlot(new SlotItemHandler(containerSlots, SLOT_FILL, 142, 23) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return FluidUtil.getFluidContained(stack).map(f -> !f.isEmpty()).orElse(false);
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+        });
+        // 1: 右下输出口 (142, 50)
+        this.addSlot(new SlotItemHandler(containerSlots, SLOT_DRAIN, 142, 50) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                if (stack.isEmpty() || FluidUtil.getFluidHandler(stack).isEmpty()) {
+                    return false;
+                }
+                return FluidUtil.getFluidContained(stack).map(FluidStack::isEmpty).orElse(true);
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+        });
+
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
@@ -98,6 +146,22 @@ public class IndustrialTankMenu extends AbstractContainerMenu {
                 : Math.min(height, Math.max(1, (int) ((long) amount * height / capacity)));
     }
 
+    public TankPortMode getPortMode(TankPortSlot slot) {
+        return TankPortConfig.unpackMode(this.data.get(DATA_PORT_CFG), slot);
+    }
+
+    public boolean isAutoEject() {
+        return TankPortConfig.unpackAutoEject(this.data.get(DATA_PORT_CFG));
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (this.blockEntity != null && this.blockEntity.stillValid(player)) {
+            return this.blockEntity.handlePortConfigButton(id);
+        }
+        return false;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return this.blockEntity == null || this.blockEntity.stillValid(player);
@@ -112,20 +176,44 @@ public class IndustrialTankMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) {
             return ItemStack.EMPTY;
         }
-        ItemStack original = slot.getItem().copy();
-        if (index < INV_END) {
-            if (!this.moveItemStackTo(slot.getItem(), INV_END, HOTBAR_END, false)) {
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
+
+        if (index < PLAYER_INV_START) {
+            // 从加注口 / 输出口收回玩家背包
+            if (!this.moveItemStackTo(stack, PLAYER_INV_START, HOTBAR_END, true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!this.moveItemStackTo(slot.getItem(), 0, INV_END, false)) {
-            return ItemStack.EMPTY;
+        } else {
+            boolean moved = false;
+            boolean hasFluid = FluidUtil.getFluidContained(stack).map(f -> !f.isEmpty()).orElse(false);
+            boolean isEmptyContainer = !hasFluid && FluidUtil.getFluidHandler(stack).isPresent();
+
+            if (hasFluid && this.moveItemStackTo(stack, SLOT_FILL, SLOT_FILL + 1, false)) {
+                moved = true;
+            } else if (isEmptyContainer && this.moveItemStackTo(stack, SLOT_DRAIN, SLOT_DRAIN + 1, false)) {
+                moved = true;
+            }
+            if (!moved) {
+                if (index < PLAYER_INV_END) {
+                    if (!this.moveItemStackTo(stack, PLAYER_INV_END, HOTBAR_END, false)) {
+                        return ItemStack.EMPTY;
+                    }
+                } else if (!this.moveItemStackTo(stack, PLAYER_INV_START, PLAYER_INV_END, false)) {
+                    return ItemStack.EMPTY;
+                }
+            }
         }
-        if (slot.getItem().isEmpty()) {
+
+        if (stack.isEmpty()) {
             slot.setByPlayer(ItemStack.EMPTY);
         } else {
             slot.setChanged();
         }
-        slot.onTake(player, slot.getItem());
+        if (stack.getCount() == original.getCount()) {
+            return ItemStack.EMPTY;
+        }
+        slot.onTake(player, stack);
         return original;
     }
 
