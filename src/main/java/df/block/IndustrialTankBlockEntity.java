@@ -25,7 +25,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidActionResult;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
@@ -36,13 +35,12 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 30,000,000 mB 通用卧式工业储罐方块实体：
- * - 6 个可独立自定义的物理流体接口（前左、前右、后左、后右、顶部、底部），支持禁用 / 输入 / 输出 + 自动排液开关；
+ * - 6 个可独立自定义的物理流体接口（前左、前右、后左、后右、顶部、底部），支持禁用 / 输入 / 输出；
  * - 界面内置双容器槽：右上加注口（含液容器倒入储罐）、右下输出口（空桶/容器从储罐灌装接液），彼此单向零死循环。
  */
 public class IndustrialTankBlockEntity extends BlockEntity implements MenuProvider {
     private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
     public static final int CAPACITY = 30_000_000;
-    public static final int OUTPUT_PER_OPERATION = 1000;
     public static final int SLOT_FILL = 0;
     public static final int SLOT_DRAIN = 1;
 
@@ -207,29 +205,9 @@ public class IndustrialTankBlockEntity extends BlockEntity implements MenuProvid
     private void serverTick(Level level, BlockPos pos, BlockState state) {
         this.ensureParts(level, pos, state);
 
-        // 1. 处理界面右上加注口 & 右下输出口容器自动装卸（每 4 tick）
+        // 处理界面右上加注口 & 右下输出口容器自动装卸（每 4 tick）
         if (level.getGameTime() % 4 == 0) {
             processContainerSlots();
-        }
-
-        // 2. 开启自动排液时，所有设为 OUTPUT 的接口每 5 tick 主动向外部邻接流体设备/管道送液
-        if (!this.portConfig.isAutoEject() || this.tank.isEmpty() || level.getGameTime() % 5 != 0) {
-            return;
-        }
-        Direction facing = state.getValue(IndustrialTankBlock.FACING);
-        for (TankPortSlot slot : TankPortSlot.values()) {
-            if (this.tank.isEmpty()) {
-                break;
-            }
-            if (this.portConfig.getMode(slot) != TankPortMode.OUTPUT) {
-                continue;
-            }
-            Direction outward = slot.outwardDirection(facing);
-            BlockPos neighborPos = slot.externalNeighborPos(pos, facing);
-            IFluidHandler target = level.getCapability(Capabilities.FluidHandler.BLOCK, neighborPos, outward.getOpposite());
-            if (target != null && target != this.tank) {
-                FluidUtil.tryFluidTransfer(target, this.tank, OUTPUT_PER_OPERATION, true);
-            }
         }
     }
 

@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -109,16 +108,19 @@ public class IndustrialTankPartBlock extends Block {
         if (controller == null) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (level.isClientSide) {
-            // 手持流体容器时由服务端统一处理，客户端不要继续走放置流程
-            return !stack.isEmpty() && FluidUtil.getFluidHandler(stack).isPresent()
-                    ? ItemInteractionResult.SUCCESS
-                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (IndustrialTankBlock.isWrench(player) && player.isShiftKeyDown()) {
+            if (!level.isClientSide) {
+                IndustrialTankBlock.rotate(level, controller, level.getBlockState(controller));
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (FluidUtil.interactWithFluidHandler(player, hand, level, controller, null)) {
-            return ItemInteractionResult.CONSUME;
+        if (player.isShiftKeyDown()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide && level.getBlockEntity(controller) instanceof IndustrialTankBlockEntity tank) {
+            player.openMenu(tank);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -126,13 +128,8 @@ public class IndustrialTankPartBlock extends Block {
                                                Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
             BlockPos controller = findController(level, pos);
-            if (controller != null) {
-                BlockState tankState = level.getBlockState(controller);
-                if (IndustrialTankBlock.isWrench(player) && player.isShiftKeyDown()) {
-                    IndustrialTankBlock.rotate(level, controller, tankState);
-                } else if (level.getBlockEntity(controller) instanceof IndustrialTankBlockEntity tank) {
-                    player.openMenu(tank);
-                }
+            if (controller != null && level.getBlockEntity(controller) instanceof IndustrialTankBlockEntity tank) {
+                player.openMenu(tank);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

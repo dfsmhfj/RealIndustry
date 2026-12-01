@@ -1,16 +1,27 @@
 package df.multiblock;
 
+import df.RealIndustry;
 import df.block.SteelScaffoldingBlock;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,6 +40,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -36,11 +48,19 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 成型多方块外壳部件方块：
- * - 通过 ROLE + FACING + LIT 渲染 14 种定制工业 3D 部位造型；
+ * - 通过 ROLE + FACING + LIT 渲染多种定制工业 3D 部位造型；
  * - 右键任意部件直接打开所属机器 GUI，手持水桶右键需水机器直接注水；
- * - 破坏任意部件自动无损还原整台多方块其余部分，且掉落该格原本对应的建筑材料方块。
+ * - 破坏任意部件自动无损还原整台多方块其余部分，且掉落该格原本对应的建筑材料方块；
+ * - 粉碎机颚板（CRUSHER_JAW）对掉入其中的生物造成机械绞碎伤害并解锁专属安全进度。
  */
 public class MultiblockPartBlock extends Block implements EntityBlock {
+
+    private static final ResourceKey<DamageType> CRUSHER_JAW_DAMAGE = ResourceKey.create(
+            Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "crusher_jaw")
+    );
+    private static final ResourceLocation CRUSHER_ACCIDENT_ADVANCEMENT =
+            ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "crusher_accident");
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -283,6 +303,61 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
             }
         }
         return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        super.entityInside(state, level, pos, entity);
+        if (state.getValue(ROLE) == MultiblockPartRole.CRUSHER_JAW) {
+            if (entity instanceof LivingEntity) {
+                entity.makeStuckInBlock(state, new Vec3(0.45D, 0.25D, 0.45D));
+            }
+            applyCrusherJawDamage(level, pos, state, entity);
+        }
+    }
+
+    @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        super.stepOn(level, pos, state, entity);
+        if (state.getValue(ROLE) == MultiblockPartRole.CRUSHER_JAW) {
+            applyCrusherJawDamage(level, pos, state, entity);
+        }
+    }
+
+    private static void applyCrusherJawDamage(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (level.isClientSide || !(entity instanceof LivingEntity living) || !living.isAlive()) {
+            return;
+        }
+        boolean running = state.getValue(LIT);
+        int interval = running ? 8 : 12;
+        if ((living.tickCount % interval) != 0) {
+            return;
+        }
+
+        if (living instanceof ServerPlayer player) {
+            AdvancementHolder adv = player.server.getAdvancements().get(CRUSHER_ACCIDENT_ADVANCEMENT);
+            if (adv != null) {
+                AdvancementProgress progress = player.getAdvancements().getOrStartProgress(adv);
+                if (!progress.isDone()) {
+                    for (String criterion : progress.getRemainingCriteria()) {
+                        player.getAdvancements().award(adv, criterion);
+                    }
+                }
+            }
+        }
+
+        DamageSource source = level.registryAccess().registry(Registries.DAMAGE_TYPE)
+                .flatMap(reg -> reg.getHolder(CRUSHER_JAW_DAMAGE))
+                .map(DamageSource::new)
+                .orElseGet(() -> level.damageSources().cramming());
+        float damage = running ? 6.0F : 2.5F;
+        if (living.hurt(source, damage) && level instanceof ServerLevel serverLevel) {
+            serverLevel.playSound(null, pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS,
+                    running ? 0.85F : 0.45F, running ? 0.8F : 1.1F);
+            serverLevel.sendParticles(ParticleTypes.CRIT,
+                    living.getX(), pos.getY() + 0.45D, living.getZ(),
+                    running ? 8 : 4, 0.25D, 0.1D, 0.25D, 0.08D);
+        }
     }
 
     @Override

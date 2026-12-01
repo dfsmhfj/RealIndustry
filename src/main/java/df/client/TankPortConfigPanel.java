@@ -122,22 +122,12 @@ public final class TankPortConfigPanel {
         g.drawCenteredString(font, Component.translatable("gui.realindustry.tank_port.center_short"),
                 mx + CELL / 2, my + 4, COL_TEXT_BRIGHT);
 
-        // 底部控制栏：自动排液开关 + 重置默认
-        int ejectX = px + 6, ejectY = py + 117, ejectW = 60, ejectH = 15;
-        boolean ejectHover = hit(mouseX, mouseY, ejectX, ejectY, ejectW, ejectH);
-        boolean ejectOn = menu.isAutoEject();
-        g.fill(ejectX, ejectY, ejectX + ejectW, ejectY + ejectH, COL_BORDER_DARK);
-        g.fill(ejectX + 1, ejectY + 1, ejectX + ejectW - 1, ejectY + ejectH - 1,
-                ejectHover ? 0xFF3A4352 : (ejectOn ? 0xFF213C34 : 0xFF252A33));
-        g.fill(ejectX + 4, ejectY + 5, ejectX + 9, ejectY + 10, ejectOn ? 0xFF34D399 : 0xFF6B7280);
-        g.drawString(font, Component.translatable("gui.realindustry.tank_port.eject_short"),
-                ejectX + 12, ejectY + 4, ejectOn ? 0xFFD1FAE5 : COL_TEXT_MUTED, false);
-
-        int rstX = px + 68, rstY = py + 117, rstW = 30, rstH = 15;
+        // 底部控制栏：居中「重置默认」按钮
+        int rstX = px + 6, rstY = py + 117, rstW = PANEL_W - 12, rstH = 15;
         boolean rstHover = hit(mouseX, mouseY, rstX, rstY, rstW, rstH);
         g.fill(rstX, rstY, rstX + rstW, rstY + rstH, COL_BORDER_DARK);
         g.fill(rstX + 1, rstY + 1, rstX + rstW - 1, rstY + rstH - 1, rstHover ? 0xFF424B5B : 0xFF2E3541);
-        g.drawCenteredString(font, Component.translatable("gui.realindustry.port_config.reset_short"),
+        g.drawCenteredString(font, Component.translatable("gui.realindustry.port_config.reset_full"),
                 rstX + rstW / 2, rstY + 4, COL_TEXT_BRIGHT);
 
         // 最底部模式色标图例条（蓝=进 / 橙=出 / 灰=禁）
@@ -190,15 +180,7 @@ public final class TankPortConfigPanel {
                     Component.translatable("gui.realindustry.tank_port.center").withStyle(ChatFormatting.GOLD),
                     Component.translatable("gui.realindustry.tank_port.center_hint").withStyle(ChatFormatting.GRAY)
             ), mouseX, mouseY);
-        } else if (hit(mouseX, mouseY, px + 6, py + 117, 60, 15)) {
-            g.renderComponentTooltip(font, List.of(
-                    Component.translatable(menu.isAutoEject()
-                            ? "gui.realindustry.tank_port.eject_on"
-                            : "gui.realindustry.tank_port.eject_off")
-                            .withStyle(menu.isAutoEject() ? ChatFormatting.GREEN : ChatFormatting.GRAY),
-                    Component.translatable("gui.realindustry.tank_port.eject_hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
-        } else if (hit(mouseX, mouseY, px + 68, py + 117, 30, 15)) {
+        } else if (hit(mouseX, mouseY, px + 6, py + 117, PANEL_W - 12, 15)) {
             g.renderTooltip(font, Component.translatable("gui.realindustry.port_config.reset_hint"), mouseX, mouseY);
         }
     }
@@ -235,13 +217,7 @@ public final class TankPortConfigPanel {
             }
         }
 
-        if (hit(mouseX, mouseY, px + 6, py + 117, 60, 15) && button == 0) {
-            sendButton(mc, menu, TankPortConfig.BTN_TOGGLE_AUTO_EJECT);
-            playClick(mc);
-            return true;
-        }
-
-        if (hit(mouseX, mouseY, px + 68, py + 117, 30, 15) && button == 0) {
+        if (hit(mouseX, mouseY, px + 6, py + 117, PANEL_W - 12, 15) && button == 0) {
             sendButton(mc, menu, TankPortConfig.BTN_RESET_DEFAULT);
             playClick(mc);
             return true;

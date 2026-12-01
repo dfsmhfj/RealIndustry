@@ -109,6 +109,7 @@
   "gui.realindustry.tank.slot_fill.hint": "放入满桶或含液容器，自动将流体注入储罐",
   "gui.realindustry.tank.slot_drain": "输出口",
   "gui.realindustry.tank.slot_drain.hint": "放入空桶或容器，自动从储罐灌装接液",
+  "gui.realindustry.tank_port.btn_short": "接口",
   "gui.realindustry.tank_port.btn_hint": "点击展开/收起 6 接口流体配置面板",
   "gui.realindustry.tank_port.center": "储罐正面参照",
   "gui.realindustry.tank_port.center_short": "罐",
@@ -128,11 +129,7 @@
   "gui.realindustry.tank_port.slot.top.short": "上",
   "gui.realindustry.tank_port.slot.bottom": "底部接口",
   "gui.realindustry.tank_port.slot.bottom.short": "下",
-  "gui.realindustry.tank_port.eject_short": "自动排液",
-  "gui.realindustry.tank_port.eject_btn": "排液",
-  "gui.realindustry.tank_port.eject_on": "自动排液：开启",
-  "gui.realindustry.tank_port.eject_off": "自动排液：关闭",
-  "gui.realindustry.tank_port.eject_hint": "开启后所有输出口将自动向外部相邻管道或储罐送液",
+  "gui.realindustry.port_config.reset_full": "重置默认",
   "gui.realindustry.tank_port.legend_off": "禁",
   "fluid.realindustry.crude_oil": "原油",
   "item.realindustry.crude_oil_bucket": "原油桶",
@@ -364,5 +361,9 @@
   "advancement.realindustry.heavy_metalworking.title": "迈向石油时代",
   "advancement.realindustry.heavy_metalworking.desc": "借工业轧钢机与冲压机锻造钢构件，成功造出抽油机！",
   "advancement.realindustry.first_oil.title": "Where?",
-  "advancement.realindustry.first_oil.desc": "手持铁桶对着抽油机或储罐右键，接出第一桶原油"
+  "advancement.realindustry.first_oil.desc": "手持铁桶对着抽油机或储罐右键，接出第一桶原油",
+  "advancement.realindustry.crusher_accident.title": "别往里跳！",
+  "advancement.realindustry.crusher_accident.desc": "掉进粉碎机颚板中亲身体验一次工业破碎",
+  "death.attack.realindustry.crusher_jaw": "%1$s 被粉碎机嚼成了矿粉",
+  "death.attack.realindustry.crusher_jaw.player": "%1$s 在与 %2$s 搏斗时掉进粉碎机被嚼成了矿粉"
 }

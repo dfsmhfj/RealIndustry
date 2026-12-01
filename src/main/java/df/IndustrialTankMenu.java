@@ -150,10 +150,6 @@ public class IndustrialTankMenu extends AbstractContainerMenu {
         return TankPortConfig.unpackMode(this.data.get(DATA_PORT_CFG), slot);
     }
 
-    public boolean isAutoEject() {
-        return TankPortConfig.unpackAutoEject(this.data.get(DATA_PORT_CFG));
-    }
-
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (this.blockEntity != null && this.blockEntity.stillValid(player)) {

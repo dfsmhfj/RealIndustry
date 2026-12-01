@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -99,23 +98,25 @@ public class IndustrialTankBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
                                               BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide
-                && FluidUtil.interactWithFluidHandler(player, hand, level, pos, null)) {
+        if (isWrench(player) && player.isShiftKeyDown()) {
+            if (!level.isClientSide) {
+                rotate(level, pos, state);
+            }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (player.isShiftKeyDown()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof IndustrialTankBlockEntity tank) {
+            player.openMenu(tank);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide) {
-            if (isWrench(player) && player.isShiftKeyDown()) {
-                rotate(level, pos, state);
-                return InteractionResult.CONSUME;
-            }
-            if (level.getBlockEntity(pos) instanceof IndustrialTankBlockEntity tank) {
-                player.openMenu(tank);
-            }
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof IndustrialTankBlockEntity tank) {
+            player.openMenu(tank);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

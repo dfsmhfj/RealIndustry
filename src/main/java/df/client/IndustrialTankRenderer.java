@@ -93,14 +93,20 @@ public final class IndustrialTankRenderer implements BlockEntityRenderer<Industr
             // 与支架垂直贯通的环罐紧箍钢带
             horizontalBarrelStrap(support, transform, cx - 1.1F, cx + 1.1F, BARREL_R + 0.45F, packedLight, packedOverlay);
         }
-        // 中央底阀箱与前后双分支集液总管（串联前左/前右/后左/后右/底部 5 路管道，稳固连至罐腹）
-        box(support, transform, -4.5F, 4.5F, -4.5F, 4.5F, 10.2F, 4.5F, packedLight, packedOverlay);
-        box(support, transform, -17.5F, 6.0F, -14.8F, 17.5F, 10.0F, -10.8F, packedLight, packedOverlay);
-        box(support, transform, -17.5F, 6.0F, 10.8F, 17.5F, 10.0F, 14.8F, packedLight, packedOverlay);
-        box(support, transform, -2.5F, 6.0F, -11.0F, 2.5F, 9.8F, 11.0F, packedLight, packedOverlay);
-        // 左右四个侧口接地小支墩，杜绝悬空感
+        // 中央独立底阀箱（仅服务正底 BOTTOM 接口垂直直入罐底，绝不横向一分为二）
+        box(support, transform, -4.5F, 4.5F, -4.5F, 4.5F, 10.6F, 4.5F, packedLight, packedOverlay);
+        // 4 个侧口（前左/前右/后左/后右）各自独立短弯管直插罐腹圆筒，与对应法兰一一直连，绝不汇管分叉
         for (float px : new float[]{-16.0F, 16.0F}) {
+            // 正面侧口独立直连罐腹：水平接入段 + 垂直直插罐腹段 + 焊口加固法兰环 + 接地支墩
+            box(support, transform, px - 2.6F, 5.4F, -14.5F, px + 2.6F, 10.6F, -6.8F, packedLight, packedOverlay);
+            box(support, transform, px - 2.6F, 5.4F, -11.5F, px + 2.6F, 16.2F, -6.8F, packedLight, packedOverlay);
+            box(support, transform, px - 3.2F, 10.4F, -12.0F, px + 3.2F, 12.2F, -6.3F, packedLight, packedOverlay);
             box(support, transform, px - 2.2F, 0.0F, -18.5F, px + 2.2F, 3.6F, -15.0F, packedLight, packedOverlay);
+
+            // 背面侧口对称独立直连罐腹
+            box(support, transform, px - 2.6F, 5.4F, 6.8F, px + 2.6F, 10.6F, 14.5F, packedLight, packedOverlay);
+            box(support, transform, px - 2.6F, 5.4F, 6.8F, px + 2.6F, 16.2F, 11.5F, packedLight, packedOverlay);
+            box(support, transform, px - 3.2F, 10.4F, 6.3F, px + 3.2F, 12.2F, 12.0F, packedLight, packedOverlay);
             box(support, transform, px - 2.2F, 0.0F, 15.0F, px + 2.2F, 3.6F, 18.5F, packedLight, packedOverlay);
         }
 

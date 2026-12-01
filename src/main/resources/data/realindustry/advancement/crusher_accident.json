@@ -1,0 +1,16 @@
+{
+  "parent": "realindustry:ore_crushing",
+  "display": {
+    "icon": { "id": "realindustry:iron_dust" },
+    "title": { "translate": "advancement.realindustry.crusher_accident.title" },
+    "description": { "translate": "advancement.realindustry.crusher_accident.desc" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "crushed_by_jaw": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
