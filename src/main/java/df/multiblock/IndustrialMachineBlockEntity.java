@@ -1,5 +1,6 @@
 package df.multiblock;
 
+import df.RealIndustry;
 import df.io.MachinePortConfig;
 import df.io.MachinePortSlot;
 import df.io.PortItemHandler;
@@ -8,12 +9,21 @@ import df.item.BatteryItem;
 import df.registry.ModBlocks;
 import df.registry.ModMaterials;
 import df.registry.ModRecipes;
+import java.util.List;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
@@ -21,6 +31,9 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -33,6 +46,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -52,6 +66,13 @@ import org.jetbrains.annotations.Nullable;
 public class IndustrialMachineBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
 
     public static final int SLOT_IN_0 = 0;
+
+    private static final ResourceKey<DamageType> CRUSHER_JAW_DAMAGE = ResourceKey.create(
+            Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "crusher_jaw")
+    );
+    private static final ResourceLocation CRUSHER_ACCIDENT_ADVANCEMENT =
+            ResourceLocation.fromNamespaceAndPath(RealIndustry.MODID, "crusher_accident");
     public static final int SLOT_IN_1 = 1;
     public static final int SLOT_IN_2 = 2;
     public static final int SLOT_BATTERY = 3;
@@ -369,7 +390,13 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
             dirty = true;
         }
 
-        // 5. 自动弹出：将输出槽成品推送至所有「物品输出」接口紧邻的容器或管道
+        // 5. 粉碎机颚板主动区域扫描：每 5 tick 检测掉入/站立在顶部颚板槽内的所有存活生物（静止不动也即刻生效）
+        if (type == MultiblockType.JAW_CRUSHER && level.getGameTime() % 5L == 0L) {
+            Direction facing = state.getValue(MultiblockControllerBlock.FACING);
+            tickCrusherJawHazard(level, pos, facing, nowActive);
+        }
+
+        // 6. 自动弹出：将输出槽成品推送至所有「物品输出」接口紧邻的容器或管道
         if (be.portConfig.isAutoEject() && level.getGameTime() % 10L == 0L) {
             Direction facing = state.getValue(MultiblockControllerBlock.FACING);
             for (MachinePortSlot slot : MachinePortSlot.values()) {
@@ -384,6 +411,46 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
 
         if (dirty) {
             be.setChanged();
+        }
+    }
+
+    private static void tickCrusherJawHazard(Level level, BlockPos ctrlPos, Direction facing, boolean running) {
+        BlockPos jawPos = MultiblockPattern.localToWorld(ctrlPos, facing, MultiblockType.JAW_CRUSHER, 1, 2, 1);
+        AABB crushZone = new AABB(
+                jawPos.getX() - 0.05D, jawPos.getY() - 0.10D, jawPos.getZ() - 0.05D,
+                jawPos.getX() + 1.05D, jawPos.getY() + 1.20D, jawPos.getZ() + 1.05D
+        );
+        List<LivingEntity> victims = level.getEntitiesOfClass(LivingEntity.class, crushZone, LivingEntity::isAlive);
+        if (victims.isEmpty()) {
+            return;
+        }
+        DamageSource source = level.registryAccess().registry(Registries.DAMAGE_TYPE)
+                .flatMap(reg -> reg.getHolder(CRUSHER_JAW_DAMAGE))
+                .map(DamageSource::new)
+                .orElseGet(() -> level.damageSources().cramming());
+        float damage = running ? 6.0F : 2.5F;
+        boolean playedFeedback = false;
+
+        for (LivingEntity living : victims) {
+            if (living instanceof ServerPlayer player) {
+                AdvancementHolder adv = player.server.getAdvancements().get(CRUSHER_ACCIDENT_ADVANCEMENT);
+                if (adv != null) {
+                    AdvancementProgress progress = player.getAdvancements().getOrStartProgress(adv);
+                    if (!progress.isDone()) {
+                        for (String criterion : progress.getRemainingCriteria()) {
+                            player.getAdvancements().award(adv, criterion);
+                        }
+                    }
+                }
+            }
+            if (living.hurt(source, damage) && !playedFeedback && level instanceof ServerLevel serverLevel) {
+                playedFeedback = true;
+                serverLevel.playSound(null, jawPos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS,
+                        running ? 0.85F : 0.45F, running ? 0.8F : 1.1F);
+                serverLevel.sendParticles(ParticleTypes.CRIT,
+                        living.getX(), jawPos.getY() + 0.45D, living.getZ(),
+                        running ? 8 : 4, 0.25D, 0.1D, 0.25D, 0.08D);
+            }
         }
     }
 
