@@ -9,6 +9,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -19,8 +21,10 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -34,9 +38,11 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 电动工业抽水泵方块实体：
- * - 内置 10,000 FE 能量缓存 + 1 格电池槽（4 FE/t 低功耗，1 KFE 电池可稳定抽水 50 桶）；
- * - 内置 8,000 mB 水箱，每 5 tick 从正下方或水平邻接水源抽取 500 mB 水（2,000 mB/s，不破坏水源）；
- * - 自动向顶面及四侧面紧邻的管道/储罐/洗矿机推水，同时暴露只出不进的 FluidHandler 供 MEK 抽取管道吸取。
+ * - 内置 10,000 FE 能量缓存 + 1 格电池槽（4 FE/t 低功耗）；
+ * - 内置 8,000 mB 水箱，严格区分「无限水源」与「有限水源」：
+ *   - 被抽的水源方块水平四邻至少存在 2 格相邻水源时判定为无限水，可持续高速无限抽取（500 mB / 5t = 2,000 mB/s）且不消耗水源；
+ *   - 否则判定为有限水，按 250 mB / 5t 抽取，每抽满 1,000 mB 即抽干该格水源方块（含水方块仅排空水属性），直至整坑抽干停机；
+ * - 自动向顶面及四侧面紧邻的管道/储罐/洗矿机推水，同时暴露只出不进的 FluidHandler 供管道抽取。
  */
 public class WaterPumpBlockEntity extends BlockEntity implements Container, MenuProvider {
 
@@ -48,7 +54,13 @@ public class WaterPumpBlockEntity extends BlockEntity implements Container, Menu
     public static final int FE_PER_TICK = 4;
     public static final int FLUID_CAPACITY = 8_000;
     public static final int PUMP_INTERVAL = 5;
-    public static final int PUMP_AMOUNT = 500; // 500 mB / 5t = 2,000 mB/s
+    public static final int PUMP_AMOUNT = 500;          // 无限水速率：500 mB / 5t = 2,000 mB/s
+    public static final int FINITE_PUMP_STEP = 250;     // 有限水速率：250 mB / 5t，抽满 1,000 mB（1 秒）即抽干该格水源
+    public static final int WATER_BLOCK_VOLUME = 1_000; // 每格有限水源严格产出 1,000 mB
+
+    public static final int SOURCE_NONE = 0;
+    public static final int SOURCE_FINITE = 1;
+    public static final int SOURCE_INFINITE = 2;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private final PumpEnergyStorage energyStorage = new PumpEnergyStorage(MAX_ENERGY, MAX_RECEIVE);
@@ -60,7 +72,10 @@ public class WaterPumpBlockEntity extends BlockEntity implements Container, Menu
     };
     private final IFluidHandler outputHandler = new OutputFluidHandler();
     private boolean running = false;
-    private boolean hasWaterSource = false;
+    private int waterSourceState = SOURCE_NONE;
+    @Nullable
+    private BlockPos finiteTargetPos = null;
+    private int finiteExtractedMb = 0;
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -70,7 +85,7 @@ public class WaterPumpBlockEntity extends BlockEntity implements Container, Menu
                 case 1 -> energyStorage.getMaxEnergyStored();
                 case 2 -> fluidTank.getFluidAmount();
                 case 3 -> running ? 1 : 0;
-                case 4 -> hasWaterSource ? 1 : 0;
+                case 4 -> waterSourceState;
                 default -> 0;
             };
         }
@@ -81,7 +96,7 @@ public class WaterPumpBlockEntity extends BlockEntity implements Container, Menu
                 case 0 -> energyStorage.setEnergyDirect(value);
                 case 2 -> fluidTank.setFluid(value > 0 ? new FluidStack(Fluids.WATER, value) : FluidStack.EMPTY);
                 case 3 -> running = (value != 0);
-                case 4 -> hasWaterSource = (value != 0);
+                case 4 -> waterSourceState = value;
             }
         }
 
@@ -137,19 +152,57 @@ public class WaterPumpBlockEntity extends BlockEntity implements Container, Menu
             }
         }
 
-        // 2. 每 5 tick 探测水源、抽水与向外自动推水
+        // 2. 每 5 tick 探测目标水源、判定无限水/有限水、执行抽水与推水
         if (Math.floorMod(level.getGameTime() + pos.asLong(), PUMP_INTERVAL) == 0) {
-            boolean foundWater = detectWaterSource(level, pos);
-            be.hasWaterSource = foundWater;
+            BlockPos targetPos = findPumpTarget(level, pos);
+            int sourceState = SOURCE_NONE;
+            if (targetPos != null) {
+                sourceState = isInfiniteWater(level, targetPos) ? SOURCE_INFINITE : SOURCE_FINITE;
+            }
+            be.waterSourceState = sourceState;
+
+            if (sourceState != SOURCE_FINITE) {
+                if (be.finiteExtractedMb != 0 || be.finiteTargetPos != null) {
+                    be.finiteExtractedMb = 0;
+                    be.finiteTargetPos = null;
+                    dirty = true;
+                }
+            } else if (!targetPos.equals(be.finiteTargetPos)) {
+                be.finiteTargetPos = targetPos.immutable();
+                be.finiteExtractedMb = 0;
+                dirty = true;
+            }
 
             boolean nowRunning = false;
-            if (foundWater && be.fluidTank.getSpace() > 0) {
+            if (targetPos != null && be.fluidTank.getSpace() > 0) {
                 int feCost = FE_PER_TICK * PUMP_INTERVAL;
                 if (be.energyStorage.consumeInternal(feCost)) {
-                    int fillAmt = Math.min(PUMP_AMOUNT, be.fluidTank.getSpace());
-                    be.fluidTank.fill(new FluidStack(Fluids.WATER, fillAmt), IFluidHandler.FluidAction.EXECUTE);
-                    nowRunning = true;
-                    dirty = true;
+                    if (sourceState == SOURCE_INFINITE) {
+                        int fillAmt = Math.min(PUMP_AMOUNT, be.fluidTank.getSpace());
+                        be.fluidTank.fill(new FluidStack(Fluids.WATER, fillAmt), IFluidHandler.FluidAction.EXECUTE);
+                        nowRunning = true;
+                        dirty = true;
+                    } else {
+                        int remainingInBlock = Math.max(0, WATER_BLOCK_VOLUME - be.finiteExtractedMb);
+                        int fillAmt = Math.min(Math.min(FINITE_PUMP_STEP, remainingInBlock), be.fluidTank.getSpace());
+                        if (fillAmt > 0) {
+                            int filled = be.fluidTank.fill(new FluidStack(Fluids.WATER, fillAmt), IFluidHandler.FluidAction.EXECUTE);
+                            be.finiteExtractedMb += filled;
+                            nowRunning = filled > 0;
+                            dirty = true;
+                        }
+                        if (be.finiteExtractedMb >= WATER_BLOCK_VOLUME) {
+                            drainSourceBlock(level, targetPos);
+                            be.finiteExtractedMb = 0;
+                            be.finiteTargetPos = null;
+                            // 抽干后立刻复检剩余水源状态，避免 GUI 短暂误报
+                            BlockPos nextTarget = findPumpTarget(level, pos);
+                            be.waterSourceState = nextTarget == null
+                                    ? SOURCE_NONE
+                                    : (isInfiniteWater(level, nextTarget) ? SOURCE_INFINITE : SOURCE_FINITE);
+                            dirty = true;
+                        }
+                    }
                 }
             }
             be.running = nowRunning;
@@ -176,16 +229,61 @@ public class WaterPumpBlockEntity extends BlockEntity implements Container, Menu
         }
     }
 
-    private static boolean detectWaterSource(Level level, BlockPos pos) {
-        if (isWaterSource(level.getFluidState(pos.below()))) {
-            return true;
+    /**
+     * 定位当前抽水目标水源格：
+     * 1) 优先正下方；2) 其次水泵四周水平相邻格；3) 若正下方敞开（空气或流动水），再顺着下方小水洼吸取紧邻的残余水源。
+     */
+    @Nullable
+    private static BlockPos findPumpTarget(Level level, BlockPos pumpPos) {
+        BlockPos below = pumpPos.below();
+        if (isWaterSource(level.getFluidState(below))) {
+            return below;
         }
         for (Direction dir : Direction.Plane.HORIZONTAL) {
-            if (isWaterSource(level.getFluidState(pos.relative(dir)))) {
-                return true;
+            BlockPos side = pumpPos.relative(dir);
+            if (isWaterSource(level.getFluidState(side))) {
+                return side;
+            }
+        }
+        // 正下方若为空气或非实心水流（例如刚抽干第 1 格有限水），允许顺着脚下水坑继续抽干紧邻 1 格的残余水源
+        BlockState belowState = level.getBlockState(below);
+        if (belowState.isAir() || belowState.getFluidState().getType() == Fluids.FLOWING_WATER) {
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                BlockPos pitNeighbor = below.relative(dir);
+                if (isWaterSource(level.getFluidState(pitNeighbor))) {
+                    return pitNeighbor;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 无限水核心判定：被抽水源方块的四个水平相邻格中，至少有 2 个相邻完整水源方块（如 2×2、1×3 中格、河湖海洋）。
+     */
+    public static boolean isInfiniteWater(Level level, BlockPos targetPos) {
+        int adjacentSources = 0;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (isWaterSource(level.getFluidState(targetPos.relative(dir)))) {
+                adjacentSources++;
+                if (adjacentSources >= 2) {
+                    return true;
+                }
             }
         }
         return false;
+    }
+
+    /** 抽干单个有限水源方块（兼容含水方块，仅排空水而不破坏台阶/栅栏等建筑）。 */
+    private static void drainSourceBlock(Level level, BlockPos targetPos) {
+        BlockState state = level.getBlockState(targetPos);
+        if (state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)) {
+            level.setBlock(targetPos, state.setValue(BlockStateProperties.WATERLOGGED, false), Block.UPDATE_ALL);
+            level.playSound(null, targetPos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.55F, 1.05F);
+        } else if (isWaterSource(state.getFluidState())) {
+            level.setBlock(targetPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            level.playSound(null, targetPos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.55F, 1.05F);
+        }
     }
 
     private static boolean isWaterSource(FluidState fs) {
@@ -200,6 +298,10 @@ public class WaterPumpBlockEntity extends BlockEntity implements Container, Menu
         CompoundTag fluidTag = new CompoundTag();
         this.fluidTank.writeToNBT(registries, fluidTag);
         tag.put("WaterTank", fluidTag);
+        tag.putInt("FiniteExtractedMb", this.finiteExtractedMb);
+        if (this.finiteTargetPos != null) {
+            tag.putLong("FiniteTargetPos", this.finiteTargetPos.asLong());
+        }
     }
 
     @Override
@@ -211,6 +313,8 @@ public class WaterPumpBlockEntity extends BlockEntity implements Container, Menu
         if (tag.contains("WaterTank")) {
             this.fluidTank.readFromNBT(registries, tag.getCompound("WaterTank"));
         }
+        this.finiteExtractedMb = Math.max(0, tag.getInt("FiniteExtractedMb"));
+        this.finiteTargetPos = tag.contains("FiniteTargetPos") ? BlockPos.of(tag.getLong("FiniteTargetPos")) : null;
     }
 
     @Override

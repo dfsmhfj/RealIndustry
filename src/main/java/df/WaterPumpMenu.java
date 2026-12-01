@@ -91,7 +91,15 @@ public class WaterPumpMenu extends AbstractContainerMenu {
     }
 
     public boolean hasWaterSource() {
-        return this.data.get(4) != 0;
+        return this.data.get(4) != WaterPumpBlockEntity.SOURCE_NONE;
+    }
+
+    public int getWaterSourceState() {
+        return this.data.get(4);
+    }
+
+    public boolean isInfiniteWaterSource() {
+        return this.data.get(4) == WaterPumpBlockEntity.SOURCE_INFINITE;
     }
 
     @Override

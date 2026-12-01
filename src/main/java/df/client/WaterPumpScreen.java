@@ -31,6 +31,7 @@ public class WaterPumpScreen extends AbstractContainerScreen<WaterPumpMenu> {
     private static final int COL_DIM = 0xFF8C97A8;
     private static final int COL_WATER = 0xFF38BDF8;
     private static final int COL_OK = 0xFF34D399;
+    private static final int COL_FINITE = 0xFFF59E0B;
     private static final int COL_WARN = 0xFFEF6B6B;
 
     public WaterPumpScreen(WaterPumpMenu menu, Inventory inventory, Component title) {
@@ -123,8 +124,19 @@ public class WaterPumpScreen extends AbstractContainerScreen<WaterPumpMenu> {
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_INV_LABEL, false);
 
         // 右侧黑屏文字（宽度 54..150）
-        Component rate = Component.translatable("gui.realindustry.water_pump.rate");
-        graphics.drawString(this.font, rate, 54, 21, COL_WATER, false);
+        Component rate;
+        int rateCol;
+        if (!this.menu.hasWaterSource()) {
+            rate = Component.translatable("gui.realindustry.water_pump.rate");
+            rateCol = COL_DIM;
+        } else if (this.menu.isInfiniteWaterSource()) {
+            rate = Component.translatable("gui.realindustry.water_pump.rate_infinite");
+            rateCol = COL_WATER;
+        } else {
+            rate = Component.translatable("gui.realindustry.water_pump.rate_finite");
+            rateCol = COL_FINITE;
+        }
+        graphics.drawString(this.font, rate, 54, 21, rateCol, false);
 
         String vol = String.format(Locale.ROOT, "%,d / %,d mB",
                 this.menu.getWaterMb(), WaterPumpBlockEntity.FLUID_CAPACITY);
@@ -141,9 +153,12 @@ public class WaterPumpScreen extends AbstractContainerScreen<WaterPumpMenu> {
         } else if (!this.menu.isRunning() && this.menu.getEnergy() < WaterPumpBlockEntity.FE_PER_TICK * WaterPumpBlockEntity.PUMP_INTERVAL) {
             status = Component.translatable("gui.realindustry.oil_pump.no_power");
             col = COL_WARN;
-        } else {
-            status = Component.translatable("gui.realindustry.water_pump.pumping");
+        } else if (this.menu.isInfiniteWaterSource()) {
+            status = Component.translatable("gui.realindustry.water_pump.pumping_infinite");
             col = COL_OK;
+        } else {
+            status = Component.translatable("gui.realindustry.water_pump.pumping_finite");
+            col = COL_FINITE;
         }
         graphics.drawString(this.font, status, 54, 56, col, false);
     }
