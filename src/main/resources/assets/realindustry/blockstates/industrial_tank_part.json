@@ -1,5 +1,5 @@
 {
-  "variants": {
-    "": { "model": "realindustry:block/industrial_tank_part" }
-  }
+  "multipart": [
+    { "apply": { "model": "realindustry:block/industrial_tank_part" } }
+  ]
 }
