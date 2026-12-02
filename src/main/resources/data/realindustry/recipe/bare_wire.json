@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC"
+  ],
+  "key": {
+    "C": { "item": "realindustry:copper_wire" }
+  },
+  "result": {
+    "id": "realindustry:bare_wire",
+    "count": 6
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "realindustry:block/battery_block_top",
+    "bottom": "realindustry:block/battery_block_bottom",
+    "side": "realindustry:block/battery_block_side",
+    "front": "realindustry:block/battery_block_front_4"
+  }
+}

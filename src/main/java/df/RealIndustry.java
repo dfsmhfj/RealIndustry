@@ -440,8 +440,13 @@ public class RealIndustry {
                         output.accept(df.registry.ModMaterials.MOLD_GEAR.get());
                         output.accept(df.registry.ModMaterials.MOLD_PIPE.get());
                         output.accept(df.registry.ModMaterials.MOLD_CASING.get());
-                        // 1 KFE 工业基础电池（满电，放入电动机器电池槽即刻供电测试）
+                        // 1 KFE 工业基础电池（满电）、创造电池、10M FE 蓄电池（空/满）与工业输电导线
                         output.accept(df.registry.ModMaterials.BASIC_BATTERY.get().createFullStack());
+                        output.accept(df.registry.ModBlocks.CREATIVE_BATTERY_ITEM.get());
+                        output.accept(df.registry.ModBlocks.BATTERY_BLOCK_ITEM.get().createEmptyStack());
+                        output.accept(df.registry.ModBlocks.BATTERY_BLOCK_ITEM.get().createFullStack());
+                        output.accept(df.registry.ModBlocks.INSULATED_WIRE.get());
+                        output.accept(df.registry.ModBlocks.BARE_WIRE.get());
                         // 钢制全套装备
                         output.accept(STEEL_SWORD.get());
                         output.accept(STEEL_PICKAXE.get());
@@ -646,6 +651,38 @@ public class RealIndustry {
                         df.item.BatteryItem.MAX_TRANSFER
                 ),
                 df.registry.ModMaterials.BASIC_BATTERY.get()
+        );
+        // 创造电池（方块六面无限输出 + 物品可插电池槽无限供电）
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                df.registry.ModBlocks.CREATIVE_BATTERY_BE.get(),
+                (be, side) -> be.getEnergyStorage()
+        );
+        event.registerItem(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM,
+                (stack, ctx) -> df.block.CreativeBatteryBlockEntity.INFINITE_ENERGY,
+                df.registry.ModBlocks.CREATIVE_BATTERY_ITEM.get()
+        );
+        // 10M FE 蓄电池（6 面按配置暴露输入/输出/禁用 + 物品形态支持 FE 充放电）
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                df.registry.ModBlocks.BATTERY_BLOCK_BE.get(),
+                (be, side) -> be.getEnergyStorage(side)
+        );
+        event.registerItem(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM,
+                (stack, ctx) -> new df.item.BatteryItem.StackEnergyStorage(
+                        stack,
+                        df.item.BatteryBlockItem.CAPACITY,
+                        df.item.BatteryBlockItem.MAX_TRANSFER
+                ),
+                df.registry.ModBlocks.BATTERY_BLOCK_ITEM.get()
+        );
+        // 带绝缘皮电线与裸导线（全连通电网直通 FE 路由）
+        event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                df.registry.ModBlocks.ELECTRIC_WIRE_BE.get(),
+                (wire, side) -> wire.getEnergyStorage(side)
         );
     }
 

@@ -53,6 +53,10 @@
     "realindustry:kiln_port",
     "realindustry:water_pump",
     "realindustry:industrial_tank",
-    "realindustry:plastic_block"
+    "realindustry:plastic_block",
+    "realindustry:creative_battery",
+    "realindustry:battery_block",
+    "realindustry:insulated_wire",
+    "realindustry:bare_wire"
   ]
 }

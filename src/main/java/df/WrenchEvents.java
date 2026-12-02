@@ -1,5 +1,6 @@
 package df;
 
+import df.block.BatteryBlockEntity;
 import df.block.IndustrialPipeBlock;
 import df.block.IndustrialPipeBlockEntity;
 import df.block.PipeConnection;
@@ -131,6 +132,12 @@ public final class WrenchEvents {
                 if (!buffered.isEmpty()) {
                     player.getInventory().placeItemBackInInventory(buffered);
                 }
+            } else if (be instanceof BatteryBlockEntity battery) {
+                for (ItemStack slotItem : battery.drainSlotItemsForDismantle()) {
+                    if (!slotItem.isEmpty()) {
+                        player.getInventory().placeItemBackInInventory(slotItem);
+                    }
+                }
             }
             if (!player.isCreative()) {
                 List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, be, player, held);
@@ -165,6 +172,10 @@ public final class WrenchEvents {
                 || state.is(ModBlocks.WATER_PUMP.get())
                 || state.is(ModBlocks.IRON_PIPE.get())
                 || state.is(ModBlocks.BRONZE_PIPE.get())
-                || state.is(ModBlocks.STEEL_PIPE.get());
+                || state.is(ModBlocks.STEEL_PIPE.get())
+                || state.is(ModBlocks.CREATIVE_BATTERY.get())
+                || state.is(ModBlocks.BATTERY_BLOCK.get())
+                || state.is(ModBlocks.INSULATED_WIRE.get())
+                || state.is(ModBlocks.BARE_WIRE.get());
     }
 }

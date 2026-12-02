@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wire": "realindustry:block/insulated_wire",
+    "copper": "realindustry:block/bare_wire",
+    "joint": "realindustry:block/insulated_wire_joint",
+    "particle": "realindustry:block/insulated_wire"
+  },
+  "elements": [
+    {
+      "from": [5.5, 3, 5.5], "to": [10.5, 13, 10.5],
+      "faces": {
+        "north": { "texture": "#wire",  "uv": [5, 3, 11, 13] },
+        "south": { "texture": "#wire",  "uv": [5, 3, 11, 13] },
+        "west":  { "texture": "#wire",  "uv": [5, 3, 11, 13] },
+        "east":  { "texture": "#wire",  "uv": [5, 3, 11, 13] },
+        "up":    { "texture": "#joint", "uv": [5, 5, 11, 11] },
+        "down":  { "texture": "#joint", "uv": [5, 5, 11, 11] }
+      }
+    },
+    {
+      "from": [6.8, 13, 6.8], "to": [9.2, 15.5, 9.2],
+      "faces": {
+        "north": { "texture": "#copper", "uv": [6, 0, 10, 3] },
+        "south": { "texture": "#copper", "uv": [6, 0, 10, 3] },
+        "west":  { "texture": "#copper", "uv": [6, 0, 10, 3] },
+        "east":  { "texture": "#copper", "uv": [6, 0, 10, 3] },
+        "up":    { "texture": "#copper", "uv": [6, 6, 10, 10] }
+      }
+    },
+    {
+      "from": [6.8, 0.5, 6.8], "to": [9.2, 3, 9.2],
+      "faces": {
+        "north": { "texture": "#copper", "uv": [6, 0, 10, 3] },
+        "south": { "texture": "#copper", "uv": [6, 0, 10, 3] },
+        "west":  { "texture": "#copper", "uv": [6, 0, 10, 3] },
+        "east":  { "texture": "#copper", "uv": [6, 0, 10, 3] },
+        "down":  { "texture": "#copper", "uv": [6, 6, 10, 10] }
+      }
+    }
+  ]
+}

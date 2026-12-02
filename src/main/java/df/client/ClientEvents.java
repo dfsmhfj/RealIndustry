@@ -73,6 +73,7 @@ public final class ClientEvents {
         event.register(RealIndustry.BLAST_FURNACE_MENU.get(), BlastFurnaceScreen::new);
         event.register(ModBlocks.INDUSTRIAL_MACHINE_MENU.get(), IndustrialMachineScreen::new);
         event.register(ModBlocks.INDUSTRIAL_TANK_MENU.get(), IndustrialTankScreen::new);
+        event.register(ModBlocks.BATTERY_BLOCK_MENU.get(), BatteryBlockScreen::new);
     }
 
     @SubscribeEvent

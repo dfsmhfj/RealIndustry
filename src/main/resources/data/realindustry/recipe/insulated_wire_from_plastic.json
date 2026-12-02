@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "WPW",
+    "WWW"
+  ],
+  "key": {
+    "W": { "item": "realindustry:bare_wire" },
+    "P": { "item": "realindustry:plastic_block" }
+  },
+  "result": {
+    "id": "realindustry:insulated_wire",
+    "count": 8
+  }
+}

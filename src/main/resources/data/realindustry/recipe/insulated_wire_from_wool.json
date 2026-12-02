@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "realindustry:bare_wire" },
+    { "item": "realindustry:bare_wire" },
+    { "tag": "minecraft:wool" }
+  ],
+  "result": {
+    "id": "realindustry:insulated_wire",
+    "count": 2
+  }
+}

@@ -1,6 +1,12 @@
 package df.registry;
 
 import df.RealIndustry;
+import df.block.BatteryBlock;
+import df.block.BatteryBlockEntity;
+import df.block.CreativeBatteryBlock;
+import df.block.CreativeBatteryBlockEntity;
+import df.block.ElectricWireBlock;
+import df.block.ElectricWireBlockEntity;
 import df.block.IndustrialPipeBlock;
 import df.block.IndustrialPipeBlockEntity;
 import df.block.IndustrialTankBlock;
@@ -10,6 +16,8 @@ import df.block.KilnPortBlock;
 import df.block.SteelScaffoldingBlock;
 import df.block.WaterPumpBlock;
 import df.block.WaterPumpBlockEntity;
+import df.item.BatteryBlockItem;
+import df.item.CreativeBatteryBlockItem;
 import df.multiblock.IndustrialMachineBlockEntity;
 import df.multiblock.IndustrialMachineMenu;
 import df.multiblock.MultiblockControllerBlock;
@@ -20,6 +28,7 @@ import df.multiblock.MultiblockType;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -355,6 +364,65 @@ public final class ModBlocks {
             RealIndustry.BLOCK_ENTITIES.register("industrial_pipe", () -> BlockEntityType.Builder.of(
                     IndustrialPipeBlockEntity::new,
                     IRON_PIPE.get(), BRONZE_PIPE.get(), STEEL_PIPE.get()
+            ).build(null));
+
+    // === 5.8 工业电力系统：创造电池、10M FE 蓄电池、带绝缘皮电线与裸导线 ===
+    public static final DeferredBlock<Block> CREATIVE_BATTERY = RealIndustry.BLOCKS.register("creative_battery",
+            () -> new CreativeBatteryBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .sound(SoundType.METAL)
+                    .strength(5.0f, 3600000.0f)
+                    .lightLevel(state -> 6)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredItem<CreativeBatteryBlockItem> CREATIVE_BATTERY_ITEM =
+            RealIndustry.ITEMS.register("creative_battery",
+                    () -> new CreativeBatteryBlockItem(CREATIVE_BATTERY.get(), new Item.Properties()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativeBatteryBlockEntity>> CREATIVE_BATTERY_BE =
+            RealIndustry.BLOCK_ENTITIES.register("creative_battery", () -> BlockEntityType.Builder.of(
+                    CreativeBatteryBlockEntity::new, CREATIVE_BATTERY.get()
+            ).build(null));
+
+    public static final DeferredBlock<Block> BATTERY_BLOCK = RealIndustry.BLOCKS.register("battery_block",
+            () -> new BatteryBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(4.0f, 10.0f)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredItem<BatteryBlockItem> BATTERY_BLOCK_ITEM =
+            RealIndustry.ITEMS.register("battery_block",
+                    () -> new BatteryBlockItem(BATTERY_BLOCK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY_BLOCK_BE =
+            RealIndustry.BLOCK_ENTITIES.register("battery_block", () -> BlockEntityType.Builder.of(
+                    BatteryBlockEntity::new, BATTERY_BLOCK.get()
+            ).build(null));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<df.BatteryBlockMenu>> BATTERY_BLOCK_MENU =
+            RealIndustry.MENUS.register("battery_block", () -> IMenuTypeExtension.create(df.BatteryBlockMenu::new));
+
+    /** 带黑色工业橡胶绝缘外皮的电线（安全绝缘不电人）。 */
+    public static final DeferredBlock<Block> INSULATED_WIRE = registerWithItem("insulated_wire",
+            () -> new ElectricWireBlock(true, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .sound(SoundType.COPPER)
+                    .strength(1.0f, 3.0f)
+                    .noOcclusion()));
+
+    /** 不带绝缘层的裸露紫铜导线（通电时碰触将触发高压电击伤害）。 */
+    public static final DeferredBlock<Block> BARE_WIRE = registerWithItem("bare_wire",
+            () -> new ElectricWireBlock(false, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .sound(SoundType.COPPER)
+                    .strength(0.8f, 2.5f)
+                    .noOcclusion()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectricWireBlockEntity>> ELECTRIC_WIRE_BE =
+            RealIndustry.BLOCK_ENTITIES.register("electric_wire", () -> BlockEntityType.Builder.of(
+                    ElectricWireBlockEntity::new,
+                    INSULATED_WIRE.get(), BARE_WIRE.get()
             ).build(null));
 
     // === 6. 多方块成型结构方块（不注册独立物品，解体后无损还原原材料） ===

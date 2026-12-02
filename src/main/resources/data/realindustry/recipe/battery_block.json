@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CSC",
+    "PBP",
+    "SRS"
+  ],
+  "key": {
+    "C": { "item": "realindustry:copper_wire" },
+    "S": { "tag": "c:plates/steel" },
+    "P": { "tag": "c:plates/lead" },
+    "B": { "item": "realindustry:basic_battery" },
+    "R": { "item": "minecraft:redstone_block" }
+  },
+  "result": {
+    "id": "realindustry:battery_block",
+    "count": 1
+  }
+}
