@@ -290,7 +290,9 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         super.entityInside(state, level, pos, entity);
-        if (state.getValue(ROLE) == MultiblockPartRole.CRUSHER_JAW && entity instanceof LivingEntity) {
+        if (state.getValue(ROLE) == MultiblockPartRole.CRUSHER_JAW
+                && state.getValue(LIT)
+                && entity instanceof LivingEntity) {
             entity.makeStuckInBlock(state, new Vec3(0.45D, 0.25D, 0.45D));
         }
     }

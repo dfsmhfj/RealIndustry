@@ -390,10 +390,10 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
             dirty = true;
         }
 
-        // 5. 粉碎机颚板主动区域扫描：每 5 tick 检测掉入/站立在顶部颚板槽内的所有存活生物（静止不动也即刻生效）
-        if (type == MultiblockType.JAW_CRUSHER && level.getGameTime() % 5L == 0L) {
+        // 5. 粉碎机颚板主动区域扫描：仅在开机运转（nowActive）时，每 5 tick 检测掉入/站立在顶部颚板槽内的所有存活生物
+        if (type == MultiblockType.JAW_CRUSHER && nowActive && level.getGameTime() % 5L == 0L) {
             Direction facing = state.getValue(MultiblockControllerBlock.FACING);
-            tickCrusherJawHazard(level, pos, facing, nowActive);
+            tickCrusherJawHazard(level, pos, facing);
         }
 
         // 6. 自动弹出：将输出槽成品推送至所有「物品输出」接口紧邻的容器或管道
@@ -414,7 +414,7 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
         }
     }
 
-    private static void tickCrusherJawHazard(Level level, BlockPos ctrlPos, Direction facing, boolean running) {
+    private static void tickCrusherJawHazard(Level level, BlockPos ctrlPos, Direction facing) {
         BlockPos jawPos = MultiblockPattern.localToWorld(ctrlPos, facing, MultiblockType.JAW_CRUSHER, 1, 2, 1);
         AABB crushZone = new AABB(
                 jawPos.getX() - 0.05D, jawPos.getY() - 0.10D, jawPos.getZ() - 0.05D,
@@ -428,28 +428,28 @@ public class IndustrialMachineBlockEntity extends BlockEntity implements Worldly
                 .flatMap(reg -> reg.getHolder(CRUSHER_JAW_DAMAGE))
                 .map(DamageSource::new)
                 .orElseGet(() -> level.damageSources().cramming());
-        float damage = running ? 6.0F : 2.5F;
         boolean playedFeedback = false;
 
         for (LivingEntity living : victims) {
-            if (living instanceof ServerPlayer player) {
-                AdvancementHolder adv = player.server.getAdvancements().get(CRUSHER_ACCIDENT_ADVANCEMENT);
-                if (adv != null) {
-                    AdvancementProgress progress = player.getAdvancements().getOrStartProgress(adv);
-                    if (!progress.isDone()) {
-                        for (String criterion : progress.getRemainingCriteria()) {
-                            player.getAdvancements().award(adv, criterion);
+            if (living.hurt(source, 6.0F)) {
+                if (living instanceof ServerPlayer player) {
+                    AdvancementHolder adv = player.server.getAdvancements().get(CRUSHER_ACCIDENT_ADVANCEMENT);
+                    if (adv != null) {
+                        AdvancementProgress progress = player.getAdvancements().getOrStartProgress(adv);
+                        if (!progress.isDone()) {
+                            for (String criterion : progress.getRemainingCriteria()) {
+                                player.getAdvancements().award(adv, criterion);
+                            }
                         }
                     }
                 }
-            }
-            if (living.hurt(source, damage) && !playedFeedback && level instanceof ServerLevel serverLevel) {
-                playedFeedback = true;
-                serverLevel.playSound(null, jawPos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS,
-                        running ? 0.85F : 0.45F, running ? 0.8F : 1.1F);
-                serverLevel.sendParticles(ParticleTypes.CRIT,
-                        living.getX(), jawPos.getY() + 0.45D, living.getZ(),
-                        running ? 8 : 4, 0.25D, 0.1D, 0.25D, 0.08D);
+                if (!playedFeedback && level instanceof ServerLevel serverLevel) {
+                    playedFeedback = true;
+                    serverLevel.playSound(null, jawPos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.85F, 0.8F);
+                    serverLevel.sendParticles(ParticleTypes.CRIT,
+                            living.getX(), jawPos.getY() + 0.45D, living.getZ(),
+                            8, 0.25D, 0.1D, 0.25D, 0.08D);
+                }
             }
         }
     }
