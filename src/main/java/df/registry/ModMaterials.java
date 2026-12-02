@@ -119,13 +119,7 @@ public final class ModMaterials {
     public static final DeferredItem<Item> ALUMINUM_GEAR = simple("aluminum_gear");
 
     private static DeferredItem<Item> mold(String name) {
-        return RealIndustry.ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(1)) {
-            @Override
-            public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
-                tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.realindustry.press_mold")
-                        .withStyle(net.minecraft.ChatFormatting.GRAY));
-            }
-        });
+        return RealIndustry.ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(1)));
     }
 
     // === 8. 液压冲压机永久钢制模具 ===

@@ -56,26 +56,23 @@ public class WaterPumpScreen extends AbstractContainerScreen<WaterPumpMenu> {
         int ex = this.leftPos + 8;
         int ey = this.topPos + 18;
         if (mouseX >= ex && mouseX < ex + 12 && mouseY >= ey && mouseY < ey + 52) {
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.energy_bar",
                             String.format(Locale.ROOT, "%,d", this.menu.getEnergy()),
                             String.format(Locale.ROOT, "%,d", this.menu.getMaxEnergy()))
                             .withStyle(ChatFormatting.AQUA),
-                    Component.translatable("gui.realindustry.energy_rate", WaterPumpBlockEntity.FE_PER_TICK)
-                            .withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
         }
 
         int wx = this.leftPos + 157;
         int wy = this.topPos + 18;
         if (mouseX >= wx && mouseX < wx + 12 && mouseY >= wy && mouseY < wy + 52) {
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.water_pump.tank",
                             String.format(Locale.ROOT, "%,d", this.menu.getWaterMb()),
                             String.format(Locale.ROOT, "%,d", WaterPumpBlockEntity.FLUID_CAPACITY))
                             .withStyle(ChatFormatting.AQUA),
-                    Component.translatable("gui.realindustry.water_pump.tip").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
         }
     }
 

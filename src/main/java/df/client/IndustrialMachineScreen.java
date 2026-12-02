@@ -55,19 +55,16 @@ public class IndustrialMachineScreen extends AbstractContainerScreen<IndustrialM
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
 
-        // 1. 左侧 FE 能量柱悬停提示
+        // 1. 左侧 FE 能量柱悬停提示（仅保留当前电量）
         int ex = this.leftPos + 8;
         int ey = this.topPos + 18;
         if (mouseX >= ex && mouseX < ex + 12 && mouseY >= ey && mouseY < ey + 52) {
-            MultiblockType type = this.menu.getMachineType();
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.energy_bar",
                             String.format(Locale.ROOT, "%,d", this.menu.getEnergy()),
                             String.format(Locale.ROOT, "%,d", this.menu.getMaxEnergy()))
                             .withStyle(ChatFormatting.AQUA),
-                    Component.translatable("gui.realindustry.energy_rate", type.fePerTick())
-                            .withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
         }
 
         // 2. 洗矿机最右侧水槽液位悬停提示

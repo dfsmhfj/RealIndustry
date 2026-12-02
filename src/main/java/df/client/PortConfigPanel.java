@@ -204,10 +204,9 @@ public final class PortConfigPanel {
             int tx = leftPos - TAB_W;
             int ty = topPos + TAB_OFFSET_Y;
             if (hit(mouseX, mouseY, tx, ty, TAB_W, TAB_H)) {
-                g.renderComponentTooltip(font, List.of(
+                g.renderTooltip(font,
                         Component.translatable("gui.realindustry.port_config.title").withStyle(ChatFormatting.AQUA),
-                        Component.translatable("gui.realindustry.port_config.tab_hint").withStyle(ChatFormatting.GRAY)
-                ), mouseX, mouseY);
+                        mouseX, mouseY);
             }
             return;
         }
@@ -221,21 +220,13 @@ public final class PortConfigPanel {
             renderPortTooltip(g, font, MachinePortSlot.LEFT, menu.getPortMode(MachinePortSlot.LEFT), mouseX, mouseY);
         } else if (hit(mouseX, mouseY, px + 64, py + 50, CELL_SIZE, CELL_SIZE)) {
             renderPortTooltip(g, font, MachinePortSlot.RIGHT, menu.getPortMode(MachinePortSlot.RIGHT), mouseX, mouseY);
-        } else if (hit(mouseX, mouseY, px + 38, py + 50, CELL_SIZE, CELL_SIZE)) {
-            g.renderComponentTooltip(font, List.of(
-                    Component.translatable("gui.realindustry.port_slot.front").withStyle(ChatFormatting.WHITE),
-                    Component.translatable("gui.realindustry.port_slot.front.hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
         } else if (hit(mouseX, mouseY, px + 6, py + 81, 56, 16)) {
-            g.renderComponentTooltip(font, List.of(
+            g.renderTooltip(font,
                     Component.translatable(menu.isAutoEject()
                             ? "gui.realindustry.port_config.eject_on"
                             : "gui.realindustry.port_config.eject_off")
                             .withStyle(menu.isAutoEject() ? ChatFormatting.GREEN : ChatFormatting.GRAY),
-                    Component.translatable("gui.realindustry.port_config.eject_hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
-        } else if (hit(mouseX, mouseY, px + 65, py + 81, 27, 16)) {
-            g.renderTooltip(font, Component.translatable("gui.realindustry.port_config.reset_hint"), mouseX, mouseY);
+                    mouseX, mouseY);
         }
     }
 
@@ -244,7 +235,6 @@ public final class PortConfigPanel {
         lines.add(Component.translatable(slot.translationKey()).withStyle(ChatFormatting.WHITE));
         lines.add(Component.translatable("gui.realindustry.port_config.current",
                 Component.translatable(mode.translationKey()).withStyle(mode.chatColor())).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("gui.realindustry.port_config.click_hint").withStyle(ChatFormatting.DARK_GRAY));
         g.renderComponentTooltip(font, lines, mouseX, mouseY);
     }
 

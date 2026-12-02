@@ -88,44 +88,36 @@ public class IndustrialTankScreen extends AbstractContainerScreen<IndustrialTank
 
         // 1. 左栏「接口管理」按钮 Tooltip
         if (hit(mouseX, mouseY, lx + PORT_BTN_X, ty + PORT_BTN_Y, PORT_BTN_W, PORT_BTN_H)) {
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.port_config.title").withStyle(ChatFormatting.AQUA),
-                    Component.translatable("gui.realindustry.tank_port.btn_hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
             return;
         }
 
-        // 2. 中央宽幅「量程」视窗详尽 Tooltip
+        // 2. 中央宽幅「量程」视窗精简 Tooltip（仅保留流体名与精确 mB 量）
         if (hit(mouseX, mouseY, lx + GAUGE_X - 2, ty + GAUGE_Y - 2, GAUGE_W + 4, GAUGE_H + 4)) {
             int amount = this.menu.getAmount();
             int cap = Math.max(1, this.menu.getCapacity());
-            String pct = String.format(Locale.ROOT, "%.2f%%", amount * 100.0D / cap);
             graphics.renderComponentTooltip(this.font, List.of(
                     Component.literal(getFluidName().getString()).withStyle(ChatFormatting.AQUA),
                     Component.translatable("gui.realindustry.tank.amount",
                             String.format(Locale.ROOT, "%,d", amount),
-                            String.format(Locale.ROOT, "%,d", cap)).withStyle(ChatFormatting.WHITE),
-                    Component.translatable("gui.realindustry.tank.buckets",
-                            String.format(Locale.ROOT, "%,.1f", amount / 1000.0D),
-                            pct).withStyle(ChatFormatting.GOLD),
-                    Component.translatable("gui.realindustry.tank.ports").withStyle(ChatFormatting.GRAY)
+                            String.format(Locale.ROOT, "%,d", cap)).withStyle(ChatFormatting.WHITE)
             ), mouseX, mouseY);
             return;
         }
 
-        // 3. 空槽悬停提示（右上加注口 / 右下输出口）
+        // 3. 空槽悬停提示（仅保留槽名）
         if (hit(mouseX, mouseY, lx + FILL_SLOT_X, ty + FILL_SLOT_Y, 18, 18)
                 && !this.menu.getSlot(IndustrialTankMenu.SLOT_FILL).hasItem()) {
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.tank.slot_fill").withStyle(ChatFormatting.AQUA),
-                    Component.translatable("gui.realindustry.tank.slot_fill.hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
         } else if (hit(mouseX, mouseY, lx + DRAIN_SLOT_X, ty + DRAIN_SLOT_Y, 18, 18)
                 && !this.menu.getSlot(IndustrialTankMenu.SLOT_DRAIN).hasItem()) {
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.tank.slot_drain").withStyle(ChatFormatting.GOLD),
-                    Component.translatable("gui.realindustry.tank.slot_drain.hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
         }
     }
 

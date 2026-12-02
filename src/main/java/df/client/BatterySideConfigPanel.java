@@ -160,13 +160,9 @@ public final class BatterySideConfigPanel {
                 lines.add(Component.translatable(side.translationKey()).withStyle(ChatFormatting.WHITE));
                 lines.add(Component.translatable("gui.realindustry.port_config.current",
                         Component.translatable(mode.translationKey()).withStyle(mode.chatColor())).withStyle(ChatFormatting.GRAY));
-                lines.add(Component.translatable("gui.realindustry.port_config.click_hint").withStyle(ChatFormatting.DARK_GRAY));
                 g.renderComponentTooltip(font, lines, mouseX, mouseY);
                 return;
             }
-        }
-        if (hit(mouseX, mouseY, px + 6, py + 116, PANEL_W - 12, 15)) {
-            g.renderTooltip(font, Component.translatable("gui.realindustry.port_config.reset_hint"), mouseX, mouseY);
         }
     }
 

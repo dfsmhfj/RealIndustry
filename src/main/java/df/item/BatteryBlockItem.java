@@ -73,15 +73,11 @@ public class BatteryBlockItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         int stored = getEnergy(stack);
-        double pct = stored * 100.0D / CAPACITY;
         ChatFormatting color = stored > 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY;
         tooltip.add(Component.translatable(
-                "tooltip.realindustry.battery_block_energy",
+                "tooltip.realindustry.battery_energy",
                 String.format(Locale.ROOT, "%,d", stored),
-                String.format(Locale.ROOT, "%,d", CAPACITY),
-                String.format(Locale.ROOT, "%.1f%%", pct)
+                String.format(Locale.ROOT, "%,d", CAPACITY)
         ).withStyle(color));
-        tooltip.add(Component.translatable("tooltip.realindustry.battery_block_hint")
-                .withStyle(ChatFormatting.GRAY));
     }
 }

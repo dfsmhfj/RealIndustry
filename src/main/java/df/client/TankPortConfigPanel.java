@@ -170,18 +170,9 @@ public final class TankPortConfigPanel {
                 lines.add(Component.translatable(slot.translationKey()).withStyle(ChatFormatting.WHITE));
                 lines.add(Component.translatable("gui.realindustry.port_config.current",
                         Component.translatable(mode.translationKey()).withStyle(mode.chatColor())).withStyle(ChatFormatting.GRAY));
-                lines.add(Component.translatable("gui.realindustry.port_config.click_hint").withStyle(ChatFormatting.DARK_GRAY));
                 g.renderComponentTooltip(font, lines, mouseX, mouseY);
                 return;
             }
-        }
-        if (hit(mouseX, mouseY, px + 41, py + 67, CELL, CELL)) {
-            g.renderComponentTooltip(font, List.of(
-                    Component.translatable("gui.realindustry.tank_port.center").withStyle(ChatFormatting.GOLD),
-                    Component.translatable("gui.realindustry.tank_port.center_hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
-        } else if (hit(mouseX, mouseY, px + 6, py + 117, PANEL_W - 12, 15)) {
-            g.renderTooltip(font, Component.translatable("gui.realindustry.port_config.reset_hint"), mouseX, mouseY);
         }
     }
 

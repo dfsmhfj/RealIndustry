@@ -63,14 +63,12 @@ public class OilPumpScreen extends AbstractContainerScreen<OilPumpMenu> {
             ), mouseX, mouseY);
         }
         if (mouseX >= ex && mouseX < ex + 12 && mouseY >= ey && mouseY < ey + 52) {
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.energy_bar",
                             String.format(Locale.ROOT, "%,d", this.menu.getEnergy()),
                             String.format(Locale.ROOT, "%,d", this.menu.getMaxEnergy()))
                             .withStyle(ChatFormatting.AQUA),
-                    Component.translatable("gui.realindustry.energy_rate", OilPumpBlockEntity.FE_PER_TICK)
-                            .withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
         }
     }
 

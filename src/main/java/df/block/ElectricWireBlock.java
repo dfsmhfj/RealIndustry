@@ -177,19 +177,6 @@ public class ElectricWireBlock extends Block implements EntityBlock {
         }
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (this.insulated) {
-            tooltip.add(Component.translatable("tooltip.realindustry.insulated_wire")
-                    .withStyle(ChatFormatting.AQUA));
-        } else {
-            tooltip.add(Component.translatable("tooltip.realindustry.bare_wire_warn")
-                    .withStyle(ChatFormatting.RED));
-        }
-        tooltip.add(Component.translatable("tooltip.realindustry.wire_rate")
-                .withStyle(ChatFormatting.GRAY));
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

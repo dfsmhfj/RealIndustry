@@ -35,10 +35,4 @@ public class EngineerManualItem extends Item {
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.realindustry.engineer_manual")
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
-    }
 }

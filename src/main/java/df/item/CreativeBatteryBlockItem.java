@@ -38,7 +38,5 @@ public class CreativeBatteryBlockItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.realindustry.creative_battery_energy")
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
-        tooltip.add(Component.translatable("tooltip.realindustry.creative_battery_hint")
-                .withStyle(ChatFormatting.GRAY));
     }
 }

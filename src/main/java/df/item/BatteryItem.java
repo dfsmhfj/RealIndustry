@@ -100,8 +100,6 @@ public class BatteryItem extends Item {
                 String.format(Locale.ROOT, "%,d", stored),
                 String.format(Locale.ROOT, "%,d", this.capacity)
         ).withStyle(color));
-        tooltip.add(Component.translatable("tooltip.realindustry.battery_hint")
-                .withStyle(ChatFormatting.GRAY));
     }
 
     /**

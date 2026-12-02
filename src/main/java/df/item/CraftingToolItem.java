@@ -29,10 +29,4 @@ public class CraftingToolItem extends Item {
         copy.setDamageValue(nextDamage);
         return copy;
     }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
-        tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.realindustry.crafting_tool")
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
-    }
 }

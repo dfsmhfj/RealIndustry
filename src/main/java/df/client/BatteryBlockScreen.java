@@ -83,46 +83,35 @@ public class BatteryBlockScreen extends AbstractContainerScreen<BatteryBlockMenu
 
         // 1. 左栏接口按钮 Tooltip
         if (hit(mouseX, mouseY, lx + PORT_BTN_X, ty + PORT_BTN_Y, PORT_BTN_W, PORT_BTN_H)) {
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.port_config.title").withStyle(ChatFormatting.AQUA),
-                    Component.translatable("gui.realindustry.battery_port.btn_hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
             return;
         }
 
-        // 2. 中央 10M FE 主视窗详尽 Tooltip
+        // 2. 中央 10M FE 主视窗精简 Tooltip（仅保留精确电量）
         if (hit(mouseX, mouseY, lx + GAUGE_X - 2, ty + GAUGE_Y - 2, GAUGE_W + 4, GAUGE_H + 4)) {
             int stored = this.menu.getEnergyStored();
             int cap = this.menu.getMaxEnergyStored();
-            int flow = this.menu.getNetFlowPerTick();
-            String pct = String.format(Locale.ROOT, "%.2f%%", stored * 100.0D / cap);
-            String flowStr = (flow > 0 ? "+" : "") + String.format(Locale.ROOT, "%,d", flow) + " FE/t";
-            ChatFormatting flowColor = flow > 0 ? ChatFormatting.GREEN : (flow < 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY);
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.battery.energy_detail",
                             String.format(Locale.ROOT, "%,d", stored),
-                            String.format(Locale.ROOT, "%,d", cap),
-                            pct).withStyle(ChatFormatting.AQUA),
-                    Component.translatable("gui.realindustry.battery.net_flow", flowStr).withStyle(flowColor),
-                    Component.translatable("gui.realindustry.battery.max_io",
-                            String.format(Locale.ROOT, "%,d", BatteryBlockEntity.MAX_TRANSFER)).withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                            String.format(Locale.ROOT, "%,d", cap)).withStyle(ChatFormatting.AQUA),
+                    mouseX, mouseY);
             return;
         }
 
-        // 3. 右栏双空槽悬停提示
+        // 3. 右栏双空槽悬停提示（仅保留槽名）
         if (hit(mouseX, mouseY, lx + DISCHARGE_SLOT_X, ty + DISCHARGE_SLOT_Y, 18, 18)
                 && !this.menu.getSlot(BatteryBlockMenu.SLOT_DISCHARGE).hasItem()) {
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.battery.slot_discharge").withStyle(ChatFormatting.AQUA),
-                    Component.translatable("gui.realindustry.battery.slot_discharge.hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
         } else if (hit(mouseX, mouseY, lx + CHARGE_SLOT_X, ty + CHARGE_SLOT_Y, 18, 18)
                 && !this.menu.getSlot(BatteryBlockMenu.SLOT_CHARGE).hasItem()) {
-            graphics.renderComponentTooltip(this.font, List.of(
+            graphics.renderTooltip(this.font,
                     Component.translatable("gui.realindustry.battery.slot_charge").withStyle(ChatFormatting.GOLD),
-                    Component.translatable("gui.realindustry.battery.slot_charge.hint").withStyle(ChatFormatting.GRAY)
-            ), mouseX, mouseY);
+                    mouseX, mouseY);
         }
     }
 
