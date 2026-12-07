@@ -39,9 +39,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 电动工业抽水泵方块实体：
  * - 内置 10,000 FE 能量缓存 + 1 格电池槽（4 FE/t 低功耗）；
- * - 内置 8,000 mB 水箱，严格区分「无限水源」与「有限水源」：
- *   - 被抽的水源方块水平四邻至少存在 2 格相邻水源时判定为无限水，可持续高速无限抽取（500 mB / 5t = 2,000 mB/s）且不消耗水源；
- *   - 否则判定为有限水，按 250 mB / 5t 抽取，每抽满 1,000 mB 即抽干该格水源方块（含水方块仅排空水属性），直至整坑抽干停机；
+ * - 内置 20,000 mB 水箱，严格区分「无限水源」与「有限水源」：
+ *   - 被抽的水源方块水平四邻至少存在 2 格相邻水源时判定为无限水，可持续高速无限抽取（2,500 mB / 5t = 10 B/s）且不消耗水源；
+ *   - 否则判定为有限水，按 250 mB / 5t（1 B/s）抽取，每抽满 1,000 mB 即抽干该格水源方块（含水方块仅排空水属性），直至整坑抽干停机；
  * - 自动向顶面及四侧面紧邻的管道/储罐/洗矿机推水，同时暴露只出不进的 FluidHandler 供管道抽取。
  */
 public class WaterPumpBlockEntity extends BlockEntity implements Container, MenuProvider {
@@ -52,10 +52,10 @@ public class WaterPumpBlockEntity extends BlockEntity implements Container, Menu
     public static final int MAX_RECEIVE = 200;
     public static final int BATTERY_TRANSFER_PER_TICK = 100;
     public static final int FE_PER_TICK = 4;
-    public static final int FLUID_CAPACITY = 8_000;
+    public static final int FLUID_CAPACITY = 20_000;
     public static final int PUMP_INTERVAL = 5;
-    public static final int PUMP_AMOUNT = 500;          // 无限水速率：500 mB / 5t = 2,000 mB/s
-    public static final int FINITE_PUMP_STEP = 250;     // 有限水速率：250 mB / 5t，抽满 1,000 mB（1 秒）即抽干该格水源
+    public static final int PUMP_AMOUNT = 2_500;        // 无限水速率：2,500 mB / 5t = 10,000 mB/s = 10 B/s
+    public static final int FINITE_PUMP_STEP = 250;     // 有限水速率：250 mB / 5t = 1 B/s，抽满 1,000 mB（1 秒）即抽干该格水源
     public static final int WATER_BLOCK_VOLUME = 1_000; // 每格有限水源严格产出 1,000 mB
 
     public static final int SOURCE_NONE = 0;

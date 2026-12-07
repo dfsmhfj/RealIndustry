@@ -163,16 +163,9 @@ public final class ModRecipes {
         }
 
         // ============================================================
-        // 1. 颚式粉碎机（Jaw Crusher）：接管粗碎 + 细粉化 + 青铜混粉
+        // 1. 颚式粉碎机（Jaw Crusher）：接管粗碎 + 细粉化
         // ============================================================
         var crusher = machineRecipes.get(MultiblockType.JAW_CRUSHER);
-        // 双输入置顶：青铜混合粉磨制
-        crusher.add(MachineRecipe.withByproduct(
-                List.of(
-                        new InputSpec(Ingredient.of(ModMaterials.COPPER_DUST.get()), 3),
-                        new InputSpec(Ingredient.of(ModMaterials.TIN_DUST.get()), 1)
-                ), 0,
-                new ItemStack(ModMaterials.BRONZE_DUST.get(), 4), ItemStack.EMPTY, 0F, 60));
         // 粗碎（1 原矿 -> 2 碎矿，60t）
         crusher.add(MachineRecipe.simple(Ingredient.of(Items.RAW_IRON, Items.IRON_ORE, Items.DEEPSLATE_IRON_ORE), 1,
                 new ItemStack(ModMaterials.CRUSHED_IRON_ORE.get(), 2), 60));

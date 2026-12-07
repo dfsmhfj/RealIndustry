@@ -14,6 +14,13 @@ group = mod_group_id
 
 repositories {
     mavenLocal()
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 base {
@@ -109,12 +116,16 @@ sourceSets.main.resources {
 }
 
 
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
-    configurations {
-        runtimeClasspath.extendsFrom localRuntime
-    }
     // 仅编译期引入本地 run/mods 中的 JEI API 用于可选兼容，不打包也不设为运行强依赖
     compileOnly fileTree(dir: 'run/mods', include: ['jei-*.jar'])
+    // 仅本地运行环境加载 Create (6.0.10) 与 Mekanism (10.7.19.85)，绝不加入前置依赖，也不打包进成品 JAR
+    localRuntime "maven.modrinth:create:${create_modrinth_version}"
+    localRuntime "maven.modrinth:mekanism:${mekanism_modrinth_version}"
     // Example mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
